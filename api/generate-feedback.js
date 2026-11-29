@@ -1,3 +1,4 @@
+import {withLinearAlgebraGrading,linearAlgebraDayFromUrl} from './_linear-algebra-review.js';
 import {reconcileFeedback} from './_learning-model.js';
 const FEEDBACK_SCHEMA = {
   type: "object",
@@ -244,8 +245,8 @@ export default async function handler(request, response) {
 
   const payload = {
     materialTitle,
-    materialContext: materialContext || {},
-    workflow,
+    materialContext: withLinearAlgebraGrading(materialContext || {}),
+    workflow: linearAlgebraDayFromUrl(materialContext?.materialUrl)?{...workflow,maxScore:10}:workflow,
     learnerName: learnerName || "the learner",
     solutionText: String(solutionText).slice(0, 30000),
     uploadedFiles: normalizeUploadedFiles(uploadedFiles, uploadedFile)

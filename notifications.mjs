@@ -35,7 +35,7 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
       const data=await response.json();if(token!==epoch)return;
       if(!Array.isArray(data.notifications))throw Error('Invalid notification response');
       const nextItems=data.notifications.filter(n=>{
-        try{const url=new URL(n.href,location.origin);return url.origin===location.origin&&(url.pathname==='/'||/^\/(?:math-diagnostic|math-remedial|calculus-review|dsa-review|dbms-review|ai-review|review-round2|psets|gate-da-dbms|DSA%20For%20GATE%20practice)\//.test(url.pathname))}catch{return false}
+        try{const url=new URL(n.href,location.origin);return url.origin===location.origin&&(url.pathname==='/'||/^\/(?:math-diagnostic|math-remedial|calculus-review|dsa-review|dbms-review|ai-review|review-round2|linear-algebra-review|psets|gate-da-dbms|DSA%20For%20GATE%20practice)\//.test(url.pathname))}catch{return false}
       });
       const changed=!loaded||error||JSON.stringify(nextItems)!==JSON.stringify(items);
       items=nextItems;loaded=true;error=false;if(changed)draw();
