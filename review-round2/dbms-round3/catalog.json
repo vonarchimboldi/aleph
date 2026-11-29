@@ -1,0 +1,469 @@
+[
+  {
+    "id": "dbms-round3-topic-01",
+    "day": "Round 3 · Day 1",
+    "title": "Reading constraints and testing legal changes",
+    "focus": "Round 2 feedback accepted your foreign-key counterexample and ER mapping. It marked one operations question partially correct because the final list answered which operations cannot violate the constraint when the question asked which can. This session checks that distinction with explicit legal examples.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-01",
+        "label": "Round 3 · Day 1",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-02",
+        "materialTitle": "DBMS Round 3 Day 1: Reading constraints and testing legal changes",
+        "materialUrl": "review-round2/dbms-round3/day-01.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-01-Q1: Department(did PRIMARY KEY)={1,2}. Employee(eid PRIMARY KEY, did NOT NULL REFERENCES Department(did))={(10,1),(11,1),(12,2)}. NO ACTION applies. Consider separately: A insert Department3; B delete Employee10; C delete Department1; D update Employee12.did to3; E insert Employee(13,2). Which specific operations violate the foreign key? State the matching requirement for every choice.",
+          "DB3-01-Q2: Now allow Employee.did to be NULL, with no additional constraint. Is Employee.did necessarily a candidate key? Give a legal instance disproving uniqueness and explain whether NULL violates this simple foreign key.",
+          "DB3-01-Q3: Entity Student has key sid and multivalued phone. Course has key cid. Enrol is many-to-many with attribute grade. Give a conventional relation mapping, primary keys and foreign keys; count the relations.",
+          "DB3-01-Q4: Closed notes: R(A,B,C), dependencies A→B and B→C. Find A⁺ and all candidate keys; explain minimality.",
+          "DB3-01-Q5: For values10,10,30, how many rows have a strictly smaller value than each outer row? Give a count for each of the three rows."
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-01-Q1": "C andD violate. A adds a parent and removes no match; B removes a child; E uses parent2. C removes parent1 still referenced by10,11; D makes a child reference nonexistent3. The requested set is violating operations, not the complementary safe set.",
+            "DB3-01-Q2": "It need not be unique: employees(20,1),(21,1) are legal with parent1. Under ordinary SQL simple-FK semantics a NULL child reference does not require a parent match; a separate NOT NULL would disallow it. A foreign key alone does not imply candidate key or non-null.",
+            "DB3-01-Q3": "Four: Student(sid PK); Course(cid PK); StudentPhone(sid,phone) composite PK with sid FK to Student; Enrol(sid,cid,grade) composite PK(sid,cid), FKs to Student and Course. No extra single table per phone value.",
+            "DB3-01-Q4": "A⁺=ABC; A is the only candidate key. A never appears on the right so every key must contain A; A alone suffices and is minimal.",
+            "DB3-01-Q5": "Counts0,0,2 respectively. Equality is not strict inequality; the two30 comparisons are with two distinct rows of10."
+          },
+          "methodTags": {
+            "DB3-01-Q1": "dbms-integrity-er",
+            "DB3-01-Q2": "dbms-integrity-er",
+            "DB3-01-Q3": "dbms-integrity-er",
+            "DB3-01-Q4": "dbms-fd-keys",
+            "DB3-01-Q5": "dbms-sql-grain"
+          },
+          "skillTag": "dbms-integrity-er",
+          "roundTwoEvidence": "Round 2 feedback accepted your foreign-key counterexample and ER mapping. It marked one operations question partially correct because the final list answered which operations cannot violate the constraint when the question asked which can. This session checks that distinction with explicit legal examples.",
+          "paperReferences": [
+            {
+              "id": "DA-2025-Q56",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=30",
+              "concept": "Declared keys, foreign keys and nullability",
+              "reasoning": "Read DDL constraints literally and use legal instances to reject extra uniqueness or non-null assumptions."
+            },
+            {
+              "id": "DA-2026-Q26",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=18",
+              "concept": "Operations that cannot violate a foreign key",
+              "reasoning": "Reason universally about parent inserts and child deletes; find counterexamples for the unsafe operations."
+            },
+            {
+              "id": "DA-2026-Q61",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=39",
+              "concept": "Minimum relations from ER features",
+              "reasoning": "Count entity, many-to-many and multivalued-attribute relations; do not confuse total participation with one-to-one cardinality."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dbms-round3-topic-02",
+    "day": "Round 3 · Day 2",
+    "title": "Reading joins, sets and “for every” conditions",
+    "focus": "Round 2 feedback accepted set difference, natural join and relational division. These problems add missing witnesses, a shared attribute name and an empty requirement set. They test a changed structure rather than a memorized output.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-02",
+        "label": "Round 3 · Day 2",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-03",
+        "materialTitle": "DBMS Round 3 Day 2: Reading joins, sets and “for every” conditions",
+        "materialUrl": "review-round2/dbms-round3/day-02.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-02-Q1: Candidates={a,b,c}; Required={p,q}; Takes={(a,p),(a,q),(a,r),(b,p)}. List candidates satisfying every required course. Repeat with Required empty while retaining the explicitly stated candidate set.",
+          "DB3-02-Q2: R(Student,Dept)={(s1,d1),(s2,d2)}; T(Dept,Room)={(d1,r1),(d1,r2),(d3,r3)}. Compute R natural-join T, its schema, and the projection onto Student.",
+          "DB3-02-Q3: R(A,B)={(1,x),(2,y)}; S(B,C)={(x,5),(y,6)}; T(A,C)={(1,6),(2,6)}. Compute (R natural-join S) natural-join T. Explain every shared attribute comparison.",
+          "DB3-02-Q4: Revisit constraints: under a simple child→parent foreign key with NO ACTION and no triggers, can deleting a child row break that foreign key? Can deleting a parent row break it? State the quantifier in each answer.",
+          "DB3-02-Q5: A hierarchy has city,country,ALL; another has product,ALL; another has month,quarter,year,ALL. How many combinations of hierarchy levels are there? Are these necessarily the number of output rows?"
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-02-Q1": "For{p,q}, onlya. With empty requirements, all a,b,c qualify by vacuous truth. The elective r does not hurt a. Candidate universe must remain the stated set, not only those appearing in Takes.",
+            "DB3-02-Q2": "Schema(Student,Dept,Room); tuples(s1,d1,r1),(s1,d1,r2). Projection Student={s1}, with duplicates removed by set semantics.",
+            "DB3-02-Q3": "First result(A,B,C)={(1,x,5),(2,y,6)}. Joining T compares both A andC, leaving only(2,y,6). Matching A alone would wrongly keep the first row.",
+            "DB3-02-Q4": "Deleting a child cannot create an unmatched remaining child reference. Deleting a parent can break it: choose a parent still referenced. “Can” is existential, not every parent deletion fails. Other constraints are excluded.",
+            "DB3-02-Q5": "3×2×4=24 cuboids or level combinations. Output rows depend on distinct groups and actual data at each combination, so24 is not generally the row count."
+          },
+          "methodTags": {
+            "DB3-02-Q1": "dbms-relational-logic",
+            "DB3-02-Q2": "dbms-relational-logic",
+            "DB3-02-Q3": "dbms-relational-logic",
+            "DB3-02-Q4": "dbms-integrity-er",
+            "DB3-02-Q5": "dbms-warehouse-grain"
+          },
+          "skillTag": "dbms-relational-logic",
+          "roundTwoEvidence": "Round 2 feedback accepted set difference, natural join and relational division. These problems add missing witnesses, a shared attribute name and an empty requirement set. They test a changed structure rather than a memorized output.",
+          "paperReferences": [
+            {
+              "id": "DA-2024-Q26",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=16",
+              "concept": "Universal membership via set difference",
+              "reasoning": "Translate every member belongs to either set into an empty set-difference test; preserve union versus intersection."
+            },
+            {
+              "id": "DA-2025-Q17",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=12",
+              "concept": "Meaning of nested selection, join and projection",
+              "reasoning": "Translate the expression from inner filters to the final owner set; distinguish existential selection from counting ownership."
+            },
+            {
+              "id": "DA-2025-Q62",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=32",
+              "concept": "Relational division as universal coverage",
+              "reasoning": "After joining, compare each candidate customer’s covered branches with the divisor set."
+            },
+            {
+              "id": "DA-2026-Q42",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=27",
+              "concept": "Nested relational algebra with shared attribute names",
+              "reasoning": "Track each intermediate schema, natural-join equality on every shared attribute, selection and final set projection."
+            },
+            {
+              "id": "DA-2026-Q59",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=38",
+              "concept": "Tuple-calculus existential witnesses",
+              "reasoning": "Check each candidate tuple for witnesses without counting multiple witnesses as duplicate output tuples."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dbms-round3-topic-03",
+    "day": "Round 3 · Day 3",
+    "title": "Controlling SQL row counts, NULLs and ties",
+    "focus": "Round 2 feedback accepted grouping and suggested fresh checks with tied values and a contrast between grouping by a unique key and by a shared team key. This session includes both, plus an outer join where COUNT(*) and COUNT(column) differ.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-03",
+        "label": "Round 3 · Day 3",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-04",
+        "materialTitle": "DBMS Round 3 Day 3: Controlling SQL row counts, NULLs and ties",
+        "materialUrl": "review-round2/dbms-round3/day-03.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-03-Q1: Teams(id)={T1,T2,T3}; Emp(eid,tid)={(e1,T1),(e2,T1),(e3,T2)}. For Teams LEFT JOIN Emp ON Teams.id=Emp.tid, grouped by Teams.id, give COUNT(*) and COUNT(Emp.eid) for each team.",
+          "DB3-03-Q2: Emp has unique non-null eid and non-null tid. Write standard SQL returning every employee’s eid,tid and number of employees in that employee’s team. Explain why SELECT eid,tid,COUNT(*) FROM Emp GROUP BY eid,tid does not solve it.",
+          "DB3-03-Q3: Balances by row are(10,10,20,40). A row qualifies if its number of strictly larger balances equals its number of strictly smaller balances. Compute both counts for every row and identify qualifying rows.",
+          "DB3-03-Q4: Candidate set Students is given explicitly. Describe a double NOT EXISTS query to return students who passed every Required course, using Passed(sid,cid). What happens when Required is empty?",
+          "DB3-03-Q5: R(A,B,C,D), F={A→B,B→C}. Find all candidate keys and justify any attribute that every key must contain."
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-03-Q1": "T1:(2,2); T2:(1,1); T3:(1,0). T3 produces a NULL-extended row; COUNT(*) counts it but COUNT(non-null eid) does not.",
+            "DB3-03-Q2": "SELECT e.eid,e.tid,t.n FROM Emp e JOIN (SELECT tid,COUNT(*) AS n FROM Emp GROUP BY tid) t ON e.tid=t.tid; equivalent window COUNT(*) OVER(PARTITION BY tid) accepted. Grouping eid,tid on the base table makes each group a single employee, returning1.",
+            "DB3-03-Q3": "Each10 has larger2,smaller0;20 has larger1,smaller2;40 has larger0,smaller3. No row qualifies. Ties are neither strictly greater nor strictly smaller. Do not import an odd-distinct-data median shortcut.",
+            "DB3-03-Q4": "SELECT s.sid FROM Students s WHERE NOT EXISTS (SELECT 1 FROM Required r WHERE NOT EXISTS (SELECT 1 FROM Passed p WHERE p.sid=s.sid AND p.cid=r.cid)); empty Required makes outer NOT EXISTS true for every student.",
+            "DB3-03-Q5": "A andD never occur on any RHS, so every key containsAD. (AD)⁺=ABCD, soAD is the sole minimal candidate key. NeitherA norD alone suffices."
+          },
+          "methodTags": {
+            "DB3-03-Q1": "dbms-sql-grain",
+            "DB3-03-Q2": "dbms-sql-grain",
+            "DB3-03-Q3": "dbms-sql-grain",
+            "DB3-03-Q4": "dbms-relational-logic",
+            "DB3-03-Q5": "dbms-fd-keys"
+          },
+          "skillTag": "dbms-sql-grain",
+          "roundTwoEvidence": "Round 2 feedback accepted grouping and suggested fresh checks with tied values and a contrast between grouping by a unique key and by a shared team key. This session includes both, plus an outer join where COUNT(*) and COUNT(column) differ.",
+          "paperReferences": [
+            {
+              "id": "DA-2024-Q31",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=19",
+              "concept": "SQL join and filtering result cardinality",
+              "reasoning": "Materialize matching rows and apply the stated predicate before counting output rows."
+            },
+            {
+              "id": "DA-2025-Q33",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=18",
+              "concept": "Aggregate subquery as a threshold",
+              "reasoning": "Compute the fixed inner maximum and test each outer row against it; recognize that this subquery is uncorrelated."
+            },
+            {
+              "id": "DA-2026-Q51",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=34",
+              "concept": "Per-employee output with team-level aggregation",
+              "reasoning": "Identify the required output grain, compute team counts and join them back; detect unique-key grouping and invalid projected-column references."
+            },
+            {
+              "id": "DA-2026-Q60",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=38",
+              "concept": "Correlated strict greater/smaller counts",
+              "reasoning": "For each outer balance compute both counts, handle ties explicitly, then apply the comparison."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dbms-round3-topic-04",
+    "day": "Round 3 · Day 4",
+    "title": "Using dependencies to justify a decomposition",
+    "focus": "Round 2 feedback accepted closures and candidate-key arguments. We now use that reasoning to judge normal forms and decompositions. A correct key list alone is not enough to decide whether rows can be reconstructed safely.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-04",
+        "label": "Round 3 · Day 4",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-05",
+        "materialTitle": "DBMS Round 3 Day 4: Using dependencies to justify a decomposition",
+        "materialUrl": "review-round2/dbms-round3/day-04.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-04-Q1: R(A,B,C), F={A→B,B→C}. Find all candidate keys. Is R in BCNF? Under the usual prime-attribute definition, is it in3NF? Explain the violating dependency.",
+          "DB3-04-Q2: For Q1, analyze decomposition AB andBC: lossless? dependency-preserving? Give distinct reasons.",
+          "DB3-04-Q3: R(A,B,C), F={AB→C,C→B}. Find all candidate keys and classify BCNF versus3NF. For split CB andAC, test losslessness and whether AB→C can be enforced from the projected dependencies alone.",
+          "DB3-04-Q4: A child table FK references a unique parent key. Does this alone imply that one parent can have only one child? Construct a tiny legal counterexample.",
+          "DB3-04-Q5: Inner-node layout uses p child pointers of8 bytes and p−1 separator keys of12 bytes, plus16 bytes header. A page has256 bytes. Find maximum p and verify the next larger p fails."
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-04-Q1": "A is the only key. B→C violates BCNF becauseB is not a superkey. It also violates3NF becauseC is non-prime (onlyA is prime) andB is not a superkey.",
+            "DB3-04-Q2": "Lossless because intersectionB determinesBC. Dependency-preserving becauseA→B is enforced onAB andB→C onBC. These separate arguments establish separate properties.",
+            "DB3-04-Q3": "KeysAB andAC;A must be included, and eitherB orC then suffices. C→B violatesBCNF becauseC is not a superkey;3NF holds becauseB is prime, andAB→C has a key determinant. SplitCB,AC is lossless because intersectionC determinesCB. Projected nontrivial dependencyC→B does not implyAB→C; not dependency-preserving.",
+            "DB3-04-Q4": "No. Parent{7}, Child{(c1,7),(c2,7)} is legal when child ids differ. A one-to-one condition would require an additional uniqueness constraint on the referencing column(s).",
+            "DB3-04-Q5": "8p+12(p−1)+16≤256 gives20p+4≤256, so p≤12.6 and max12. At12 uses244 bytes; at13 uses264 and fails."
+          },
+          "methodTags": {
+            "DB3-04-Q1": "dbms-fd-keys",
+            "DB3-04-Q2": "dbms-fd-keys",
+            "DB3-04-Q3": "dbms-fd-keys",
+            "DB3-04-Q4": "dbms-integrity-er",
+            "DB3-04-Q5": "dbms-index-layout"
+          },
+          "skillTag": "dbms-fd-keys",
+          "roundTwoEvidence": "Round 2 feedback accepted closures and candidate-key arguments. We now use that reasoning to judge normal forms and decompositions. A correct key list alone is not enough to decide whether rows can be reconstructed safely.",
+          "paperReferences": [
+            {
+              "id": "DA-2024-Q46",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=29",
+              "concept": "FD implication",
+              "reasoning": "Compute determinant closures and test each proposed dependency independently."
+            },
+            {
+              "id": "DA-2025-Q16",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=11",
+              "concept": "Operational cost of non-preserved dependencies",
+              "reasoning": "Explain why checking a lost cross-relation dependency requires recombining decomposed data."
+            },
+            {
+              "id": "DA-2025-Q57",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=31",
+              "concept": "All candidate keys and BCNF",
+              "reasoning": "Enumerate minimal closures and then test whether every nontrivial determinant is a superkey."
+            },
+            {
+              "id": "DA-2026-Q17",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=12",
+              "concept": "Complete candidate-key enumeration",
+              "reasoning": "Identify the mandatory attribute absent from every RHS, then prove sufficiency and minimality of each candidate."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dbms-round3-topic-05",
+    "day": "Round 3 · Day 5",
+    "title": "Matching index structure to storage and query work",
+    "focus": "Round 2 feedback accepted p pointers with p−1 separators, the byte inequality and equality-versus-range index choice. This session changes overheads and distinguishes internal nodes from leaves, followed by a small explicitly specified split.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-05",
+        "label": "Round 3 · Day 5",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-06",
+        "materialTitle": "DBMS Round 3 Day 5: Matching index structure to storage and query work",
+        "materialUrl": "review-round2/dbms-round3/day-05.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-05-Q1: Internal page256 bytes; header20; child pointer8; key12. With p children and p−1 keys, find maximum fanout and the number of separators at that fanout.",
+          "DB3-05-Q2: Leaf page256 bytes; header24; two sibling pointers8 bytes each; each entry has key12 plus record pointer8. Find maximum entries. Compare the meaning of this result with Q1’s fanout.",
+          "DB3-05-Q3: A B+ tree root has separator20 and two leaves [5,10,15] and[20,25,30]. Leaves hold at most3 keys; root holds at most3 separators. Insert27. On a4-key leaf overflow split into2+2 keys and copy the smallest key of the new right leaf to the parent. Give leaves and root afterward; does root split?",
+          "DB3-05-Q4: Orders has timestamp and status columns. Workload: timestamp BETWEEN t1 AND t2, and status = shipped. Which of a timestamp B+ tree or status hash index naturally supports each? Does either guarantee improvement for every data distribution?",
+          "DB3-05-Q5: R(A,B,C) has F={A→B,B→C}. Why is splitting AB andBC lossless? Is “both tables have a key” a sufficient argument?"
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-05-Q1": "20+8p+12(p−1)=20p+8≤256 gives p≤12.4, so fanout12 and11 keys. Uses248 bytes; p13 uses268.",
+            "DB3-05-Q2": "Overhead40, available216; floor(216/20)=10 entries. Eleven need260 total bytes. Entries refer to records; internal fanout counts child subtrees, not records.",
+            "DB3-05-Q3": "Overflow right leaf[20,25,27,30] splits[20,25] and[27,30]; root separators[20,27], children[5,10,15],[20,25],[27,30]. Root has2 separators≤3, so no root split. Copied separator27 remains in its leaf.",
+            "DB3-05-Q4": "B+ tree on timestamp supports ordered range scans; hash on status supports equality. Neither guarantees faster total execution for every distribution; very low selectivity or returning most rows can make a scan preferable. State these as capabilities, not unconditional runtime promises.",
+            "DB3-05-Q5": "IntersectionB determinesBC, giving the binary lossless-join criterion. Merely saying both component tables have keys does not establish that their join cannot invent tuples."
+          },
+          "methodTags": {
+            "DB3-05-Q1": "dbms-index-layout",
+            "DB3-05-Q2": "dbms-index-layout",
+            "DB3-05-Q3": "dbms-index-layout",
+            "DB3-05-Q4": "dbms-index-layout",
+            "DB3-05-Q5": "dbms-fd-keys"
+          },
+          "skillTag": "dbms-index-layout",
+          "roundTwoEvidence": "Round 2 feedback accepted p pointers with p−1 separators, the byte inequality and equality-versus-range index choice. This session changes overheads and distinguishes internal nodes from leaves, followed by a small explicitly specified split.",
+          "paperReferences": [
+            {
+              "id": "DA-2024-Q55",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=37",
+              "concept": "Index choice for equality, range and joins",
+              "reasoning": "Decompose the predicate by access pattern and compare hash versus ordered-index capability."
+            },
+            {
+              "id": "DA-2026-Q32",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=21",
+              "concept": "Internal B+ tree fanout",
+              "reasoning": "Write p child pointers and p−1 keys in a byte inequality; exclude data-record pointers from the internal layout."
+            },
+            {
+              "id": "DA-2026-Q41",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=26",
+              "concept": "B+ tree split propagation",
+              "reasoning": "Read the separator convention from the actual diagram, insert into the leaf, propagate overflow and compute the new root."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dbms-round3-topic-06",
+    "day": "Round 3 · Day 6",
+    "title": "Counting warehouse groups and combining summaries",
+    "focus": "Round 2 feedback accepted drill-down, hierarchy-level products and CUBE rows. It suggested new hierarchy counts and output-group counts. This session uses sparse data so a full Cartesian-product shortcut is not justified.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-06",
+        "label": "Round 3 · Day 6",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-07",
+        "materialTitle": "DBMS Round 3 Day 6: Counting warehouse groups and combining summaries",
+        "materialUrl": "review-round2/dbms-round3/day-06.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-06-Q1: A nonempty fact table has distinct pairs(A,x),(A,y),(B,y),(C,y), possibly with repeated fact rows. With no NULL input values, how many rows result from GROUP BY CUBE(D1,D2)? Show each grouping set count.",
+          "DB3-06-Q2: Location levels city,state,country,ALL; time levels month,year,ALL; product levels category,ALL. Count cuboids under the stated independent choices. Classify country→city, month→year and keeping only category=books while retaining the same levels.",
+          "DB3-06-Q3: Three groups have(mean,count)=(10,2),(20,3),(50,5). Compute the combined mean. What sufficient summaries should be retained for future roll-ups?",
+          "DB3-06-Q4: Preprocessing recall: reference minimum20,maximum60; scale x=70 using min–max to[0,1]. Separately use reference mean40,sd10 for a z-score. Interpret both.",
+          "DB3-06-Q5: Teams LEFT JOIN Emp gives one unmatched team a NULL Emp.eid row. What do COUNT(*) and COUNT(Emp.eid) return for that group? Why should a report of team size use the latter here?"
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-06-Q1": "Both columns4, D1 alone3, D2 alone2, grand total1; total10. Repeated facts change measures, not distinct group counts. Do not insert absent Cartesian pairs.",
+            "DB3-06-Q2": "4×3×2=24 cuboids. Country→city is drill-down; month→year is roll-up; restricting books at the same levels is slice/filter, not a change of granularity.",
+            "DB3-06-Q3": "Total sum20+60+250=330,total count10,combined mean33. Retain sum and count (or equivalent mean with count), not mean alone.",
+            "DB3-06-Q4": "Min–max=(70−20)/(60−20)=1.25, possible for a new value above the fitted range. z=(70−40)/10=3, three reference standard deviations above mean. Different denominators answer different questions.",
+            "DB3-06-Q5": "COUNT(*)=1;COUNT(eid)=0. The placeholder preserves the team but does not represent an employee. The non-null id count measures matching employees."
+          },
+          "methodTags": {
+            "DB3-06-Q1": "dbms-warehouse-grain",
+            "DB3-06-Q2": "dbms-warehouse-grain",
+            "DB3-06-Q3": "dbms-warehouse-grain",
+            "DB3-06-Q4": "dbms-transform-reference",
+            "DB3-06-Q5": "dbms-sql-grain"
+          },
+          "skillTag": "dbms-warehouse-grain",
+          "roundTwoEvidence": "Round 2 feedback accepted drill-down, hierarchy-level products and CUBE rows. It suggested new hierarchy counts and output-group counts. This session uses sparse data so a full Cartesian-product shortcut is not justified.",
+          "paperReferences": [
+            {
+              "id": "DA-2025-Q46",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=25",
+              "concept": "CUBE output-group count",
+              "reasoning": "Count detailed groups, each subtotal grouping and the grand total under the complete-combination assumption."
+            },
+            {
+              "id": "DA-2026-Q18",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=12",
+              "concept": "Hierarchy direction in OLAP",
+              "reasoning": "Compare the old and new geographic granularity to identify drill-down."
+            },
+            {
+              "id": "DA-2026-Q43",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=28",
+              "concept": "Counting cuboids with hierarchy levels",
+              "reasoning": "Include ALL in the choices for each independent dimension; multiply level counts rather than counting fact rows."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dbms-round3-topic-07",
+    "day": "Round 3 · Day 7",
+    "title": "Fresh preprocessing checks and a mixed final review",
+    "focus": "Both the Round 2 preprocessing application and its transfer packet already have submission records. This day uses new questions rather than asking for that same work again. The final two questions revisit the earlier wording issue and dependency reasoning.",
+    "weeks": [
+      {
+        "id": "dbms-round3-day-07",
+        "label": "Round 3 · Day 7",
+        "week": 3,
+        "sourceWeek": 3,
+        "date": "2026-12-08",
+        "materialTitle": "DBMS Round 3 Day 7: Fresh preprocessing checks and a mixed final review",
+        "materialUrl": "review-round2/dbms-round3/day-07.html",
+        "expectedWork": "90 minutes: 5 closed-notes recall,15 refresher and small check, 40 independent mixed practice,20 error review,10 repair/retest handoff. Export original attempts with time/confidence/help and upload working to this day’s card.",
+        "status": "Published",
+        "inlineQuestions": [
+          "DB3-07-Q1: Reference μ=50,σ=8,min10,max90. For x=66 compute z-score and min–max value. Recover x from z and identify the parameters needed for each transformation.",
+          "DB3-07-Q2: Bins are[0,4),[4,8),[8,12]. Assign4,8,12 and say whether13 fits. Does a bin label plus the reference μ,σ generally recover x exactly? Contrast with an unrounded z-score.",
+          "DB3-07-Q3: A min–max scaler was fitted with min0,max20. Transform x=30. A colleague adds30 to the reference set and refits with max30, obtaining1. Are these the same transformation? Explain what should be used when the problem says keep reference statistics fixed.",
+          "DB3-07-Q4: Read carefully: under a non-null simple child→parent FK with NO ACTION, which operation types cannot by themselves violate that FK: insert parent with a fresh key; delete child; insert arbitrary child; delete arbitrary parent? Explain the universal/existential distinction and name the two safe types.",
+          "DB3-07-Q5: R(A,B,C),F={A→B,B→C}. A colleague decomposes intoAB andAC and says “A is a key in both, so B→C can be checked in either smaller table.” Assess losslessness and dependency preservation separately."
+        ],
+        "modelLesson": {
+          "gradingKeys": {
+            "DB3-07-Q1": "z=(66−50)/8=2; min–max=(66−10)/(90−10)=0.7. Inverse x=50+8×2=66. z needs mean,positive sd; min–max needs distinct min,max.",
+            "DB3-07-Q2": "4 second,8 third,12 third;13 outside all stated bins. Bin label loses within-bin position even if mean/sd are known; two different values in one bin have the same label. An unrounded z with known μ andσ>0 is invertible.",
+            "DB3-07-Q3": "Fixed scaler yields1.5; refitted scaler yields1. They are different transformations. Use the original min0,max20 when reference statistics are fixed; exceeding1 is not itself an error.",
+            "DB3-07-Q4": "Insert parent with fresh key and delete child cannot break this FK. Arbitrary child insertion can reference an absent parent; arbitrary parent deletion can remove a referenced key. The question now asks cannot, unlike Day1’s asks for specific violations. Other constraints and triggers excluded.",
+            "DB3-07-Q5": "Split is lossless because intersectionA determinesAB andAC. Projected dependencies includeA→B andA→C, which do not implyB→C: different A values can have sameB but differentC. ThusB→C is not locally preserved. The key argument does not prove preservation."
+          },
+          "methodTags": {
+            "DB3-07-Q1": "dbms-transform-reference",
+            "DB3-07-Q2": "dbms-transform-reference",
+            "DB3-07-Q3": "dbms-transform-reference",
+            "DB3-07-Q4": "dbms-integrity-er",
+            "DB3-07-Q5": "dbms-fd-keys"
+          },
+          "skillTag": "dbms-transform-reference",
+          "roundTwoEvidence": "Both the Round 2 preprocessing application and its transfer packet already have submission records. This day uses new questions rather than asking for that same work again. The final two questions revisit the earlier wording issue and dependency reasoning.",
+          "paperReferences": [
+            {
+              "id": "DA-2024-Q27",
+              "url": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=17",
+              "concept": "Z-score normalization",
+              "reasoning": "Choose mean and standard deviation rather than min and max, then compute and interpret the standardized value."
+            }
+          ],
+          "repair": "Find the first failed step. Distinguish calculation, misunderstood question, conceptual gap, prerequisite gap, method choice or retrieval. Missing/unreadable/wrong-file evidence is not a diagnosed gap. Give a specific small repair followed by a fresh independent retest, retaining first attempts and help exposure."
+        }
+      }
+    ]
+  }
+]

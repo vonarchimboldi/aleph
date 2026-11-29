@@ -1,0 +1,275 @@
+[
+  {
+    "title": "Reading constraints and testing legal changes",
+    "skill": "dbms-integrity-er",
+    "feedback": "Round 2 feedback accepted your foreign-key counterexample and ER mapping. It marked one operations question partially correct because the final list answered which operations cannot violate the constraint when the question asked which can. This session checks that distinction with explicit legal examples.",
+    "recall": "Without notes, explain what a primary key, a foreign key and NOT NULL each require. Does a foreign key have to be unique?",
+    "question": "Can we decide whether a change is legal from the operation’s name alone?",
+    "text": "A foreign key requires each non-null child value to match a parent key. An insertion or deletion is not automatically safe or unsafe: first identify which table changes and which declared rule could fail. When a question says “can violate,” one legal starting database and one failing change are enough. When it says “cannot violate,” the claim must hold for every permitted starting database under the stated assumptions. Keep other constraints separate so that a duplicate primary key does not masquerade as a foreign-key failure.",
+    "worked": "Let Parent(id) contain 2 and5, and Child(cid,pid) contain (10,2). Assume cid is a primary key and pid is a non-null foreign key with NO ACTION on parent changes. Deleting Parent2 fails while Child10 still references it. Deleting Child10 cannot itself break that foreign key. Inserting a new parent with a fresh key cannot remove a child’s existing match.",
+    "small": "In that example, could changing Child10.pid from2 to5 violate the foreign key? What about changing it to9?",
+    "check": "Changing it to5 is legal because5 is present. Changing it to9 fails because9 is absent. Distinguish this specific update from the general claim that some child updates can violate the constraint.",
+    "repair": "Write the parent key set and every child reference. Test the proposed before-and-after tables before forming the answer list.",
+    "questions": [
+      {
+        "prompt": "Department(did PRIMARY KEY)={1,2}. Employee(eid PRIMARY KEY, did NOT NULL REFERENCES Department(did))={(10,1),(11,1),(12,2)}. NO ACTION applies. Consider separately: A insert Department3; B delete Employee10; C delete Department1; D update Employee12.did to3; E insert Employee(13,2). Which specific operations violate the foreign key? State the matching requirement for every choice.",
+        "answer": "C andD violate. A adds a parent and removes no match; B removes a child; E uses parent2. C removes parent1 still referenced by10,11; D makes a child reference nonexistent3. The requested set is violating operations, not the complementary safe set.",
+        "skill": "dbms-integrity-er"
+      },
+      {
+        "prompt": "Now allow Employee.did to be NULL, with no additional constraint. Is Employee.did necessarily a candidate key? Give a legal instance disproving uniqueness and explain whether NULL violates this simple foreign key.",
+        "answer": "It need not be unique: employees(20,1),(21,1) are legal with parent1. Under ordinary SQL simple-FK semantics a NULL child reference does not require a parent match; a separate NOT NULL would disallow it. A foreign key alone does not imply candidate key or non-null.",
+        "skill": "dbms-integrity-er"
+      },
+      {
+        "prompt": "Entity Student has key sid and multivalued phone. Course has key cid. Enrol is many-to-many with attribute grade. Give a conventional relation mapping, primary keys and foreign keys; count the relations.",
+        "answer": "Four: Student(sid PK); Course(cid PK); StudentPhone(sid,phone) composite PK with sid FK to Student; Enrol(sid,cid,grade) composite PK(sid,cid), FKs to Student and Course. No extra single table per phone value.",
+        "skill": "dbms-integrity-er"
+      },
+      {
+        "prompt": "Closed notes: R(A,B,C), dependencies A→B and B→C. Find A⁺ and all candidate keys; explain minimality.",
+        "answer": "A⁺=ABC; A is the only candidate key. A never appears on the right so every key must contain A; A alone suffices and is minimal.",
+        "skill": "dbms-fd-keys"
+      },
+      {
+        "prompt": "For values10,10,30, how many rows have a strictly smaller value than each outer row? Give a count for each of the three rows.",
+        "answer": "Counts0,0,2 respectively. Equality is not strict inequality; the two30 comparisons are with two distinct rows of10.",
+        "skill": "dbms-sql-grain"
+      }
+    ]
+  },
+  {
+    "title": "Reading joins, sets and “for every” conditions",
+    "skill": "dbms-relational-logic",
+    "feedback": "Round 2 feedback accepted set difference, natural join and relational division. These problems add missing witnesses, a shared attribute name and an empty requirement set. They test a changed structure rather than a memorized output.",
+    "recall": "Without notes, describe what belongs to a natural join, a projection and a set difference. Translate “every required item is covered” into a missing-item test.",
+    "question": "How can we check “every” without overlooking a missing row?",
+    "text": "Start by stating the candidate set and the required set. A candidate qualifies when there is no required item without a matching witness. This is the idea behind relational division and a double NOT EXISTS query. Relational algebra uses sets: projecting two equal output tuples leaves one tuple. A natural join compares every shared attribute name, which can accidentally require more equality than intended.",
+    "worked": "Candidates are L,M,N. Required courses are p,q. L has p andq; M has p; N has none. The missing-course sets are empty forL, {q} forM and {p,q} forN. OnlyL qualifies. If the required set becomes empty, every candidate satisfies “all required courses,” includingN, because there is no missing requirement.",
+    "small": "A student passes every required course but also takes an extra elective. Does the elective disqualify them?",
+    "check": "No. Universal coverage means all required items are present, not that the student’s complete set equals the required set. An equality requirement would be a different question.",
+    "repair": "Make a small candidates-by-requirements grid and mark the missing witnesses before writing notation.",
+    "questions": [
+      {
+        "prompt": "Candidates={a,b,c}; Required={p,q}; Takes={(a,p),(a,q),(a,r),(b,p)}. List candidates satisfying every required course. Repeat with Required empty while retaining the explicitly stated candidate set.",
+        "answer": "For{p,q}, onlya. With empty requirements, all a,b,c qualify by vacuous truth. The elective r does not hurt a. Candidate universe must remain the stated set, not only those appearing in Takes.",
+        "skill": "dbms-relational-logic"
+      },
+      {
+        "prompt": "R(Student,Dept)={(s1,d1),(s2,d2)}; T(Dept,Room)={(d1,r1),(d1,r2),(d3,r3)}. Compute R natural-join T, its schema, and the projection onto Student.",
+        "answer": "Schema(Student,Dept,Room); tuples(s1,d1,r1),(s1,d1,r2). Projection Student={s1}, with duplicates removed by set semantics.",
+        "skill": "dbms-relational-logic"
+      },
+      {
+        "prompt": "R(A,B)={(1,x),(2,y)}; S(B,C)={(x,5),(y,6)}; T(A,C)={(1,6),(2,6)}. Compute (R natural-join S) natural-join T. Explain every shared attribute comparison.",
+        "answer": "First result(A,B,C)={(1,x,5),(2,y,6)}. Joining T compares both A andC, leaving only(2,y,6). Matching A alone would wrongly keep the first row.",
+        "skill": "dbms-relational-logic"
+      },
+      {
+        "prompt": "Revisit constraints: under a simple child→parent foreign key with NO ACTION and no triggers, can deleting a child row break that foreign key? Can deleting a parent row break it? State the quantifier in each answer.",
+        "answer": "Deleting a child cannot create an unmatched remaining child reference. Deleting a parent can break it: choose a parent still referenced. “Can” is existential, not every parent deletion fails. Other constraints are excluded.",
+        "skill": "dbms-integrity-er"
+      },
+      {
+        "prompt": "A hierarchy has city,country,ALL; another has product,ALL; another has month,quarter,year,ALL. How many combinations of hierarchy levels are there? Are these necessarily the number of output rows?",
+        "answer": "3×2×4=24 cuboids or level combinations. Output rows depend on distinct groups and actual data at each combination, so24 is not generally the row count.",
+        "skill": "dbms-warehouse-grain"
+      }
+    ]
+  },
+  {
+    "title": "Controlling SQL row counts, NULLs and ties",
+    "skill": "dbms-sql-grain",
+    "feedback": "Round 2 feedback accepted grouping and suggested fresh checks with tied values and a contrast between grouping by a unique key and by a shared team key. This session includes both, plus an outer join where COUNT(*) and COUNT(column) differ.",
+    "recall": "Without notes, explain the row represented by one GROUP BY result. What does COUNT(*) count, and when does COUNT(column) differ?",
+    "question": "What does one row mean before and after grouping?",
+    "text": "A join can produce several rows for one original entity. Grouping then combines rows with equal grouping values. If you group by a unique employee identifier before joining multiple matching rows, you may still count joined matches rather than employees. COUNT(*) counts rows, including an outer join’s placeholder row. COUNT(column) counts only non-null values in that column. In correlated queries, compute the inner condition separately for each outer row, and read strict inequalities literally.",
+    "worked": "TeamsT1 andT2 have employees only inT1: E1 andE2. A left join from Teams to Employees produces two matching rows forT1 and one placeholder with NULL employee id forT2. Grouping by team gives COUNT(*) values2,1 but COUNT(employee_id) values2,0. The zero-employee team has not vanished.",
+    "small": "If both employees inT1 have salary100, does COUNT(DISTINCT salary) measure team size?",
+    "check": "No. It gives1 distinct salary even though there are2 employees. Decide whether you need to count entities, joined rows or distinct values.",
+    "repair": "Write the actual joined rows, including NULL placeholders, and only then apply grouping and counting.",
+    "questions": [
+      {
+        "prompt": "Teams(id)={T1,T2,T3}; Emp(eid,tid)={(e1,T1),(e2,T1),(e3,T2)}. For Teams LEFT JOIN Emp ON Teams.id=Emp.tid, grouped by Teams.id, give COUNT(*) and COUNT(Emp.eid) for each team.",
+        "answer": "T1:(2,2); T2:(1,1); T3:(1,0). T3 produces a NULL-extended row; COUNT(*) counts it but COUNT(non-null eid) does not.",
+        "skill": "dbms-sql-grain"
+      },
+      {
+        "prompt": "Emp has unique non-null eid and non-null tid. Write standard SQL returning every employee’s eid,tid and number of employees in that employee’s team. Explain why SELECT eid,tid,COUNT(*) FROM Emp GROUP BY eid,tid does not solve it.",
+        "answer": "SELECT e.eid,e.tid,t.n FROM Emp e JOIN (SELECT tid,COUNT(*) AS n FROM Emp GROUP BY tid) t ON e.tid=t.tid; equivalent window COUNT(*) OVER(PARTITION BY tid) accepted. Grouping eid,tid on the base table makes each group a single employee, returning1.",
+        "skill": "dbms-sql-grain"
+      },
+      {
+        "prompt": "Balances by row are(10,10,20,40). A row qualifies if its number of strictly larger balances equals its number of strictly smaller balances. Compute both counts for every row and identify qualifying rows.",
+        "answer": "Each10 has larger2,smaller0;20 has larger1,smaller2;40 has larger0,smaller3. No row qualifies. Ties are neither strictly greater nor strictly smaller. Do not import an odd-distinct-data median shortcut.",
+        "skill": "dbms-sql-grain"
+      },
+      {
+        "prompt": "Candidate set Students is given explicitly. Describe a double NOT EXISTS query to return students who passed every Required course, using Passed(sid,cid). What happens when Required is empty?",
+        "answer": "SELECT s.sid FROM Students s WHERE NOT EXISTS (SELECT 1 FROM Required r WHERE NOT EXISTS (SELECT 1 FROM Passed p WHERE p.sid=s.sid AND p.cid=r.cid)); empty Required makes outer NOT EXISTS true for every student.",
+        "skill": "dbms-relational-logic"
+      },
+      {
+        "prompt": "R(A,B,C,D), F={A→B,B→C}. Find all candidate keys and justify any attribute that every key must contain.",
+        "answer": "A andD never occur on any RHS, so every key containsAD. (AD)⁺=ABCD, soAD is the sole minimal candidate key. NeitherA norD alone suffices.",
+        "skill": "dbms-fd-keys"
+      }
+    ]
+  },
+  {
+    "title": "Using dependencies to justify a decomposition",
+    "skill": "dbms-fd-keys",
+    "feedback": "Round 2 feedback accepted closures and candidate-key arguments. We now use that reasoning to judge normal forms and decompositions. A correct key list alone is not enough to decide whether rows can be reconstructed safely.",
+    "recall": "Without notes, compute a closure by repeatedly applying dependencies. Explain what makes a superkey minimal, and what BCNF requires for a nontrivial dependency.",
+    "question": "Can splitting a table create rows that never existed?",
+    "text": "A functional dependency X→Y says that equal X values force equal Y values in every legal instance. It does not require X to be unique unless X determines every attribute. BCNF requires every determinant of a nontrivial dependency to be a superkey. For a binary decomposition into R1 andR2, the split is lossless under F exactly when their shared attributes determine all of R1 or all of R2 under F. That test explains when a natural join can recombine rows without inventing pairings. An attribute is prime if it belongs to at least one candidate key. Third normal form, or 3NF, permits a nontrivial dependency X→a when X is a superkey or a is prime; BCNF requires the superkey condition. A dependency is trivial when its right side is already contained in its left side. Dependency preservation is a separate question: can the original dependencies be enforced within the smaller tables without joining them?",
+    "worked": "Take R(A,B,C) with A→B andB→C. A is a key; B is not because it does not determineA. The split AB andBC sharesB, andB determinesBC, so the split is lossless. Both original dependencies have a home in one smaller table, so this decomposition also preserves them.",
+    "small": "Does lossless alone prove that every original dependency is preserved?",
+    "check": "No. Losslessness concerns reconstructing tuples by a join. Dependency preservation concerns enforcing the dependency set locally. Each requires its own argument.",
+    "repair": "Write the intersection and its closure; separately list which dependencies can be enforced in each projected schema.",
+    "questions": [
+      {
+        "prompt": "R(A,B,C), F={A→B,B→C}. Find all candidate keys. Is R in BCNF? Under the usual prime-attribute definition, is it in3NF? Explain the violating dependency.",
+        "answer": "A is the only key. B→C violates BCNF becauseB is not a superkey. It also violates3NF becauseC is non-prime (onlyA is prime) andB is not a superkey.",
+        "skill": "dbms-fd-keys"
+      },
+      {
+        "prompt": "For Q1, analyze decomposition AB andBC: lossless? dependency-preserving? Give distinct reasons.",
+        "answer": "Lossless because intersectionB determinesBC. Dependency-preserving becauseA→B is enforced onAB andB→C onBC. These separate arguments establish separate properties.",
+        "skill": "dbms-fd-keys"
+      },
+      {
+        "prompt": "R(A,B,C), F={AB→C,C→B}. Find all candidate keys and classify BCNF versus3NF. For split CB andAC, test losslessness and whether AB→C can be enforced from the projected dependencies alone.",
+        "answer": "KeysAB andAC;A must be included, and eitherB orC then suffices. C→B violatesBCNF becauseC is not a superkey;3NF holds becauseB is prime, andAB→C has a key determinant. SplitCB,AC is lossless because intersectionC determinesCB. Projected nontrivial dependencyC→B does not implyAB→C; not dependency-preserving.",
+        "skill": "dbms-fd-keys"
+      },
+      {
+        "prompt": "A child table FK references a unique parent key. Does this alone imply that one parent can have only one child? Construct a tiny legal counterexample.",
+        "answer": "No. Parent{7}, Child{(c1,7),(c2,7)} is legal when child ids differ. A one-to-one condition would require an additional uniqueness constraint on the referencing column(s).",
+        "skill": "dbms-integrity-er"
+      },
+      {
+        "prompt": "Inner-node layout uses p child pointers of8 bytes and p−1 separator keys of12 bytes, plus16 bytes header. A page has256 bytes. Find maximum p and verify the next larger p fails.",
+        "answer": "8p+12(p−1)+16≤256 gives20p+4≤256, so p≤12.6 and max12. At12 uses244 bytes; at13 uses264 and fails.",
+        "skill": "dbms-index-layout"
+      }
+    ]
+  },
+  {
+    "title": "Matching index structure to storage and query work",
+    "skill": "dbms-index-layout",
+    "feedback": "Round 2 feedback accepted p pointers with p−1 separators, the byte inequality and equality-versus-range index choice. This session changes overheads and distinguishes internal nodes from leaves, followed by a small explicitly specified split.",
+    "recall": "Draw the ranges represented by a node with three separator keys. How many child pointers does it need? What must a storage calculation state about headers, pointers and payload?",
+    "question": "Why must a byte calculation begin with a layout?",
+    "text": "An internal B+ tree node separates child ranges; it is not a leaf storing record references. A common internal layout has p child pointers and p−1 separator keys. A leaf can instead have one key and one record pointer per entry, plus sibling links and a header. Those are different capacity equations. For splits, use the stated separator convention and capacity rather than assuming a diagram from memory. A hash index can locate an equality bucket, but it does not normally order all values for an efficient range scan.",
+    "worked": "A leaf page has128 bytes, a16-byte header, an8-byte next-leaf pointer, and entries of key8 plus record pointer8 bytes. Available entry space is104 bytes; floor(104/16)=6 entries fit. Seven need112 entry bytes plus24 overhead, exceeding128. This says nothing about the internal fanout until its separate layout is specified.",
+    "small": "Would you include a per-record payload in an internal-node equation when the problem states only keys and child pointers?",
+    "check": "No. Include the bytes explicitly belonging to that node’s layout. Adding unstated leaf payload changes the problem.",
+    "repair": "Draw one node and label each byte-bearing part before doing any arithmetic.",
+    "questions": [
+      {
+        "prompt": "Internal page256 bytes; header20; child pointer8; key12. With p children and p−1 keys, find maximum fanout and the number of separators at that fanout.",
+        "answer": "20+8p+12(p−1)=20p+8≤256 gives p≤12.4, so fanout12 and11 keys. Uses248 bytes; p13 uses268.",
+        "skill": "dbms-index-layout"
+      },
+      {
+        "prompt": "Leaf page256 bytes; header24; two sibling pointers8 bytes each; each entry has key12 plus record pointer8. Find maximum entries. Compare the meaning of this result with Q1’s fanout.",
+        "answer": "Overhead40, available216; floor(216/20)=10 entries. Eleven need260 total bytes. Entries refer to records; internal fanout counts child subtrees, not records.",
+        "skill": "dbms-index-layout"
+      },
+      {
+        "prompt": "A B+ tree root has separator20 and two leaves [5,10,15] and[20,25,30]. Leaves hold at most3 keys; root holds at most3 separators. Insert27. On a4-key leaf overflow split into2+2 keys and copy the smallest key of the new right leaf to the parent. Give leaves and root afterward; does root split?",
+        "answer": "Overflow right leaf[20,25,27,30] splits[20,25] and[27,30]; root separators[20,27], children[5,10,15],[20,25],[27,30]. Root has2 separators≤3, so no root split. Copied separator27 remains in its leaf.",
+        "skill": "dbms-index-layout"
+      },
+      {
+        "prompt": "Orders has timestamp and status columns. Workload: timestamp BETWEEN t1 AND t2, and status = shipped. Which of a timestamp B+ tree or status hash index naturally supports each? Does either guarantee improvement for every data distribution?",
+        "answer": "B+ tree on timestamp supports ordered range scans; hash on status supports equality. Neither guarantees faster total execution for every distribution; very low selectivity or returning most rows can make a scan preferable. State these as capabilities, not unconditional runtime promises.",
+        "skill": "dbms-index-layout"
+      },
+      {
+        "prompt": "R(A,B,C) has F={A→B,B→C}. Why is splitting AB andBC lossless? Is “both tables have a key” a sufficient argument?",
+        "answer": "IntersectionB determinesBC, giving the binary lossless-join criterion. Merely saying both component tables have keys does not establish that their join cannot invent tuples.",
+        "skill": "dbms-fd-keys"
+      }
+    ]
+  },
+  {
+    "title": "Counting warehouse groups and combining summaries",
+    "skill": "dbms-warehouse-grain",
+    "feedback": "Round 2 feedback accepted drill-down, hierarchy-level products and CUBE rows. It suggested new hierarchy counts and output-group counts. This session uses sparse data so a full Cartesian-product shortcut is not justified.",
+    "recall": "Without notes, distinguish one fact row, one grouping set, one cuboid and one output group. Explain roll-up versus drill-down before naming the operation.",
+    "question": "Are we counting choices of levels or groups of actual rows?",
+    "text": "A hierarchy-level choice describes a way to summarize data. If independent dimensions have3 and2 allowed levels, there are6 choices of combined levels. Each choice can produce many output rows. With a plain CUBE over two columns there are four grouping sets: both columns, each separately and neither. To count rows, count the distinct groups in each set using the data actually present. Missing combinations must not be invented. When combining averages, retain sums and counts: an average of averages gives equal weight to groups even when they contain different numbers of facts.",
+    "worked": "Suppose the fact pairs are(A,x),(A,y),(B,y). Grouping by both columns produces3 groups, by the first2, by the second2, and by neither1, giving8 CUBE rows. The shortcut2×2+2+2+1=9 assumes the absent pair(B,x) exists. This is a data assumption, not an arithmetic detail.",
+    "small": "One group has average5 over2 facts, another average15 over8. Is their combined average10?",
+    "check": "No. Sum is5×2+15×8=130 over10 facts, giving13. The simple average10 incorrectly assigns equal weights to unequal groups.",
+    "repair": "Enumerate grouping sets and list their actual groups; for averages reconstruct sums before adding.",
+    "questions": [
+      {
+        "prompt": "A nonempty fact table has distinct pairs(A,x),(A,y),(B,y),(C,y), possibly with repeated fact rows. With no NULL input values, how many rows result from GROUP BY CUBE(D1,D2)? Show each grouping set count.",
+        "answer": "Both columns4, D1 alone3, D2 alone2, grand total1; total10. Repeated facts change measures, not distinct group counts. Do not insert absent Cartesian pairs.",
+        "skill": "dbms-warehouse-grain"
+      },
+      {
+        "prompt": "Location levels city,state,country,ALL; time levels month,year,ALL; product levels category,ALL. Count cuboids under the stated independent choices. Classify country→city, month→year and keeping only category=books while retaining the same levels.",
+        "answer": "4×3×2=24 cuboids. Country→city is drill-down; month→year is roll-up; restricting books at the same levels is slice/filter, not a change of granularity.",
+        "skill": "dbms-warehouse-grain"
+      },
+      {
+        "prompt": "Three groups have(mean,count)=(10,2),(20,3),(50,5). Compute the combined mean. What sufficient summaries should be retained for future roll-ups?",
+        "answer": "Total sum20+60+250=330,total count10,combined mean33. Retain sum and count (or equivalent mean with count), not mean alone.",
+        "skill": "dbms-warehouse-grain"
+      },
+      {
+        "prompt": "Preprocessing recall: reference minimum20,maximum60; scale x=70 using min–max to[0,1]. Separately use reference mean40,sd10 for a z-score. Interpret both.",
+        "answer": "Min–max=(70−20)/(60−20)=1.25, possible for a new value above the fitted range. z=(70−40)/10=3, three reference standard deviations above mean. Different denominators answer different questions.",
+        "skill": "dbms-transform-reference"
+      },
+      {
+        "prompt": "Teams LEFT JOIN Emp gives one unmatched team a NULL Emp.eid row. What do COUNT(*) and COUNT(Emp.eid) return for that group? Why should a report of team size use the latter here?",
+        "answer": "COUNT(*)=1;COUNT(eid)=0. The placeholder preserves the team but does not represent an employee. The non-null id count measures matching employees.",
+        "skill": "dbms-sql-grain"
+      }
+    ]
+  },
+  {
+    "title": "Fresh preprocessing checks and a mixed final review",
+    "skill": "dbms-transform-reference",
+    "feedback": "Both the Round 2 preprocessing application and its transfer packet already have submission records. This day uses new questions rather than asking for that same work again. The final two questions revisit the earlier wording issue and dependency reasoning.",
+    "recall": "Without notes, write z-score and min–max transformations, identify which reference statistics each uses, and describe what binning discards.",
+    "question": "Can a transformed value tell us exactly where it came from?",
+    "text": "A transformation’s reversibility depends on the operation and which parameters were retained. Standardization z=(x−μ)/σ can be inverted as x=μ+σz when σ>0 and the parameters and numerical precision are retained. Replacing x by an interval label usually loses its position inside that interval. For fitted preprocessing, use the stated reference statistics; recomputing them using a test point changes the transformation. If an interval includes its left endpoint but excludes its right endpoint, read those boundaries before assigning values.",
+    "worked": "With reference μ=30 andσ=5, x=40 maps to z=2 and is recovered as30+5×2=40. In contrast, a bin label “between30 inclusive and40 exclusive” could represent31,35 or39. A label alone cannot recover the original value. No lack of algebra can reconstruct information deliberately discarded.",
+    "small": "Bins are[0,5),[5,10),[10,15]. Where do5 and10 go? Can either label prove the original value was exactly an endpoint?",
+    "check": "5 goes in the second bin and10 in the third. The labels include many other possible values, so neither proves the exact original value.",
+    "repair": "Write the inverse formula if one exists; otherwise give two distinct original values with the same output.",
+    "questions": [
+      {
+        "prompt": "Reference μ=50,σ=8,min10,max90. For x=66 compute z-score and min–max value. Recover x from z and identify the parameters needed for each transformation.",
+        "answer": "z=(66−50)/8=2; min–max=(66−10)/(90−10)=0.7. Inverse x=50+8×2=66. z needs mean,positive sd; min–max needs distinct min,max.",
+        "skill": "dbms-transform-reference"
+      },
+      {
+        "prompt": "Bins are[0,4),[4,8),[8,12]. Assign4,8,12 and say whether13 fits. Does a bin label plus the reference μ,σ generally recover x exactly? Contrast with an unrounded z-score.",
+        "answer": "4 second,8 third,12 third;13 outside all stated bins. Bin label loses within-bin position even if mean/sd are known; two different values in one bin have the same label. An unrounded z with known μ andσ>0 is invertible.",
+        "skill": "dbms-transform-reference"
+      },
+      {
+        "prompt": "A min–max scaler was fitted with min0,max20. Transform x=30. A colleague adds30 to the reference set and refits with max30, obtaining1. Are these the same transformation? Explain what should be used when the problem says keep reference statistics fixed.",
+        "answer": "Fixed scaler yields1.5; refitted scaler yields1. They are different transformations. Use the original min0,max20 when reference statistics are fixed; exceeding1 is not itself an error.",
+        "skill": "dbms-transform-reference"
+      },
+      {
+        "prompt": "Read carefully: under a non-null simple child→parent FK with NO ACTION, which operation types cannot by themselves violate that FK: insert parent with a fresh key; delete child; insert arbitrary child; delete arbitrary parent? Explain the universal/existential distinction and name the two safe types.",
+        "answer": "Insert parent with fresh key and delete child cannot break this FK. Arbitrary child insertion can reference an absent parent; arbitrary parent deletion can remove a referenced key. The question now asks cannot, unlike Day1’s asks for specific violations. Other constraints and triggers excluded.",
+        "skill": "dbms-integrity-er"
+      },
+      {
+        "prompt": "R(A,B,C),F={A→B,B→C}. A colleague decomposes intoAB andAC and says “A is a key in both, so B→C can be checked in either smaller table.” Assess losslessness and dependency preservation separately.",
+        "answer": "Split is lossless because intersectionA determinesAB andAC. Projected dependencies includeA→B andA→C, which do not implyB→C: different A values can have sameB but differentC. ThusB→C is not locally preserved. The key argument does not prove preservation.",
+        "skill": "dbms-fd-keys"
+      }
+    ]
+  }
+]
