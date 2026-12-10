@@ -1,0 +1,348 @@
+import {version, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
+
+const $=id=>document.getElementById(id);
+const storageKey="aleph.mock-review.v1";
+const documentState={version,mocks:[]};
+let selectedId="", question=1;
+let lastSaved=null;
+let storageAvailable=true;
+let hasStorageConflict=false;
+
+function element(tag,text,attrs={}) {
+  const e=document.createElement(tag);
+  if(text) e.textContent=text;
+  for(const [key,value] of Object.entries(attrs)) e.setAttribute(key,value);
+  return e;
+}
+function status(message,problem=false) {
+  const bar=$("status");
+  bar.textContent=message;
+  bar.classList.toggle("error",problem);
+}
+function handleStorageError(error) {
+  storageAvailable=false;
+  status(error+" Download a backup before closing this page.",true);
+}
+try {
+  lastSaved=localStorage.getItem(storageKey);
+  if(lastSaved) documentState.mocks=readBackup(JSON.parse(lastSaved));
+} catch(error) {
+  handleStorageError("Could not read the saved mock logs.");
+  hasStorageConflict=lastSaved!==null;
+}
+function save(message="Draft saved.") {
+  try {
+    if (hasStorageConflict || localStorage.getItem(storageKey)!==lastSaved) {
+      hasStorageConflict=true;
+      handleStorageError("The saved log changed in another tab or could not be read.");
+      return;
+    }
+    const encoded=JSON.stringify(documentState);
+    localStorage.setItem(storageKey,encoded);
+    lastSaved=encoded;
+    storageAvailable=true;
+    status(message);
+  } catch (error) {
+    handleStorageError("Could not save to this browser.");
+  }
+}
+function active() { return documentState.mocks.find(mock=>mock.id===selectedId); }
+function openMock(id,number=1) {
+  selectedId=id;
+  question=number;
+  render();
+}
+function refreshPicker() {
+  const picker=$("mock-picker");
+  const ordered=[...documentState.mocks].sort((a,b)=>b.date.localeCompare(a.date)||b.createdAt.localeCompare(a.createdAt));
+  picker.replaceChildren(new Option("Choose a mock",""),...ordered.map(mock=>new Option(mock.date+" · "+mock.title,mock.id)));
+  picker.value=selectedId;
+  $("download").disabled=!ordered.length;
+}
+
+function labeledInput(title, key, value, options) {
+  const label=element("label");
+  const name=element("span",title,{id:"label-"+key});
+  label.append(name);
+  let field;
+  if (Array.isArray(options)) {
+    field=element("select");
+    field.replaceChildren(...options.map(([id,label])=>new Option(label,id)));
+  } else if (options.area) {
+    field=element("textarea","",{maxlength:1200,rows:2});
+  } else {
+    field=element("input","",{maxlength:options.max || 200});
+    if (options.placeholder) field.placeholder=options.placeholder;
+  }
+  field.name=key;
+  field.setAttribute("aria-labelledby",name.id);
+  field.value=value;
+  label.append(field);
+  return {label,field};
+}
+const choices=(prompt, options)=>[["",prompt],...options];
+function button(label,action,quiet=true) {
+  const node=element("button",label,{type:"button",class:quiet?"quiet":""});
+  node.addEventListener("click",action);
+  return node;
+}
+function heading(text) {
+  return element("h3",text,{"id":"question-heading","tabindex":"-1"});
+}
+function questionControls(mock, valid) {
+  const area=element("div","",{class:"questions","aria-label":"Question navigation"});
+  for(const row of mock.rows) {
+    const done=mock.snapshot?Object.hasOwn(mock.marked,row.number):!valid.has(row.number);
+    const item=button(String(row.number),()=>{
+      openMock(mock.id,row.number);
+      $("question-heading").focus();
+    });
+    item.setAttribute("aria-label","Question "+row.number+(done?", recorded":""));
+    item.dataset.number=row.number;
+    item.dataset.done=done;
+    item.setAttribute("aria-current",String(row.number===question));
+    area.append(item);
+  }
+  return area;
+}
+function draftCard(mock, row) {
+  const card=element("div");
+  card.append(heading("Question "+question),element("p","Record what you did during the mock. If you cannot identify a topic yet, write Unknown."));
+  const fields=element("div","",{class:"fields"});
+  const configs=[
+    ["Subject","subject",choices("Choose a subject",subjects.map(s=>[s,s]))],
+    ["Topic","topic",{placeholder:"e.g. Conditional probability"}],
+    ["What did you do?","action",choices("Choose one",[["answered","Answered"],["skipped","Skipped"]])],
+    ["Your answer","answer",{placeholder:"Choice letters or numeric answer"}],
+    ["Time source","timing",choices("Choose one",[["exact","Recorded"],["estimate","Estimated"],["unknown","I don’t know"]])],
+    ["Time taken","time",{placeholder:"e.g. 95 seconds or 1:35"}],
+    ["How sure were you?","confidence",choices("Choose one",[["sure","Sure"],["unsure","Unsure"],["guessing","Guessing"]])],
+    ["What did you try?","note",{area:true}]
+  ];
+  const rowFields={};
+  for (const [label,key,options] of configs) {
+    const controls=labeledInput(label,key,row[key],options);
+    rowFields[key]=controls;
+    if(key==="note") controls.label.classList.add("wide");
+    fields.append(controls.label);
+    controls.field.addEventListener("input",()=>{
+      row[key]=controls.field.value;
+      showRelevant();
+      save();
+      refreshDraftSummary(mock);
+    });
+  }
+  function showRelevant() {
+    rowFields.answer.label.hidden=row.action==="skipped";
+    rowFields.confidence.label.hidden=row.action==="skipped";
+    rowFields.time.label.hidden=row.timing==="unknown";
+    rowFields.note.label.firstChild.textContent =
+      row.action==="skipped"?"Why did you skip? (optional)":
+        row.confidence==="unsure" || row.confidence==="guessing"?"What did you try? (required when unsure or guessing)":"What did you try? (optional)";
+  }
+  showRelevant();
+  card.append(fields);
+  return card;
+}
+function refreshDraftSummary(mock) {
+  const incomplete=new Set(validateSnapshot(mock.rows).map(item=>item.number));
+  $("progress").textContent=(mock.rows.length-incomplete.size)+" / "+mock.rows.length+" questions ready to save.";
+  for (const item of $("workspace").querySelectorAll("[data-number]")) {
+    const done=!incomplete.has(Number(item.dataset.number));
+    item.dataset.done=done;
+    item.setAttribute("aria-label","Question "+item.dataset.number+(done?", recorded":""));
+  }
+}
+
+const formatted=n=>Number(n.toFixed(3)).toString();
+function facts(pairs, className) {
+  const list=element("dl","",{class:className});
+  for (const [label,value] of pairs) {
+    const item=element("div");
+    item.append(element("dt",label),element("dd",String(value)));
+    list.append(item);
+  }
+  return list;
+}
+function scoringCard(mock,row) {
+  const card=element("div");
+  const previous=mock.marked[row.number];
+  const current=previous ? {...previous} :
+    {status:"scored",possible:"",earned:row.action==="skipped"?"0":"",coverage:"",kind:"",note:""};
+  card.append(heading("Question "+question),element("p","Your record from before you opened the solutions."),
+    facts([
+      ["Subject",row.subject],["Topic",row.topic],["Answer",row.action==="skipped"?"Skipped":row.answer],
+      ["Time",row.timing==="unknown"?"Unknown":row.time+" · "+(row.timing==="exact"?"recorded":"estimated")],
+      ["Confidence",row.confidence||"—"],["Your approach",row.note||"—"]
+    ],"facts"));
+  const form=element("form","",{class:"fields marking"});
+  form.append(element("p","Compare with the official result. You can enter fractions such as −1/3 for negative marks.",{class:"wide"}));
+  const configs=[
+    ["Result","status",[["scored","Use official marks"],["void","Withdrawn or void"]]],
+    ["Marks available","possible",{max:80,placeholder:"e.g. 2"}],
+    ["Marks earned","earned",{max:80,placeholder:"e.g. -2/3"}],
+    ["Had you covered the topic?","coverage",choices("Choose one",[
+      ["covered","Covered"],["not-yet-covered","Not yet covered"],["unknown","Unknown"]
+    ])],
+    ["Why were marks lost?","kind",choices("Choose if marks were lost",Object.entries(kinds))],
+    ["Note after marking","note",{area:true}]
+  ];
+  const markFields={};
+  for(const [label,key,options] of configs) {
+    const controls=labeledInput(label,key,current[key],options);
+    markFields[key]=controls;
+    if (key==="note") controls.label.classList.add("wide");
+    if (key==="earned" && row.action==="skipped") controls.field.readOnly=true;
+    form.append(controls.label);
+    controls.field.addEventListener("input",()=>{
+      current[key]=controls.field.value;
+      sync();
+    });
+  }
+  function sync(){
+    const voided=current.status==="void";
+    for (const key of ["possible","earned","coverage","kind","note"]) markFields[key].label.hidden=voided;
+    if(!voided) markFields.kind.label.hidden=current.coverage==="not-yet-covered";
+  }
+  sync();
+  const submit=element("button",previous?"Update official marks":"Save official marks",{type:"submit"});
+  form.append(submit);
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    try {
+      validateMark(row,current);
+      mock.marked[row.number]=current;
+      render();
+      save("Official marks saved. The pre-solution log is unchanged.");
+      $("question-heading").focus();
+    } catch(error) {
+      status("Q"+row.number+": "+error.message,true);
+    }
+  });
+  card.append(form);
+  return card;
+}
+function scorecard(mock) {
+  const card=element("section");
+  card.append(element("h2","What the official marks show"));
+  const score=summary(mock);
+  card.append(element("p",score.reviewed+" / "+mock.rows.length+
+    " questions marked. Totals cover the questions marked so far. Withdrawn questions are excluded."));
+  if (score.reviewed>score.voided) card.append(facts([
+    ["Marks earned",formatted(score.earned)+" / "+formatted(score.possible)],
+    ["Marks lost",formatted(score.lost)],["Negative deductions",formatted(score.penalties)],
+    ["Loss on material not yet covered",formatted(score.uncovered)]
+  ],"totals"));
+  for (const [label,group] of [["Marks lost by subject",score.bySubject],["Marks lost by cause",score.byKind]]) {
+    if(!Object.keys(group).length) continue;
+    const items=Object.entries(group).sort((a,b)=>b[1]-a[1]);
+    card.append(element("h3",label),facts(items.map(([key,value])=>[key,formatted(value)]),"totals"));
+  }
+  if (score.retest.length) {
+    card.append(element("h3","Day 3 retest list"),
+      element("p","Redo these answered questions without notes. The list includes partial-credit answers."),
+      element("p",score.retest.map(number=>"Q"+number).join(", ")));
+  }
+  card.append(element("p","Marks lost means available minus earned. Negative deductions are already included in that total.",{class:"muted"}));
+  return card;
+}
+function render() {
+  refreshPicker();
+  const root=$("workspace");
+  root.replaceChildren();
+  const mock=active();
+  if(!mock) return;
+  const row=mock.rows[question-1];
+  const incomplete=new Set(validateSnapshot(mock.rows).map(item=>item.number));
+  const section=element("section");
+  section.append(element("h2",mock.title),
+    element("p",mock.date+(mock.provider?" · "+mock.provider:"")));
+  if(mock.snapshot) {
+    section.append(element("p","Pre-solution log saved. Add official marks and any recollections below."));
+  } else {
+    section.append(element("p","",{id:"progress","aria-live":"polite"}));
+  }
+  section.append(questionControls(mock,incomplete));
+  section.append(mock.snapshot?scoringCard(mock,row):draftCard(mock,row));
+  const nav=element("div","",{class:"navigation"});
+  if(question>1) nav.append(button("Previous question",()=>openMock(mock.id,question-1)));
+  if(question<mock.rows.length) nav.append(button("Next question",()=>openMock(mock.id,question+1)));
+  if(!mock.snapshot) {
+    nav.append(button("Next unfinished question",()=>{
+      const unfinished=validateSnapshot(mock.rows);
+      if(!unfinished.length) {status("All questions are ready. Save the pre-solution log before looking at solutions.");return;}
+      const next=unfinished.find(item=>item.number>question) || unfinished[0];
+      openMock(mock.id,next.number);
+    }));
+    const lock=element("details");
+    lock.append(element("summary","Save the pre-solution log"),
+      element("p","Do this before opening solutions. Saving locks your original answers, confidence, timing and notes. You can add official marks and later recollections separately."),
+      button("Lock original answers and notes",()=>{
+        const next=validateSnapshot(mock.rows)[0];
+        if(next){
+          openMock(mock.id,next.number);
+          status("Q"+next.number+": "+next.problem,true);
+          return;
+        }
+        const locked=freeze(mock);
+        documentState.mocks=documentState.mocks.map(item=>item.id===mock.id?locked:item);
+        render();
+        save("Pre-solution log saved. You can now add official marks.");
+      },false));
+    section.append(nav,lock);
+  } else {
+    section.append(nav);
+  }
+  root.append(section);
+  if (mock.snapshot) root.append(scorecard(mock));
+  else refreshDraftSummary(mock);
+}
+$("mock-picker").addEventListener("change",event=>openMock(event.target.value));
+$("new-mock").elements.date.value=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"
+}).format();
+$("new-mock").addEventListener("submit",event=>{
+  event.preventDefault();
+  if(documentState.mocks.length>=100) {
+    status("This workspace holds up to 100 mocks. Download your backup before starting another archive.",true);
+    return;
+  }
+  const form=event.currentTarget;
+  const input=Object.fromEntries(new FormData(form));
+  try {
+    const mock=newMock({...input,count:Number(input.count)});
+    documentState.mocks.push(mock);
+    $("new-panel").open=false;
+    form.elements.title.value="";
+    openMock(mock.id);
+    save("Mock draft created.");
+  } catch(error) {status(error.message,true);}
+});
+$("download").addEventListener("click",()=>{
+  const blob=new Blob([JSON.stringify(documentState,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=element("a","",{href:url,download:"aleph-mock-review-backup.json"});
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("restore").addEventListener("change",async event=>{
+  const file=event.target.files?.[0];
+  if(!file) return;
+  try {
+    if(file.size>40_000_000) throw new Error("Backup is too large to open.");
+    const incoming=readBackup(JSON.parse(await file.text()));
+    const existing=new Set(documentState.mocks.map(mock=>mock.id));
+    const added=incoming.filter(mock=>!existing.has(mock.id));
+    if (documentState.mocks.length+added.length>100) throw new Error("Restoring this backup would exceed 100 mocks.");
+    documentState.mocks.push(...added);
+    if (added.length) openMock(added[0].id);
+    save(added.length+" mocks restored. Existing copies were kept.");
+  } catch(error) {status("Could not restore backup: "+error.message,true);}
+  finally {event.target.value="";}
+});
+if (documentState.mocks.length) {
+  $("new-panel").open=false;
+  selectedId=documentState.mocks.at(-1).id;
+}
+render();
+if (!storageAvailable) status("Browser storage could not be read. Download a backup before leaving this page.",true);

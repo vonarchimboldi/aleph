@@ -321,3 +321,9 @@ The original study `endDate` remains the historical two-week trial end. It no lo
 `study-import-update` is a signed mentor-only action for preserving a learner update forwarded outside the app. It stores the original report, explicitly reported subject times, total time and provenance without changing assignment completion or creating confidence/mastery ratings. Unspecified subject times remain null; unallocated total time is displayed separately. The dashboard distinguishes this received partial update from a complete reflection and asks for the missing easy/hard/feedback details. Exact repeated imports are idempotent. It does not send an email as part of the import.
 
 Regression checks: `node scripts/verify-study-continuation.mjs` and `node scripts/verify-study-continuation-browser.mjs` cover post-trial reporting, successive weeks/year boundaries, missing plans, preserved trial history, future-date rejection and partial-update provenance. Browser checks use synthetic data and a system Chrome installation.
+
+### Mock review
+
+Open **Mock review · question log** in Priyanka’s daily material panel. Use the external mock as usual, then create a log with the paper’s actual question count. Each answer, confidence rating, timing source and approach note stays in the browser. Lock the original log before opening solutions, and enter official marks in the separate review. The summary counts negative marks, keeps untaught material visible and lists the attempted questions to redo. Use **Download backup** to keep or share the running history. Restoring a backup adds missing mocks and keeps existing copies.
+
+The first release is a manual evidence workspace. It uses the official marks supplied by the learner and the causes chosen during review. Provider-specific timing import, evaluator recommendations and new repair assignments are separate work. Run `node scripts/verify-mock-prep.mjs` to check the model with synthetic data.

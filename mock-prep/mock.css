@@ -1,0 +1,36 @@
+:root{color-scheme:light;--ink:#253242;--muted:#52616a;--paper:#f5f4ed;--card:#fffefa;--line:#d3d9d4;--green:#195b4a;--wash:#eaf3ee;--red:#a23624}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{width:min(100% - 1.75rem,70rem);margin:2rem auto 4rem}
+h1,h2,h3{font:500 1.55rem/1.13 Georgia,serif;margin:.2rem 0 .65rem}
+h1{font-size:clamp(2.4rem,6vw,4.2rem)}
+h3{font-size:1.28rem}
+a{color:var(--green)}
+p{margin:.45rem 0 .8rem}
+.intro{max-width:56ch}
+section{margin:1rem 0;padding:clamp(.75rem,2vw,1.3rem);background:var(--card);border:1px solid var(--line);border-radius:10px}
+label,summary{font-weight:650}
+summary{cursor:pointer;margin:.5rem 0}
+button,.button{display:inline-block;cursor:pointer;border:1px solid var(--green);border-radius:5px;background:var(--green);color:white;font:inherit;padding:.38rem .64rem}
+.quiet{background:var(--card);color:var(--green)}
+input,select,textarea{font:inherit;padding:.37rem;border:1px solid #8b9b91;border-radius:4px;background:white;color:var(--ink);max-width:100%;min-width:0}
+label>input,label>select,label>textarea{display:block;width:100%}
+:focus-visible{outline:3px solid #a75916;outline-offset:2px}
+textarea{min-height:3.6rem;resize:vertical}
+.tools,.navigation{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.create,.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem;align-items:end}
+.wide{grid-column:1/-1}
+.marking{border-top:1px solid var(--line);margin-top:1rem;padding-top:.8rem}
+.facts,.totals{display:flex;flex-wrap:wrap;gap:.7rem;margin:.5rem 0}
+.facts div,.totals div{background:var(--wash);border-radius:5px;padding:.5rem .7rem}
+dt{font-weight:650}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.muted{color:var(--muted);font-weight:400}
+.error{color:var(--red)}
+[hidden]{display:none!important}
+#restore{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-offset:2px}
+#status{min-height:1.5rem}
+.questions{display:flex;gap:.35rem;flex-wrap:wrap;margin:.6rem 0}
+.questions button{min-width:2.55rem}
+.questions button[data-done=true]{background:var(--wash);color:var(--green)}
+.questions button[aria-current=true]{background:var(--green);color:white}
