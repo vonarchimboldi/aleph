@@ -16,6 +16,9 @@ await assert.rejects(mutateTracker({...sample,expectedRevision:0},now),e=>e.stat
 await assert.rejects(mutateTracker({...sample,expectedRevision:1},now),e=>e.status===409);
 await assert.rejects(mutateTracker({...sample,expectedRevision:1,dueDate:'2026-99-99'},now),e=>e.status===400);
 assert.throws(()=>localMaterialUrl('javascript:alert(1)'));assert.throws(()=>localMaterialUrl('https://example.com/calculus-review/a.html'));
+assert.equal(localMaterialUrl('/mock-prep/index.html'),'/mock-prep/index.html');
+assert.throws(()=>localMaterialUrl('/mock-prep/model.mjs'));
+assert.throws(()=>localMaterialUrl('https://example.com/mock-prep/index.html'));
 for(const [instant,day] of [['2026-11-09T04:59:59Z','2026-11-08'],['2026-11-09T05:00:00Z','2026-11-09'],['2026-03-09T03:59:59Z','2026-03-08'],['2026-03-09T04:00:00Z','2026-03-09']])assert.equal(trackerDay(new Date(instant)),day);
 assert.equal(resolvedAssignments(record,[],new Date('2026-11-09T04:59:59Z'))[0].status,'due-today');
 assert.equal(resolvedAssignments(record,[{userId:learner,materialId:sample.materialId,submittedAt:'2026-11-08T16:00:00Z'}],now)[0].status,'overdue','Old submission must not complete a new assignment');
