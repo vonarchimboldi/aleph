@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATE DA preparedness · Aleph</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<main>
+<header>
+  <nav class="tools" aria-label="Mock workspace"><a href="/">Aleph</a><a href="./index.html">Mock review log</a></nav>
+  <h1>GATE DA preparedness</h1>
+  <p class="intro">See where you’re earning marks, which mistakes recur, and where you need more evidence. The dashboard updates from your marked mock logs in this browser.</p>
+</header>
+<section aria-labelledby="evidence-title">
+  <h2 id="evidence-title">Mocks included</h2>
+  <div class="tools"><label for="window">Show</label>
+    <select id="window">
+      <option value="recent">Latest three fully marked mocks</option>
+      <option value="all">All fully marked mocks</option>
+    </select>
+  </div>
+  <div id="scope"></div>
+  <details><summary>How to read the levels</summary>
+    <p>The level is based on net marks divided by marks available on topics you tagged as covered. It includes skips and negative marks. The paper score also shows marks from untaught topics and topics whose coverage is unknown.</p>
+    <p>Working bands for the sample: <strong>80% or more</strong> is strong, <strong>60% to below 80%</strong> is mixed, and <strong>below 60%</strong> points to repair. A limited sample means fewer than two mocks, five covered questions, or two named covered topics. Use the levels to guide practice. Predicting an exam score would require more evidence.</p>
+    <p>Only fully marked mocks contribute. A withdrawn question is excluded. The subject list follows the <a href="https://gate2027.iitm.ac.in/exam_papers_and_syllabus">GATE DA and General Aptitude syllabus listings</a>.</p>
+  </details>
+</section>
+<p id="dashboard-status" role="status"></p>
+<section id="repeats" aria-labelledby="repeats-title" hidden>
+  <h2 id="repeats-title">Topics where marks were lost more than once</h2>
+  <p class="muted">These topics were marked as covered and lost marks in at least two different mocks.</p>
+  <div id="repeat-list"></div>
+</section>
+<div id="subjects" class="subjects" aria-label="Subject preparedness"></div>
+<noscript>Enable JavaScript to read the mock logs in this browser.</noscript>
+</main>
+<script type="module" src="preparedness.mjs"></script>
+</body>
+</html>

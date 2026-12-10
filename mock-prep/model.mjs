@@ -1,4 +1,5 @@
 export const version = 1;
+export const storageKey = "aleph.mock-review.v1";
 export const subjects = ["General Aptitude", "Probability and Statistics", "Linear Algebra",
   "Calculus and Optimization", "Programming and DSA", "DBMS", "Machine Learning",
   "AI", "Other", "Unknown"];

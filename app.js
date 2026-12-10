@@ -37796,7 +37796,7 @@ function syncMaterialTracker() {
     showView('subjects');renderSubjects();
   }};
   if(materialTrackerController){materialTrackerController.setContext(context);return;}
-  materialTrackerModulePromise ||= import('./material-tracker.mjs?v=8');
+  materialTrackerModulePromise ||= import('./material-tracker.mjs?v=9');
   materialTrackerModulePromise.then(({createMaterialTracker})=>{
     materialTrackerController ||= createMaterialTracker(root);
     const stillSignedIn=sessionStorage.getItem(SESSION_KEY)===state.user.name&&!state.user.mustChangePassword;
@@ -41073,7 +41073,10 @@ function renderLearnerUnderstandingDashboard() {
     return;
   }
   const understanding = buildTopicUnderstanding(platinumMaterialSnapshots());
-  container.innerHTML = learnerUnderstandingTemplate(understanding);
+  const mockDashboard = (state.user.id === "user-priyanka" || canViewPlatinumUsers())
+    ? '<p><a class="small-btn" href="/mock-prep/preparedness.html">GATE DA preparedness from mock tests</a></p>'
+    : '';
+  container.innerHTML = mockDashboard + learnerUnderstandingTemplate(understanding);
 }
 
 function learnerUnderstandingTemplate(understanding) {

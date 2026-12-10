@@ -1,7 +1,6 @@
-import {version, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
+import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 
 const $=id=>document.getElementById(id);
-const storageKey="aleph.mock-review.v1";
 const documentState={version,mocks:[]};
 let selectedId="", question=1;
 let lastSaved=null;
@@ -340,9 +339,15 @@ $("restore").addEventListener("change",async event=>{
   } catch(error) {status("Could not restore backup: "+error.message,true);}
   finally {event.target.value="";}
 });
+const request = new URLSearchParams(location.search);
+const requestedMock = documentState.mocks.find(mock=>mock.id===request.get("mock"));
 if (documentState.mocks.length) {
   $("new-panel").open=false;
-  selectedId=documentState.mocks.at(-1).id;
+  selectedId=(requestedMock || documentState.mocks.at(-1)).id;
 }
+const requestedQuestion=Number(request.get("question"));
+if (requestedMock && Number.isInteger(requestedQuestion) && requestedQuestion>=1 &&
+    requestedQuestion<=requestedMock.rows.length) question=requestedQuestion;
 render();
+if (requestedMock) $("question-heading").scrollIntoView();
 if (!storageAvailable) status("Browser storage could not be read. Download a backup before leaving this page.",true);

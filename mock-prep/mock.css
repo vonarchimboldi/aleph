@@ -34,3 +34,17 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .questions button{min-width:2.55rem}
 .questions button[data-done=true]{background:var(--wash);color:var(--green)}
 .questions button[aria-current=true]{background:var(--green);color:white}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:.8rem;align-items:start}
+.subjects section{margin:0;min-width:0}
+.subject-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.45rem .7rem}
+.subject-head h2{margin:0}
+.level{border:1px solid var(--line);border-radius:1rem;padding:.1rem .52rem;font-size:.85rem;font-weight:650}
+.strong{background:var(--wash);color:var(--green)}
+.mixed{background:#fff2d9;color:#68480b}
+.repair{background:#f9e9e4;color:var(--red)}
+.signal{font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:700}
+.signal meter{display:block;width:100%;margin-top:.3rem}
+.scope-list,.evidence-list{padding-left:1.25rem}
+.evidence-list li,.scope-list li{overflow-wrap:anywhere;margin:.3rem 0}
+.evidence-list{max-height:20rem;overflow:auto}
+#dashboard-status:empty{display:none}
