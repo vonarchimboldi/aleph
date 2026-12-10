@@ -329,3 +329,9 @@ Open **Mock review · question log** in Priyanka’s daily material panel. Use t
 The first release is a manual evidence workspace. It uses the official marks supplied by the learner and the causes chosen during review. Provider-specific timing import, evaluator recommendations and new repair assignments are separate work. Run `node scripts/verify-mock-prep.mjs` to check the model with synthetic data.
 
 **GATE DA preparedness** reads the same local mock logs. It uses the latest three fully marked mocks by default, with an option for all fully marked mocks. Subject cards show covered-material results, paper marks, sample size, coverage gaps, and links to the exact question log. The working levels are descriptive bands for observed results. The page explains the thresholds and how it flags a small sample.
+
+### GATE DA Mock 1
+
+Open `/mock-prep/mock-01/index.html` for the original 180-minute, 65-question paper. The sitting records answers, review flags, and time while the question tab is visible. After submission open the pre-filled question log. Add confidence and reasoning for uncertain or guessed answers, lock the log, then apply the answer key and review the worked answers. A log with the key applied preserves any earlier manual reviews. Coverage stays unknown until reviewed. The preparedness view reads the same local logs.
+
+The page is a self-administered simulation. The answer key is loaded separately after the log is locked in the normal browser flow. Run `node scripts/verify-mock-01.mjs` to verify the blueprint, grading rules and log handoff.

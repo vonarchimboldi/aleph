@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GATE DA Mock 1 · Aleph</title>
+<link rel="stylesheet" href="../mock.css">
+<link rel="stylesheet" href="sitting.css">
+</head>
+<body>
+<main>
+<header>
+  <nav class="tools" aria-label="Mock workspace"><a href="/">Aleph</a><a href="../index.html">Mock review log</a></nav>
+  <h1>GATE DA · Mock 1</h1>
+  <p>65 questions · 100 marks · 180 minutes</p>
+</header>
+<p id="status" role="status"></p>
+<section id="welcome">
+  <h2>Before you start</h2>
+  <p>General Aptitude is questions 1–10. Data Science and AI is questions 11–65. Questions carry one or two marks.</p>
+  <ul>
+    <li><strong>MCQ:</strong> choose one. A wrong answer loses one third of the question’s marks.</li>
+    <li><strong>MSQ:</strong> select the exact set for full marks. Other answers earn zero.</li>
+    <li><strong>NAT:</strong> enter a number. A wrong answer earns zero.</li>
+    <li>Skipped questions earn zero.</li>
+  </ul>
+  <p>The clock runs from Start even if this tab closes. Answers save in this browser. After submission, take a break, then finish your reflection log before opening the answer key.</p>
+  <button id="start" type="button">Start the 180-minute mock</button>
+</section>
+<section id="exam" hidden>
+  <div class="exam-status"><h2 id="section-name"></h2><span id="answered"></span><strong id="clock" aria-label="Time remaining"></strong></div>
+  <p id="clock-warning" class="error" role="status"></p>
+  <div id="numbers" class="questions" aria-label="Questions"></div>
+  <p class="muted">Filled buttons have a saved answer. A flag marks a question you want to revisit.</p>
+  <article id="problem"></article>
+  <div class="tools exam-tools">
+    <button id="previous" type="button" class="quiet">Previous</button>
+    <button id="next" type="button">Next question</button>
+    <button id="flag" type="button" class="quiet" aria-pressed="false">Flag for review</button>
+    <button id="clear" type="button" class="quiet">Clear answer</button>
+  </div>
+  <details class="submit"><summary>Submit mock</summary><p id="submission-summary"></p><button id="finish" type="button">Submit and lock answers</button></details>
+</section>
+<section id="receipt" hidden>
+  <h2>Mock submitted</h2>
+  <p id="receipt-text"></p>
+  <p>Take a break. When you’re ready, open the pre-filled log and record how sure you were and what you tried. Lock the log to open scoring.</p>
+  <button id="open-log" type="button">Open the pre-filled mock log</button>
+</section>
+<noscript>Enable JavaScript to sit the mock.</noscript>
+</main>
+<script type="module" src="sitting.mjs"></script>
+</body>
+</html>

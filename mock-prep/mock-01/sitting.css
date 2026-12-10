@@ -1,0 +1,13 @@
+main{max-width:50rem}
+.exam-status{display:flex;align-items:baseline;gap:.6rem;justify-content:space-between;flex-wrap:wrap}
+#clock,#answered{font-variant-numeric:tabular-nums}
+#clock{color:var(--green);font-size:1.35rem}
+.questions button[data-review=true]{box-shadow:inset 0 -3px 0 #ae6a22}
+#problem{margin:1.2rem 0}
+#problem fieldset{padding:.65rem;min-inline-size:0;border:1px solid var(--line)}
+#problem legend{font-weight:650;padding:0 .45rem}
+#problem .choice{display:flex;gap:.5rem;align-items:baseline;padding:.35rem;font-weight:400}
+#problem .choice input{display:inline;width:auto}
+.question-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.exam-tools{margin-top:.75rem}
+.submit{margin-top:1rem}

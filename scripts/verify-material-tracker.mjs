@@ -17,6 +17,8 @@ await assert.rejects(mutateTracker({...sample,expectedRevision:1},now),e=>e.stat
 await assert.rejects(mutateTracker({...sample,expectedRevision:1,dueDate:'2026-99-99'},now),e=>e.status===400);
 assert.throws(()=>localMaterialUrl('javascript:alert(1)'));assert.throws(()=>localMaterialUrl('https://example.com/calculus-review/a.html'));
 assert.equal(localMaterialUrl('/mock-prep/index.html'),'/mock-prep/index.html');
+assert.equal(localMaterialUrl('/mock-prep/mock-01/index.html'),'/mock-prep/mock-01/index.html');
+assert.throws(()=>localMaterialUrl('/mock-prep/mock-01/key.mjs'));
 assert.throws(()=>localMaterialUrl('/mock-prep/model.mjs'));
 assert.throws(()=>localMaterialUrl('https://example.com/mock-prep/index.html'));
 for(const [instant,day] of [['2026-11-09T04:59:59Z','2026-11-08'],['2026-11-09T05:00:00Z','2026-11-09'],['2026-03-09T03:59:59Z','2026-03-08'],['2026-03-09T04:00:00Z','2026-03-09']])assert.equal(trackerDay(new Date(instant)),day);

@@ -48,7 +48,7 @@ function invalidRow(row) {
   if (!subjects.includes(row.subject)) return "choose a subject or Unknown.";
   if (!row.topic.trim()) return "enter a topic or write Unknown.";
   if (!["answered","skipped"].includes(row.action)) return "choose Answered or Skipped.";
-  if (!["exact","estimate","unknown"].includes(row.timing)) return "choose how you know the time.";
+  if (!["exact","estimate","recorded-in-aleph","unknown"].includes(row.timing)) return "choose how you know the time.";
   if (row.timing!=="unknown" && seconds(row.time)===null) return "enter seconds or mm:ss.";
   if (row.action==="answered") {
     if (!row.answer.trim()) return "enter your answer.";
@@ -85,7 +85,8 @@ export function validateMark(row, mark) {
   if (lost>0 && mark.coverage!=="not-yet-covered" && !Object.hasOwn(kinds,mark.kind)) {
     fail("Choose a cause or select Cause uncertain.");
   }
-  if (earned<=0 && row.action==="answered" && !row.note && !mark.note.trim()) {
+  const automatic = mark.automatic === true && mark.coverage==="unknown" && mark.kind==="uncertain";
+  if (earned<=0 && row.action==="answered" && !row.note && !mark.note.trim() && !automatic) {
     fail("Add a short note about what you did, or write that you cannot remember.");
   }
   if (lost>0 && mark.coverage!=="not-yet-covered" && mark.kind!=="uncertain" && !row.note && !mark.note.trim()) {
@@ -133,13 +134,19 @@ export function readBackup(data) {
         !Array.isArray(mock.rows) || mock.rows.length<1 || mock.rows.length>150 || !mock.rows.every(checkRowShape) ||
         !mock.marked || typeof mock.marked!=="object" || Array.isArray(mock.marked)) fail("The backup contains an invalid mock.");
     ids.add(mock.id);
+    if (mock.paper!==undefined && (mock.paper!=="gate-da-mock-01" || mock.rows.length!==65)) {
+      fail("The backup contains an unsupported timed mock.");
+    }
     if (mock.snapshot!==null && (!mock.snapshot || !timestamp(mock.snapshot.savedAt) || validateSnapshot(mock.rows).length)) {
       fail("The backup contains an invalid frozen log.");
     }
     for (const [number,mark] of Object.entries(mock.marked)) {
       if (!mock.snapshot || !/^[1-9]\d*$/.test(number) || Number(number)>mock.rows.length || !mark ||
           !["scored","void"].includes(mark.status) || !text(mark.note,1200) ||
-          !["possible","earned","coverage","kind"].every(key=>text(mark[key],80))) fail("The backup contains invalid marking data.");
+          !["possible","earned","coverage","kind"].every(key=>text(mark[key],80)) ||
+          (mark.automatic!==undefined && (mark.automatic!==true || mock.paper!=="gate-da-mock-01"))) {
+        fail("The backup contains invalid marking data.");
+      }
       validateMark(mock.rows[Number(number)-1],mark);
     }
   }

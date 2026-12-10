@@ -1,0 +1,266 @@
+import {paper} from "./paper.mjs";
+import {paperId,durationMs,validNumeric} from "./scoring.mjs";
+import {newMock,readBackup,storageKey,version} from "../model.mjs";
+
+const $=id=>document.getElementById(id);
+const attemptKey="aleph.mock-sitting."+paperId;
+let attempt=null, marker=null, fault=false, tick=Date.now(), lastShown="", editingLost=false;
+
+function report(message,failed=false) {
+  $("status").textContent=message;
+  $("status").classList.toggle("error",failed);
+}
+function save() {
+  try {
+    if (localStorage.getItem(attemptKey)!==marker) {
+      editingLost=true;
+      report("This mock changed in another tab. Reload to continue with the saved attempt.",true);
+      return false;
+    }
+    const encoded=JSON.stringify(attempt);
+    localStorage.setItem(attemptKey,encoded);
+    marker=encoded;
+    return true;
+  } catch(error) {
+    report("The browser could not save this attempt. Keep this tab open and try again.",true);
+    return false;
+  }
+}
+try {
+  marker=localStorage.getItem(attemptKey);
+  if(marker) {
+    attempt=JSON.parse(marker);
+    if(!attempt?.id || !Number.isFinite(attempt.started) || !attempt.answers || !attempt.flags || !attempt.times ||
+       !Number.isInteger(attempt.number) || attempt.number<1 || attempt.number>paper.length) throw Error();
+  }
+} catch(error) {
+  fault=true;
+  attempt=null;
+  $("start").disabled=true;
+  report("The browser could not open saved mock data.",true);
+}
+
+function timing(now=Date.now()) {
+  if(attempt && !attempt.finished && !document.hidden && !editingLost) {
+    const until=Math.min(now, attempt.started+durationMs);
+    // Count observed time only. A suspended tab can miss timer callbacks.
+    if(until>tick && until-tick<5000) attempt.times[attempt.number]=(attempt.times[attempt.number]||0)+(until-tick);
+  }
+  tick=now;
+}
+function currentAnswer(number) { return attempt.answers[number]; }
+function answered() {
+  return paper.filter(q=>{
+    const value=currentAnswer(q.number);
+    return q.type==="NAT"?validNumeric(value):Boolean(value?.length);
+  }).length;
+}
+function submit(now=Date.now()) {
+  if (attempt.finished || editingLost) return;
+  timing(now);
+  attempt.finished=Math.min(now,attempt.started+durationMs);
+  save();
+  render();
+}
+function remaining() {
+  if(!attempt || attempt.finished) return;
+  timing();
+  if(editingLost) return;
+  const left=Math.max(0,attempt.started+durationMs-Date.now());
+  const seconds=Math.ceil(left/1000);
+  const clock=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,"0")).join(":");
+  if(lastShown!==clock){
+    $("clock").textContent=clock;
+    lastShown=clock;
+  }
+  if(left<=0) submit();
+  else if(left<=5*60*1000 && !$("clock-warning").textContent) $("clock-warning").textContent="Five minutes or less remaining.";
+}
+function updateNav() {
+  const total=answered();
+  $("answered").textContent=total+" / "+paper.length+" answered";
+  const invalid=paper.filter(q=>q.type==="NAT" && currentAnswer(q.number) &&
+    !validNumeric(currentAnswer(q.number))).map(q=>q.number);
+  $("submission-summary").textContent=total+" answered, "+(paper.length-total)+" unanswered. "+
+    (invalid.length?"Incomplete numerical entries at "+invalid.map(n=>"Q"+n).join(", ")+" will count as unanswered. ":"")+
+    "Submitting locks this attempt.";
+  $("flag").setAttribute("aria-pressed",String(Boolean(attempt.flags[attempt.number])));
+  $("flag").textContent=attempt.flags[attempt.number]?"Remove review flag":"Flag for review";
+  for(const node of $("numbers").children){
+    const number=Number(node.dataset.number);
+    const value=currentAnswer(number);
+    const recorded=paper[number-1].type==="NAT"?validNumeric(value):Boolean(value?.length);
+    node.setAttribute("aria-current",String(number===attempt.number));
+    node.dataset.done=recorded;
+    node.dataset.review=String(Boolean(attempt.flags[number]));
+    node.setAttribute("aria-label","Question "+number+(recorded?", answered":"")+
+      (attempt.flags[number]?", flagged":""));
+  }
+}
+function navigate(number) {
+  if(attempt.finished || editingLost || number<1 || number>paper.length) return;
+  if(Date.now()>=attempt.started+durationMs) {submit(); return;}
+  timing();
+  attempt.number=number;
+  save();
+  renderQuestion();
+  $("question-title").focus();
+}
+function renderQuestion() {
+  const root=$("problem"), question=paper[attempt.number-1];
+  const title=document.createElement("h3");
+  title.id="question-title";
+  title.tabIndex=-1;
+  title.textContent="Question "+question.number+" · "+question.marks+
+    (question.marks===1?" mark":" marks")+" · "+question.type;
+  const section=question.number<=10?"General Aptitude":"Data Science and AI";
+  $("section-name").textContent=section;
+  const prompt=document.createElement("p");
+  prompt.className="question-text";
+  prompt.textContent=question.prompt;
+  const fieldset=document.createElement("fieldset"), legend=document.createElement("legend");
+  legend.textContent=question.type==="NAT"?"Enter your numerical answer":
+    question.type==="MCQ"?"Choose one option":"Select every option that applies";
+  fieldset.append(legend);
+  if(question.type==="NAT"){
+    const input=document.createElement("input");
+    input.type="text";
+    input.inputMode="decimal";
+    input.maxLength=34;
+    input.setAttribute("aria-label","Numerical answer");
+    input.value=currentAnswer(question.number)||"";
+    const help=document.createElement("p");
+    help.className="muted";
+    help.id="numeric-help";
+    help.textContent="Use a whole number or decimal.";
+    input.setAttribute("aria-describedby",help.id);
+    input.addEventListener("input",()=>{
+      const value=input.value.trim();
+      input.setAttribute("aria-invalid",String(Boolean(value) && !validNumeric(value)));
+      record(question,value);
+    });
+    fieldset.append(input,help);
+  }else{
+    for(const [index,option] of question.options.entries()){
+      const letter="ABCD"[index];
+      const input=document.createElement("input");
+      input.type=question.type==="MCQ"?"radio":"checkbox";
+      input.name="choice";
+      input.value=letter;
+      input.checked=currentAnswer(question.number)?.includes(letter)||false;
+      const label=document.createElement("label");
+      label.className="choice";
+      label.append(input,letter+". "+option);
+      input.addEventListener("change",()=>{
+        const selection=[...fieldset.querySelectorAll("input:checked")].map(node=>node.value);
+        record(question,selection);
+      });
+      fieldset.append(label);
+    }
+  }
+  root.replaceChildren(title,prompt,fieldset);
+  $("previous").disabled=question.number===1;
+  $("next").disabled=question.number===paper.length;
+  updateNav();
+}
+function record(question,value){
+  if(attempt.finished || editingLost) return;
+  if(Date.now()>=attempt.started+durationMs) {submit(); return;}
+  timing();
+  attempt.answers[question.number]=value;
+  save();
+  updateNav();
+}
+function render() {
+  $("welcome").hidden=Boolean(attempt);
+  $("exam").hidden=!attempt || Boolean(attempt.finished);
+  $("receipt").hidden=!attempt?.finished;
+  if(!attempt) return;
+  if(attempt.finished) {
+    const count=answered();
+    $("receipt-text").textContent=count+" answers saved. "+(paper.length-count)+
+      " questions unanswered. Unfinished numeric entries count as unanswered.";
+    return;
+  }
+  if(!$("numbers").children.length){
+    for (const q of paper) {
+      const button=document.createElement("button");
+      button.className="quiet";
+      button.type="button";
+      button.dataset.number=q.number;
+      button.textContent=q.number;
+      button.onclick=()=>navigate(q.number);
+      $("numbers").append(button);
+    }
+  }
+  renderQuestion();
+  remaining();
+}
+$("start").addEventListener("click",()=>{
+  if(attempt || fault) return;
+  const now=Date.now();
+  attempt={id:crypto.randomUUID(),started:now,number:1,answers:{},flags:{},times:{},finished:null};
+  if(!save()) {attempt=null; return;}
+  tick=now;
+  render();
+});
+$("previous").onclick=()=>navigate(attempt.number-1);
+$("next").onclick=()=>navigate(attempt.number+1);
+$("flag").onclick=()=>{
+  if(editingLost || attempt.finished) return;
+  attempt.flags[attempt.number]=!attempt.flags[attempt.number];
+  save();
+  updateNav();
+};
+$("clear").onclick=()=>{
+  if(editingLost || attempt.finished) return;
+  if(Date.now()>=attempt.started+durationMs) {submit();return;}
+  delete attempt.answers[attempt.number];
+  save();
+  renderQuestion();
+};
+$("finish").onclick=()=>submit();
+$("open-log").addEventListener("click",async()=>{
+  const button=$("open-log");
+  button.disabled=true;
+  try{
+    if(!attempt?.finished || !save()) return;
+    const {tags}=await import("./tags.mjs");
+    const raw=localStorage.getItem(storageKey);
+    const mocks=raw?readBackup(JSON.parse(raw)):[];
+    if(!mocks.some(mock=>mock.id===attempt.id)){
+      if(mocks.length>=100) throw Error("The log archive already contains 100 mocks.");
+      const localDay=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"})
+        .format(attempt.started);
+      const mock=newMock({title:"GATE DA Mock 1",provider:"Aleph",date:localDay,count:paper.length},attempt.id);
+      mock.paper=paperId;
+      for(const question of paper){
+        const n=question.number, actual=currentAnswer(n);
+        const answer=question.type==="NAT"?(validNumeric(actual)?actual:""):(actual||[]).join("");
+        const ms=attempt.times[n];
+        Object.assign(mock.rows[n-1],{subject:tags[n-1].subject,topic:tags[n-1].skill,
+          action:answer?"answered":"skipped",answer,timing:ms?"recorded-in-aleph":"unknown",
+          time:ms?String(Math.floor(ms/1000)):""});
+      }
+      if(localStorage.getItem(storageKey)!==raw) throw Error("The mock log changed in another tab. Try again.");
+      localStorage.setItem(storageKey,JSON.stringify({version,mocks:[...mocks,mock]}));
+    }
+    location.href="../index.html?mock="+encodeURIComponent(attempt.id);
+  }catch(error){report(error.message,true);}
+  finally{button.disabled=false;}
+});
+window.addEventListener("storage",event=>{
+  if(event.key===attemptKey && event.newValue!==marker) {
+    editingLost=true;
+    report("This mock changed in another tab. Reload to continue with the saved attempt.",true);
+    $("exam").inert=true;
+  }
+});
+document.addEventListener("visibilitychange",()=>{tick=Date.now();if(!document.hidden) remaining();});
+window.addEventListener("pagehide",()=>{if(attempt && !attempt.finished && !editingLost){timing();save();}});
+setInterval(()=>{
+  if(!attempt || attempt.finished || editingLost) return;
+  remaining();
+  if(!attempt.finished && !document.hidden) save();
+},1000);
+render();

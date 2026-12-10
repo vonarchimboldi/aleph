@@ -48,3 +48,5 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .evidence-list li,.scope-list li{overflow-wrap:anywhere;margin:.3rem 0}
 .evidence-list{max-height:20rem;overflow:auto}
 #dashboard-status:empty{display:none}
+
+.worked-prompt{white-space:pre-wrap;overflow-wrap:anywhere}

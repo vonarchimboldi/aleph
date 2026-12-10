@@ -3,6 +3,7 @@ import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot,
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
 let selectedId="", question=1;
+let timedPaper;
 let lastSaved=null;
 let storageAvailable=true;
 let hasStorageConflict=false;
@@ -106,14 +107,16 @@ function questionControls(mock, valid) {
 }
 function draftCard(mock, row) {
   const card=element("div");
-  card.append(heading("Question "+question),element("p","Record what you did during the mock. If you cannot identify a topic yet, write Unknown."));
+  card.append(heading("Question "+question),element("p",mock.paper?
+    "Aleph saved your answer and time in the active question tab. Add your confidence and what you tried before looking at the key.":
+    "Record what you did during the mock. If you cannot identify a topic yet, write Unknown."));
   const fields=element("div","",{class:"fields"});
   const configs=[
     ["Subject","subject",choices("Choose a subject",subjects.map(s=>[s,s]))],
     ["Topic","topic",{placeholder:"e.g. Conditional probability"}],
     ["What did you do?","action",choices("Choose one",[["answered","Answered"],["skipped","Skipped"]])],
     ["Your answer","answer",{placeholder:"Choice letters or numeric answer"}],
-    ["Time source","timing",choices("Choose one",[["exact","Recorded"],["estimate","Estimated"],["unknown","I don’t know"]])],
+    ["Time source","timing",choices("Choose one",[["exact","Recorded"],["estimate","Estimated"],...(mock.paper?[["recorded-in-aleph","Active time in Aleph"]]:[]),["unknown","I don’t know"]])],
     ["Time taken","time",{placeholder:"e.g. 95 seconds or 1:35"}],
     ["How sure were you?","confidence",choices("Choose one",[["sure","Sure"],["unsure","Unsure"],["guessing","Guessing"]])],
     ["What did you try?","note",{area:true}]
@@ -122,6 +125,10 @@ function draftCard(mock, row) {
   for (const [label,key,options] of configs) {
     const controls=labeledInput(label,key,row[key],options);
     rowFields[key]=controls;
+    if(mock.paper && !["confidence","note"].includes(key)) {
+      controls.field.disabled=controls.field.tagName==="SELECT";
+      controls.field.readOnly=controls.field.tagName!=="SELECT";
+    }
     if(key==="note") controls.label.classList.add("wide");
     fields.append(controls.label);
     controls.field.addEventListener("input",()=>{
@@ -168,14 +175,30 @@ function scoringCard(mock,row) {
   const previous=mock.marked[row.number];
   const current=previous ? {...previous} :
     {status:"scored",possible:"",earned:row.action==="skipped"?"0":"",coverage:"",kind:"",note:""};
+  delete current.automatic;
   card.append(heading("Question "+question),element("p","Your record from before you opened the solutions."),
     facts([
       ["Subject",row.subject],["Topic",row.topic],["Answer",row.action==="skipped"?"Skipped":row.answer],
-      ["Time",row.timing==="unknown"?"Unknown":row.time+" · "+(row.timing==="exact"?"recorded":"estimated")],
+      ["Time",row.timing==="unknown"?"Unknown":row.time+(row.timing==="recorded-in-aleph"?" s · active time in Aleph":row.timing==="exact"?" · recorded":" · estimated")],
       ["Confidence",row.confidence||"—"],["Your approach",row.note||"—"]
     ],"facts"));
+  if (mock.paper && timedPaper && Object.hasOwn(mock.marked,row.number)) {
+    const item=timedPaper.key[row.number-1];
+    const question=timedPaper.paper[row.number-1];
+    const explanation=element("details");
+    const answer=question.type==="NAT" ? (item.answer[0]===item.answer[1]?String(item.answer[0]):item.answer.join(" to ")) : item.answer.join(", ");
+    explanation.append(element("summary","Show question and worked answer"),element("p",question.prompt,{class:"worked-prompt"}));
+    if(question.options) {
+      const options=element("ol","",{type:"A"});
+      for(const option of question.options) options.append(element("li",option));
+      explanation.append(options);
+    }
+    explanation.append(element("p","Key: "+answer),element("p",item.why));
+    card.append(explanation);
+  }
   const form=element("form","",{class:"fields marking"});
-  form.append(element("p","Compare with the official result. You can enter fractions such as −1/3 for negative marks.",{class:"wide"}));
+  form.append(element("p",mock.paper?"Review the marks from the mock key. Choose whether you’d covered this skill, then label the cause if you lost marks.":
+    "Compare with the official result. You can enter fractions such as −1/3 for negative marks.",{class:"wide"}));
   const configs=[
     ["Result","status",[["scored","Use official marks"],["void","Withdrawn or void"]]],
     ["Marks available","possible",{max:80,placeholder:"e.g. 2"}],
@@ -245,6 +268,42 @@ function scorecard(mock) {
   card.append(element("p","Marks lost means available minus earned. Negative deductions are already included in that total.",{class:"muted"}));
   return card;
 }
+async function loadTimedPaper() {
+  if(timedPaper) return timedPaper;
+  const [{paper},{key},{gradeQuestion}]=await Promise.all([
+    import("./mock-01/paper.mjs"),import("./mock-01/key.mjs"),import("./mock-01/scoring.mjs")
+  ]);
+  timedPaper={paper,key,gradeQuestion};
+  return timedPaper;
+}
+function timedReview(mock){
+  const card=element("div");
+  if(timedPaper && Object.keys(mock.marked).length===mock.rows.length) {
+    card.append(element("p","Key applied. Expand the worked answer for each question, then review its coverage and what cost the marks."));
+    return card;
+  }
+  const action=button("Open Mock 1 key and score the attempt",async()=>{
+    action.disabled=true;
+    try {
+      const {paper,key,gradeQuestion}=await loadTimedPaper();
+      let graded=0;
+      for(const row of mock.rows){
+        if(Object.hasOwn(mock.marked,row.number)) continue;
+        const q=paper[row.number-1], answer=q.type==="NAT"?row.answer:row.answer.split("");
+        const grade=gradeQuestion(q,key[row.number-1].answer,answer);
+        mock.marked[row.number]={status:"scored",possible:String(q.marks),earned:grade.earned,
+          coverage:"unknown",kind:"uncertain",note:"",automatic:true};
+        graded++;
+      }
+      render();
+      save(graded?"Mock 1 scored. You can now review each question.":"Mock 1 worked answers opened.");
+    }catch(error){
+      status("Could not open the Mock 1 key: "+error.message,true);
+    }finally {action.disabled=false;}
+  },false);
+  card.append(action);
+  return card;
+}
 function render() {
   refreshPicker();
   const root=$("workspace");
@@ -257,7 +316,8 @@ function render() {
   section.append(element("h2",mock.title),
     element("p",mock.date+(mock.provider?" · "+mock.provider:"")));
   if(mock.snapshot) {
-    section.append(element("p","Pre-solution log saved. Add official marks and any recollections below."));
+    section.append(element("p",mock.paper?"Pre-solution log saved. You can now open the key.":"Pre-solution log saved. Add official marks and any recollections below."));
+    if(mock.paper) section.append(timedReview(mock));
   } else {
     section.append(element("p","",{id:"progress","aria-live":"polite"}));
   }
