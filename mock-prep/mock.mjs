@@ -1,5 +1,6 @@
 import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
+import {repairPlan} from "./hub-state.mjs";
 
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
@@ -247,6 +248,7 @@ function scoringCard(mock,row) {
     try {
       validateMark(row,current);
       mock.marked[row.number]=current;
+      if(!mock.repairReadyAt && repairPlan(mock)?.priorities.length) mock.repairReadyAt=new Date().toISOString();
       render();
       save("Official marks saved. The pre-solution log is unchanged.");
       $("question-heading").focus();
@@ -308,6 +310,7 @@ function timedReview(mock){
           coverage:"unknown",kind:"uncertain",note:"",automatic:true};
         graded++;
       }
+      if(graded) mock.scoredAt=new Date().toISOString();
       render();
       save(graded?"Mock 1 scored. You can now review each question.":"Mock 1 worked answers opened.");
     }catch(error){

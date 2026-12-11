@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import {access} from "node:fs/promises";
+import {mockTests, mockReleaseNotices, released} from "../mock-prep/catalog.mjs";
+import {mockAttemptNotices, repairPlan} from "../mock-prep/hub-state.mjs";
+import {freeze, newMock, storageKey} from "../mock-prep/model.mjs";
+import {listNotifications, markNotificationRead} from "../api/_notifications.js";
+
+for (const mock of mockTests) {
+  await access(new URL(".." + mock.paper.href, import.meta.url));
+}
+assert(!released({href:"/mock-prep/future.html",publishedAt:"2030-05-01T00:00:00Z"}, Date.parse("2030-04-30")));
+assert.equal(mockReleaseNotices("user-priyanka", Date.parse("2026-12-10T12:00:00Z")).length, 0);
+assert.equal(mockReleaseNotices("unrelated", Date.parse("2026-12-12")).length, 0);
+
+process.env.ALEPH_DIAGNOSTIC_MEMORY="1";
+for(const key of ["KV_REST_API_URL","UPSTASH_REDIS_REST_URL","aleph_KV_REST_API_URL"]) assert(!process.env[key]);
+const published=(await listNotifications("user-priyanka")).notifications.filter(n=>n.type==="mock-release");
+assert(published.some(n=>n.href==="/#mock-tests/gate-da-mock-01"));
+assert(published.some(n=>n.href==="/#mock-tests/ml-days-1-3"));
+await markNotificationRead({learner:"user-priyanka",id:published[0].id,version:published[0].version});
+assert.equal((await listNotifications("user-priyanka")).notifications.find(n=>n.id===published[0].id).unread,false);
+assert.equal((await listNotifications("user-reviewer")).notifications.find(n=>n.id===published[0].id).unread,true);
+
+const gate = newMock({title:"Synthetic gate log",provider:"Test",date:"2026-12-11",count:65},"mock-test");
+gate.paper="gate-da-mock-01";
+gate.rows.forEach(row=>Object.assign(row,{topic:"Ratios",subject:"General Aptitude",action:"skipped",timing:"unknown"}));
+Object.assign(gate.rows[0],{answer:"D",action:"answered",confidence:"sure",note:"I compared the raw counts."});
+let saved=gate;
+const values=new Map();
+const storage={getItem:key=>values.get(key)??null};
+const save=()=>values.set(storageKey,JSON.stringify({version:1,mocks:[saved]}));
+const learner="user-priyanka";
+const notices=()=>mockAttemptNotices(learner,storage).map(n=>n.title.split(" · ")[0]);
+save();
+assert.deepEqual(notices(),[]);
+saved=freeze(gate,"2026-12-11T18:00:00Z");
+save();
+assert.deepEqual(notices(),["Solutions ready"]);
+for (const row of saved.rows) saved.marked[row.number]={status:"scored",possible:"2",earned:"0",coverage:"unknown",kind:"uncertain",note:"",automatic:true};
+saved.scoredAt="2026-12-11T18:01:00Z";
+save();
+assert.deepEqual(notices(),["Review ready"]);
+saved.marked[1]={status:"scored",possible:"2",earned:"-2/3",coverage:"covered",kind:"slip",note:"I used the wrong denominator."};
+saved.marked[2]={...saved.marked[2],coverage:"not-yet-covered"};
+saved.repairReadyAt="2026-12-11T18:10:00Z";
+save();
+assert.deepEqual(notices(),["Review ready","Remedial plan ready"]);
+const plan=repairPlan(saved);
+assert.equal(plan.priorities[0].topic,"Ratios");
+assert.equal(plan.priorities[0].lost,2+2/3);
+assert.deepEqual(plan.priorities[0].questions,[1]);
+assert.deepEqual(plan.retest,[1]);
+assert.equal(plan.notYetCovered,1);
+assert.equal(plan.unclassified,63);
+assert.deepEqual(mockAttemptNotices("user-reviewer",storage),[]);
+values.set("aleph.ml-review.days-1-3.v1",JSON.stringify({startedAt:Date.now()-3000,submittedAt:Date.now()}));
+assert(notices().includes("Solutions and review ready"));
+values.set("aleph.ml-review.days-1-3.v1","bad data");
+assert(!notices().includes("Solutions and review ready"));
+console.log("Verified mock releases and per-account read markers, then browser-local solution, review and remedial readiness with synthetic attempts.");

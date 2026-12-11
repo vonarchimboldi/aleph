@@ -43,6 +43,6 @@ const [tracker, previous] = await Promise.all([
   readFile(new URL("../material-tracker.mjs", import.meta.url), "utf8"),
   readFile(new URL("../review-round2/ml-checks/index.html", import.meta.url), "utf8")
 ]);
-assert(tracker.includes('href="/review-round2/ml-checks/days-1-3.html"'));
+assert(tracker.includes('href="/#mock-tests"'));
 assert(previous.includes('href="days-1-3.html"'));
 console.log("Verified 15 ML mini-mock answers, numerical calculations, scoring, review priorities, and entry links.");

@@ -31,6 +31,8 @@ let notificationsController = null;
 let materialTrackerController = null;
 let materialTrackerModulePromise = null;
 let notificationsModulePromise = null;
+let mockTestsModulePromise = null;
+let mockTestsController = null;
 let cachedPlatinumProgressSnapshots = [];
 let cachedPlatinumSubmissionRecords = [];
 let cachedPlatinumProgressFetchedAt = "";
@@ -45,6 +47,7 @@ const views = {
   tasks: document.querySelector("#tasks-view"),
   schedule: document.querySelector("#schedule-view"),
   tests: document.querySelector("#tests-view"),
+  "mock-tests": document.querySelector("#mock-tests-view"),
   feedback: document.querySelector("#feedback-view"),
   "platinum-users": document.querySelector("#platinum-users-view"),
   resources: document.querySelector("#resources-view"),
@@ -58,6 +61,7 @@ const titles = {
   tasks: "Tasks",
   schedule: "Schedule",
   tests: "Tests",
+  "mock-tests": "Mock Tests",
   feedback: "Feedback",
   "platinum-users": "Platinum Users",
   resources: "Resources",
@@ -129,6 +133,10 @@ if ("serviceWorker" in navigator) {
 if ("caches" in window) {
   caches.keys().then((keys) => keys.forEach((key) => caches.delete(key)));
 }
+
+window.addEventListener("hashchange", () => {
+  if (mockTestsRoute() && document.body.classList.contains("is-authenticated")) showView("mock-tests");
+});
 
 applyDemoLogin();
 renderBuildState();
@@ -36965,9 +36973,34 @@ function enforceSeededUserWorkspace() {
   });
 }
 
+function canOpenMockTests() {
+  return ["user-priyanka", "user-reviewer", "user-platinum-demo"].includes(state.user?.id);
+}
+
+function mockTestsRoute() {
+  return location.hash.match(/^#mock-tests(?:\/([a-zA-Z0-9-]+))?$/);
+}
+
+function openMockTests(target) {
+  const root = document.querySelector("#mock-tests-panel");
+  const learner = state.user.id;
+  mockTestsModulePromise ||= import("./mock-prep/hub.mjs");
+  mockTestsModulePromise.then(({createMockTests}) => {
+    if (state.user.id !== learner || !document.body.classList.contains("is-authenticated") ||
+        !views["mock-tests"].classList.contains("active")) return;
+    mockTestsController ||= createMockTests(root);
+    mockTestsController.setLearner(learner);
+    mockTestsController.open(mockTestsRoute()?.[1] ?? target);
+  }).catch(() => {
+    mockTestsModulePromise = null;
+    root.textContent = "Mock Tests could not load. Reopen this tab to try again.";
+  });
+}
+
 function showView(name) {
   if (!views[name]) return;
-  if (name === "platinum-users" && !canViewPlatinumUsers()) {
+  if ((name === "platinum-users" && !canViewPlatinumUsers()) ||
+      (name === "mock-tests" && !canOpenMockTests())) {
     name = "dashboard";
   }
   Object.values(views).forEach((view) => view.classList.remove("active"));
@@ -36982,6 +37015,12 @@ function showView(name) {
     selectedPatternMaterialId = null;
   }
   if (name === "platinum-users") renderPlatinumUsersDashboard();
+  if (name === "mock-tests") {
+    if (!mockTestsRoute()) history.replaceState(history.state, "", "#mock-tests");
+    openMockTests(mockTestsRoute()?.[1]);
+  } else if (mockTestsRoute()) {
+    history.replaceState(history.state, "", location.pathname + location.search);
+  }
 }
 
 function login(event) {
@@ -37029,7 +37068,7 @@ function applyDemoLogin() {
     patternSubmissions: previousState.patternSubmissions || []
   });
   sessionStorage.setItem(SESSION_KEY, canonicalUser.name);
-  window.history.replaceState({}, document.title, window.location.pathname);
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
 }
 
 function signup(event) {
@@ -37215,6 +37254,11 @@ function applyAuthState() {
   document.body.classList.toggle("is-authenticated", signedIn && !mustChangePassword);
   syncNotificationLearner(signedIn && !mustChangePassword ? state.user.id : null);
   syncMaterialTracker();
+  if (signedIn && !mustChangePassword && mockTestsRoute()) showView("mock-tests");
+  else if (!signedIn || mustChangePassword) {
+    mockTestsController?.setLearner(null);
+    document.querySelector("#mock-tests-panel").replaceChildren();
+  }
   document.querySelector("#landing-view").classList.toggle("active", !signedIn || mustChangePassword);
   document.querySelector("#login-form").classList.toggle("hidden", signedIn);
   document.querySelector("#signup-form").classList.toggle("active", false);
@@ -37766,7 +37810,7 @@ function feedbackSurfaceCount() {
 function syncNotificationLearner(learner) {
   if (notificationsController) { notificationsController.setLearner(learner); return; }
   if (!learner) return;
-  notificationsModulePromise ||= import('./notifications.mjs?v=4');
+  notificationsModulePromise ||= import('./notifications.mjs?v=5');
   notificationsModulePromise.then(({createNotificationCenter}) => {
     const signedIn = sessionStorage.getItem(SESSION_KEY) === state.user.name && !state.user.mustChangePassword;
     if (!signedIn) return;
@@ -37796,7 +37840,7 @@ function syncMaterialTracker() {
     showView('subjects');renderSubjects();
   }};
   if(materialTrackerController){materialTrackerController.setContext(context);return;}
-  materialTrackerModulePromise ||= import('./material-tracker.mjs?v=12');
+  materialTrackerModulePromise ||= import('./material-tracker.mjs?v=13');
   materialTrackerModulePromise.then(({createMaterialTracker})=>{
     materialTrackerController ||= createMaterialTracker(root);
     const stillSignedIn=sessionStorage.getItem(SESSION_KEY)===state.user.name&&!state.user.mustChangePassword;
@@ -37806,6 +37850,9 @@ function syncMaterialTracker() {
 }
 
 function updateRoleNavigation() {
+  const showMocks=canOpenMockTests();
+  document.querySelectorAll('[data-view="mock-tests"],[data-view-link="mock-tests"]').forEach(button=>button.classList.toggle("hidden",!showMocks));
+  if (!showMocks && views["mock-tests"].classList.contains("active")) showView("dashboard");
   const platinumUsersButton = document.querySelector('[data-view="platinum-users"]');
   if (!platinumUsersButton) return;
   const allowed = canViewPlatinumUsers();

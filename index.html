@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#1f5f70">
     <title>Aleph</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="mock-prep/hub.css">
     <link rel="stylesheet" href="material-tracker.css?v=2">
   </head>
   <body>
@@ -184,6 +185,7 @@
         <button class="nav-item" data-view="tasks">Tasks</button>
         <button class="nav-item" data-view="schedule">Schedule</button>
         <button class="nav-item" data-view="tests">Tests</button>
+        <button class="nav-item hidden" data-view="mock-tests">Mock Tests</button>
         <button class="nav-item" data-view="feedback">Feedback <span id="feedback-unread-count" class="notification-count" hidden></span></button>
         <button class="nav-item hidden" data-view="platinum-users">Platinum Users</button>
         <button class="nav-item" data-view="resources">Resources</button>
@@ -280,6 +282,7 @@
             <div class="panel-header">
               <h3>Assessment Dashboard</h3>
               <button class="text-btn" data-view-link="tests" type="button">Open tests</button>
+              <button class="text-btn hidden" data-view-link="mock-tests" type="button">Open Mock Tests</button>
             </div>
             <div class="list" id="assessment-dashboard-list"></div>
           </section>
@@ -413,6 +416,10 @@
         </section>
       </section>
 
+      <section class="view" id="mock-tests-view">
+        <div id="mock-tests-panel" aria-label="Mock papers and reviews"></div>
+      </section>
+
       <section class="view" id="feedback-view">
         <section class="panel" id="diagnostic-feedback-notices" hidden></section>
         <section class="panel">
@@ -516,6 +523,6 @@
     <script src="platinum-linear-algebra.js?v=seeded-user-canonical-workspace-v191"></script>
     <script src="platinum-machine-learning.js?v=seeded-user-canonical-workspace-v191"></script>
     <script src="calculus-review/round2/uploads.js?v=1"></script>
-    <script src="app.js?v=seeded-user-canonical-workspace-v191-notifications-v4-mock-access"></script>
+    <script src="app.js?v=seeded-user-canonical-workspace-v191-mock-tests-v1"></script>
   </body>
 </html>

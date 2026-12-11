@@ -1,0 +1,11 @@
+#mock-tests-panel { display: grid; gap: 1rem; }
+#mock-tests-panel .panel { margin: 0; min-width: 0; }
+.mock-test-card h4, #mock-tests-panel h4 { margin: .2rem 0; font-size: 1.2rem; }
+.mock-test-card p { margin: .45rem 0 .75rem; }
+.mock-actions { display: flex; flex-wrap: wrap; gap: .45rem .6rem; margin: .65rem 0; }
+.mock-actions a { display: inline-block; text-decoration: none; overflow-wrap: anywhere; }
+.mock-primary-link { font-weight: 700; }
+.mock-repair { border-top: 1px solid var(--line, #d5dce2); margin-top: 1rem; padding-top: .7rem; }
+.mock-repair h5 { margin: .2rem 0 .5rem; font-size: 1rem; }
+.mock-repair ol { padding-inline-start: 1.4rem; }
+.mock-repair li { margin: 0 0 .85rem; }

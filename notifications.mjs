@@ -1,9 +1,10 @@
 import {escapeText as esc} from './math-diagnostic/core.mjs';
+import {mockAttemptNotices,mockStorageKeys} from './mock-prep/hub-state.mjs';
 
 export function createNotificationCenter({root=document,fetcher=fetch,onChange=()=>{},onOpenFeedback=()=>{}}={}){
   const toggle=root.querySelector('#notifications-toggle'),panel=root.querySelector('#notifications-panel');
   const dashboard=root.querySelector('#feedback-notice-card'),feedback=root.querySelector('#diagnostic-feedback-notices');
-  let learner=null,items=[],epoch=0,timer,requestController=null,busy=false,error=false,loaded=false;
+  let learner=null,items=[],serverItems=[],localReads=new Set(),epoch=0,timer,requestController=null,busy=false,error=false,loaded=false;
   const unread=()=>items.filter(n=>n.unread);
   function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false')}
   function rows(notices){return notices.map(n=>`<article class="notification-row${n.unread?' is-unread':''}"><div><a href="${esc(n.href)}" data-notice-id="${esc(n.id)}" data-notice-version="${esc(n.version)}">${esc(n.title)}</a><p>${esc(n.description)}</p><small>${esc(new Date(n.generatedAt).toLocaleString())}</small></div><span class="notification-state">${n.unread?'Unread':'Read'}</span></article>`).join('')}
@@ -21,12 +22,24 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
     dashboard.querySelector('[data-open-all-feedback]')?.addEventListener('click',onOpenFeedback);
     dashboard.querySelector('[data-retry-notifications]')?.addEventListener('click',refresh);
     feedback.hidden=!items.length&&!error;
-    feedback.innerHTML=items.length?`<h3>Feedback and learning notices</h3><p>Your saved notifications, newest first. Unread status follows you across devices.</p>${rows(items)}${error?failure:''}`:error?`<h3>Feedback and learning notices</h3>${failure}`:'';
+    feedback.innerHTML=items.length?`<h3>Feedback and learning notices</h3><p>Your saved notifications, newest first. Notices about attempts on this device stay here.</p>${rows(items)}${error?failure:''}`:error?`<h3>Feedback and learning notices</h3>${failure}`:'';
     feedback.querySelector('[data-retry-notifications]')?.addEventListener('click',refresh);
     onChange({count:items.length,unreadCount:count});
   }
+  const localReadKey=()=>`aleph.mock-notices.read.${learner}`;
+  const noticeKey=notice=>`${notice.id}:${notice.version}`;
+  function updateItems(force=false){
+    let local=[];
+    try{if(learner)local=mockAttemptNotices(learner,localStorage).map(n=>({...n,unread:!localReads.has(noticeKey(n))}));}catch{}
+    const next=[...serverItems,...local].sort((a,b)=>b.generatedAt.localeCompare(a.generatedAt));
+    const changed=force||JSON.stringify(next)!==JSON.stringify(items);
+    items=next;
+    if(changed)draw();
+  }
   async function refresh(){
-    if(!learner||busy||document.visibilityState==='hidden')return;
+    if(!learner||document.visibilityState==='hidden')return;
+    updateItems();
+    if(busy)return;
     const token=epoch,who=learner,controller=new AbortController();busy=true;requestController=controller;
     const timeout=setTimeout(()=>controller.abort(),12000);
     try{
@@ -35,11 +48,11 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
       const data=await response.json();if(token!==epoch)return;
       if(!Array.isArray(data.notifications))throw Error('Invalid notification response');
       const nextItems=data.notifications.filter(n=>{
-        try{const url=new URL(n.href,location.origin);return url.origin===location.origin&&(url.pathname==='/'||/^\/(?:math-diagnostic|math-remedial|calculus-review|dsa-review|dbms-review|ai-review|review-round2|linear-algebra-review|psets|gate-da-dbms|DSA%20For%20GATE%20practice)\//.test(url.pathname))}catch{return false}
+        try{const url=new URL(n.href,location.origin);return url.origin===location.origin&&(url.pathname==='/'||/^\/(?:math-diagnostic|math-remedial|calculus-review|dsa-review|dbms-review|ai-review|review-round2|linear-algebra-review|psets|gate-da-dbms|mock-prep|DSA%20For%20GATE%20practice)\//.test(url.pathname))}catch{return false}
       });
-      const changed=!loaded||error||JSON.stringify(nextItems)!==JSON.stringify(items);
-      items=nextItems;loaded=true;error=false;if(changed)draw();
-    }catch{if(token===epoch){error=true;draw()}}
+      const firstOrRecovered=!loaded||error;
+      serverItems=nextItems;loaded=true;error=false;updateItems(firstOrRecovered);
+    }catch{if(token===epoch){error=true;updateItems(true)}}
     finally{clearTimeout(timeout);if(token===epoch){busy=false;requestController=null}}
   }
   toggle.addEventListener('click',()=>{const open=panel.hidden;panel.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)refresh()});
@@ -48,17 +61,37 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
   root.addEventListener('click',event=>{
     const link=event.target.closest?.('[data-notice-id]');
     const notice=items.find(n=>n.id===link?.dataset.noticeId&&n.version===link?.dataset.noticeVersion);
-    if(!learner||!notice||!['learning-material','material-assignment','study-workflow'].includes(notice.type)||!notice.unread)return;
+    if(!learner||!notice?.unread)return;
+    if(notice.type==='mock-attempt'){
+      localReads.add(noticeKey(notice));
+      try{localStorage.setItem(localReadKey(),JSON.stringify([...localReads]));}catch{}
+      queueMicrotask(()=>updateItems());
+      return;
+    }
+    if(!['learning-material','material-assignment','study-workflow','mock-release'].includes(notice.type))return;
     // Only explicitly opening a learning notice acknowledges it. Feedback
     // reports retain their separate visible-report acknowledgement flow.
+    const token=epoch;
     fetcher('/api/notifications',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
-      body:JSON.stringify({action:'read',learner,id:notice.id,version:notice.version})}).catch(()=>{});
+      body:JSON.stringify({action:'read',learner,id:notice.id,version:notice.version})}).then(response=>{
+      if(response.ok && token===epoch){
+        serverItems=serverItems.map(item=>item.id===notice.id && item.version===notice.version?{...item,unread:false}:item);
+        updateItems();
+      }
+    }).catch(()=>{});
   });
   root.addEventListener('keydown',event=>{if(event.key==='Escape'&&!panel.hidden){close();toggle.focus()}});
   root.addEventListener('click',event=>{if(!panel.hidden&&!panel.contains(event.target)&&!toggle.contains(event.target))close()});
   window.addEventListener('focus',refresh);
   window.addEventListener('pageshow',refresh);
   window.addEventListener('online',refresh);
+  function readLocalReceipts(){
+    try{localReads=new Set(JSON.parse(localStorage.getItem(localReadKey()))??[]);}catch{localReads=new Set();}
+  }
+  window.addEventListener('storage',event=>{
+    if(event.key===localReadKey()||!event.key)readLocalReceipts();
+    if(!event.key||mockStorageKeys.includes(event.key)||event.key===localReadKey())updateItems();
+  });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
   return {
     get count(){return items.length},
@@ -66,7 +99,7 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
     refresh,
     setLearner(next){
       if(next===learner)return;
-      epoch++;requestController?.abort();clearInterval(timer);learner=next;items=[];loaded=false;error=false;busy=false;close();draw();
+      epoch++;requestController?.abort();clearInterval(timer);learner=next;items=[];serverItems=[];loaded=false;error=false;busy=false;readLocalReceipts();close();updateItems(true);
       toggle.hidden=!learner;
       if(learner){refresh();timer=setInterval(refresh,60000)}
     }

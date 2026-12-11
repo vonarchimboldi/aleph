@@ -335,3 +335,9 @@ The first release is a manual evidence workspace. It uses the official marks sup
 Open `/mock-prep/mock-01/index.html` for the original 180-minute, 65-question paper. The sitting records answers, review flags, and time while the question tab is visible. After submission open the pre-filled question log. Add confidence and reasoning for uncertain or guessed answers, lock the log, then apply the answer key and review the worked answers. A log with the key applied preserves any earlier manual reviews. Coverage stays unknown until reviewed. The preparedness view reads the same local logs.
 
 The page is a self-administered simulation. The answer key is loaded separately after the log is locked in the normal browser flow. Run `node scripts/verify-mock-01.mjs` to verify the blueprint, grading rules and log handoff.
+
+## Mock Tests
+
+The Mock Tests tab collects timed papers, attempt history, solutions, reviews, and remedial plans. Add a published mock to [the catalog](mock-prep/catalog.mjs) with a stable ID, a local paper link, and its publication time. Add any separately published solutions, review, or remedial plan to that mock’s `releases` using the `solutions`, `review`, or `repair` key and a local link and publication time. The catalog feeds both the tab and in-app release notices. Use a new timestamp when announcing a new release version.
+
+The timed GATE mock opens the key after the learner locks their reflection. Review and remedial notices for that attempt follow its saved state in the same browser. The remedial plan uses marks lost on topics the learner has marked as covered and given a cause. The ML mini-mock shows explanations and review prompts after submission.
