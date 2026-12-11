@@ -1,4 +1,4 @@
-import {mockLearners, publishedMocks, releaseKinds, released} from "./catalog.mjs";
+import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
 import {gateReflectionLink, logLink, mockProgressLearner, mockStorageKeys, readMockProgress, repairPlan} from "./hub-state.mjs";
 
 const number = new Intl.NumberFormat("en", {maximumFractionDigits: 2});
@@ -85,12 +85,28 @@ function mockCard(mock, progress) {
 }
 
 export function createMockTests(root) {
-  let learner = null;
-  function open(target) {
+  let learner = null, request = null, epoch = 0;
+  async function open(target) {
+    const token = ++epoch;
     root.replaceChildren();
     if (!mockLearners.includes(learner)) return;
+    let entries;
+    if (!request) {
+      const loading = element("p", "Loading mock tests…");
+      loading.setAttribute("role", "status");
+      root.append(loading);
+    }
+    try {
+      request ??= loadMockTests().finally(() => {request = null;});
+      entries = await request;
+    } catch {
+      if (token === epoch) root.textContent = "Mock Tests could not load. Reopen this tab to try again.";
+      return;
+    }
+    if (token !== epoch) return;
+    root.replaceChildren();
     const progress = learner === mockProgressLearner ? readMockProgress(localStorage) : {};
-    root.append(...publishedMocks().map(mock => mockCard(mock, progress)));
+    root.append(...entries.map(mock => mockCard(mock, progress)));
     const archive = element("section", "", "panel");
     archive.append(element("h4", "Mock history"));
     const actions = element("div", "", "mock-actions");
@@ -132,5 +148,5 @@ export function createMockTests(root) {
   window.addEventListener("storage", event => {
     if (!event.key || mockStorageKeys.includes(event.key)) refresh();
   });
-  return {open, setLearner(next) {learner = next;}};
+  return {open, setLearner(next) {if (learner !== next) epoch++; learner = next;}};
 }

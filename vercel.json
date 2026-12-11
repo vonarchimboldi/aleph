@@ -19,7 +19,8 @@
       "includeFiles": "math-diagnostic/tutor/day-*.json"
     },
     "api/notifications.js": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "mock-prep/catalog.json"
     },
     "api/math-remedial.js": {
       "maxDuration": 60

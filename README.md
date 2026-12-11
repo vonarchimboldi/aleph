@@ -338,6 +338,6 @@ The page is a self-administered simulation. The answer key is loaded separately 
 
 ## Mock Tests
 
-The Mock Tests tab collects timed papers, attempt history, solutions, reviews, and remedial plans. Add a published mock to [the catalog](mock-prep/catalog.mjs) with a stable ID, a local paper link, and its publication time. Add any separately published solutions, review, or remedial plan to that mock’s `releases` using the `solutions`, `review`, or `repair` key and a local link and publication time. The catalog feeds both the tab and in-app release notices. Use a new timestamp when announcing a new release version.
+The Mock Tests tab collects timed papers, attempt history, solutions, reviews, and remedial plans. Add a published mock to [the catalog](mock-prep/catalog.json) with a stable ID, a local paper link, and its publication time. Add any separately published solutions, review, or remedial plan to that mock’s `releases` using the `solutions`, `review`, or `repair` key and a local link and publication time. The catalog feeds both the tab and in-app release notices. Use a new timestamp when announcing a new release version.
 
 The timed GATE mock opens the key after the learner locks their reflection. The reflection link and notice appear after submission in the same browser. Solutions, review, and remedial notices follow the saved attempt. The remedial plan uses marks lost on topics the learner has marked as covered and given a cause. The ML mini-mocks live in [ML reviews](review-round2/ml-checks/index.html).

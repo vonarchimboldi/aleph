@@ -1,5 +1,5 @@
 import {kinds, readBackup, storageKey, validateMark} from "./model.mjs";
-import {publishedMocks, mockTabLink} from "./catalog.mjs";
+import {mockTabLink} from "./catalog.mjs";
 
 const gateAttemptKey = "aleph.mock-sitting.gate-da-mock-01";
 export const mockProgressLearner = "user-priyanka";
@@ -72,7 +72,7 @@ export function gateLogAvailable(storage) {
   return gateSubmitted || Boolean(gateLog);
 }
 
-export function mockAttemptNotices(learner, storage, now = Date.now()) {
+export function mockAttemptNotices(learner, storage) {
   if (learner !== mockProgressLearner) return [];
   const {gate, gateLog, gateSubmitted, logs} = readMockProgress(storage);
   const notices = [];
@@ -94,13 +94,11 @@ export function mockAttemptNotices(learner, storage, now = Date.now()) {
       add(mockId,title,log.id,"repair",log.repairReadyAt ?? log.scoredAt ?? frozen,"Remedial plan ready","See up to three repairs ranked by marks lost on covered topics.");
     }
   }
-  for (const mock of publishedMocks(now)) {
-    if (mock.flow !== "gate-log") continue;
-    if (gateLog) reviewNotices(mock.id,mock.title,gateLog);
-    if (!gateLog?.snapshot && (gateSubmitted || gateLog)) {
-      const at = gateLog?.createdAt ?? new Date(gate.finished).toISOString();
-      add(mock.id,mock.title,gateLog?.id ?? gate.id,"reflection",at,"Reflection log ready","Your mock was submitted. Add your reflection before opening the solutions.");
-    }
+  if (gateLog) reviewNotices("gate-da-mock-01","GATE DA Mock 1",gateLog);
+  if (!gateLog?.snapshot && (gateSubmitted || gateLog)) {
+    const at = gateLog?.createdAt ?? new Date(gate.finished).toISOString();
+    add("gate-da-mock-01","GATE DA Mock 1",gateLog?.id ?? gate.id,"reflection",at,
+      "Reflection log ready","Your mock was submitted. Add your reflection before opening the solutions.");
   }
   for (const log of logs) {
     if (log.id !== gateLog?.id) reviewNotices("log-"+log.id,log.title,log);

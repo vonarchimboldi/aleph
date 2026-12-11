@@ -1,16 +1,18 @@
 import assert from "node:assert/strict";
-import {access} from "node:fs/promises";
-import {mockTests, mockReleaseNotices, released} from "../mock-prep/catalog.mjs";
+import {access, readFile} from "node:fs/promises";
+import {released} from "../mock-prep/catalog.mjs";
+import {mockReleaseNotices} from "../api/_mock-test-notices.js";
 import {gateLogAvailable, mockAttemptNotices, repairPlan} from "../mock-prep/hub-state.mjs";
 import {freeze, newMock, storageKey} from "../mock-prep/model.mjs";
 import {listNotifications, markNotificationRead} from "../api/_notifications.js";
 
+const mockTests = JSON.parse(await readFile(new URL("../mock-prep/catalog.json", import.meta.url)));
 for (const mock of mockTests) {
   await access(new URL(".." + mock.paper.href, import.meta.url));
 }
 assert(!released({href:"/mock-prep/future.html",publishedAt:"2030-05-01T00:00:00Z"}, Date.parse("2030-04-30")));
-assert.equal(mockReleaseNotices("user-priyanka", Date.parse("2026-12-10T12:00:00Z")).length, 0);
-assert.equal(mockReleaseNotices("unrelated", Date.parse("2026-12-12")).length, 0);
+assert.equal((await mockReleaseNotices("user-priyanka", Date.parse("2026-12-10T12:00:00Z"))).length, 0);
+assert.equal((await mockReleaseNotices("unrelated", Date.parse("2026-12-12"))).length, 0);
 
 process.env.ALEPH_DIAGNOSTIC_MEMORY="1";
 for(const key of ["KV_REST_API_URL","UPSTASH_REDIS_REST_URL","aleph_KV_REST_API_URL"]) assert(!process.env[key]);

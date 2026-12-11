@@ -289,5 +289,6 @@ setInterval(()=>{
   if(!attempt.finished && !document.hidden) save();
 },1000);
 render();
+$("start").disabled=fault;
 
 if (new URLSearchParams(location.search).get("review")==="1" && attempt?.finished) $("open-log").click();

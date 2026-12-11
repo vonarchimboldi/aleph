@@ -4,11 +4,13 @@ import {createHash} from 'node:crypto';
 import {diagnosticFeedbackNotifications} from './_diagnostic-feedback.js';
 import {kvCommand} from './_platinum-progress-store.js';
 import {assertStore,validateIdentity} from './_math-diagnostic-store.js';
-import {mockReleaseNotices} from '../mock-prep/catalog.mjs';
+import {mockReleaseNotices} from './_mock-test-notices.js';
 
 async function currentNotices(learner) {
-  const [assignments,feedback]=await Promise.all([materialTrackerNotifications(learner),diagnosticFeedbackNotifications(learner)]);
-  return [...mockReleaseNotices(learner),...learningNotices(learner),...assignments,...feedback];
+  const [assignments,feedback,mocks]=await Promise.all([
+    materialTrackerNotifications(learner),diagnosticFeedbackNotifications(learner),mockReleaseNotices(learner)
+  ]);
+  return [...mocks,...learningNotices(learner),...assignments,...feedback];
 }
 
 function readKey(learner,id,version){
