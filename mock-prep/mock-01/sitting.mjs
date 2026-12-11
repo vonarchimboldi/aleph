@@ -171,6 +171,16 @@ function record(question,value){
   save();
   updateNav();
 }
+function canRestartBlank() {
+  if(!attempt?.finished || editingLost || Object.values(attempt.answers).some(answer=>answer?.length)) return false;
+  try {
+    const raw=localStorage.getItem(storageKey);
+    const mock=raw?readBackup(JSON.parse(raw)).find(log=>log.id===attempt.id):null;
+    return !mock?.snapshot;
+  } catch {
+    return false;
+  }
+}
 function render() {
   $("welcome").hidden=Boolean(attempt);
   $("exam").hidden=!attempt || Boolean(attempt.finished);
@@ -178,8 +188,9 @@ function render() {
   if(!attempt) return;
   if(attempt.finished) {
     const count=answered();
-    $("receipt-text").textContent=count+" answers saved. "+(paper.length-count)+
+    $("receipt-text").textContent=(count===0?"No answers were saved.":count+" answers saved.")+" "+(paper.length-count)+
       " questions unanswered. Unfinished numeric entries count as unanswered.";
+    $("blank-restart").hidden=!canRestartBlank();
     return;
   }
   if(!$("numbers").children.length){
@@ -196,13 +207,24 @@ function render() {
   renderQuestion();
   remaining();
 }
-$("start").addEventListener("click",()=>{
-  if(attempt || fault) return;
+function startAttempt() {
+  const previous=attempt;
   const now=Date.now();
   attempt={id:crypto.randomUUID(),started:now,number:1,answers:{},flags:{},times:{},finished:null};
-  if(!save()) {attempt=null; return;}
+  if(!save()) {attempt=previous; return;}
   tick=now;
+  lastShown="";
+  $("clock-warning").textContent="";
+  $("finish").closest("details").open=false;
   render();
+  $("question-title").focus();
+}
+$("start").addEventListener("click",()=>{
+  if(!attempt && !fault) startAttempt();
+});
+$("restart").addEventListener("click",()=>{
+  if(canRestartBlank()) startAttempt();
+  else report("The saved attempt or log changed. Reload this page to see its current status.",true);
 });
 $("previous").onclick=()=>navigate(attempt.number-1);
 $("next").onclick=()=>navigate(attempt.number+1);
@@ -219,7 +241,10 @@ $("clear").onclick=()=>{
   save();
   renderQuestion();
 };
-$("finish").onclick=()=>submit();
+$("finish").onclick=()=>{
+  if(answered()===0 && !window.confirm("No answers are saved. Submit a blank exam?")) return;
+  submit();
+};
 $("open-log").addEventListener("click",async()=>{
   const button=$("open-log");
   button.disabled=true;
@@ -245,7 +270,7 @@ $("open-log").addEventListener("click",async()=>{
       if(localStorage.getItem(storageKey)!==raw) throw Error("The mock log changed in another tab. Try again.");
       localStorage.setItem(storageKey,JSON.stringify({version,mocks:[...mocks,mock]}));
     }
-    location.href="../index.html?mock="+encodeURIComponent(attempt.id);
+    location.href="../index.html?v=2&mock="+encodeURIComponent(attempt.id);
   }catch(error){report(error.message,true);}
   finally{button.disabled=false;}
 });

@@ -1,4 +1,5 @@
 import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
+import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
@@ -105,10 +106,26 @@ function questionControls(mock, valid) {
   }
   return area;
 }
+function questionText(question) {
+  const content=[element("p",question.prompt,{class:"worked-prompt"})];
+  if(question.options) {
+    const options=element("ol","",{type:"A"});
+    for(const option of question.options) options.append(element("li",option));
+    content.push(options);
+  }
+  return content;
+}
+function questionPreview(row) {
+  const prompt=element("div","",{class:"log-prompt"});
+  prompt.append(...questionText(mockOneQuestions[row.number-1]));
+  return prompt;
+}
 function draftCard(mock, row) {
   const card=element("div");
-  card.append(heading("Question "+question),element("p",mock.paper?
-    "Aleph saved your answer and time in the active question tab. Add your confidence and what you tried before looking at the key.":
+  card.append(heading("Question "+question));
+  if(mock.paper) card.append(questionPreview(row));
+  card.append(element("p",mock.paper?
+    "Add your confidence and what you tried before looking at the key. Your original answers are already filled in.":
     "Record what you did during the mock. If you cannot identify a topic yet, write Unknown."));
   const fields=element("div","",{class:"fields"});
   const configs=[
@@ -182,17 +199,13 @@ function scoringCard(mock,row) {
       ["Time",row.timing==="unknown"?"Unknown":row.time+(row.timing==="recorded-in-aleph"?" s · active time in Aleph":row.timing==="exact"?" · recorded":" · estimated")],
       ["Confidence",row.confidence||"—"],["Your approach",row.note||"—"]
     ],"facts"));
-  if (mock.paper && timedPaper && Object.hasOwn(mock.marked,row.number)) {
+  if(mock.paper && (!timedPaper || !previous)) card.append(questionPreview(row));
+  if (mock.paper && timedPaper && previous) {
     const item=timedPaper.key[row.number-1];
     const question=timedPaper.paper[row.number-1];
     const explanation=element("details");
     const answer=question.type==="NAT" ? (item.answer[0]===item.answer[1]?String(item.answer[0]):item.answer.join(" to ")) : item.answer.join(", ");
-    explanation.append(element("summary","Show question and worked answer"),element("p",question.prompt,{class:"worked-prompt"}));
-    if(question.options) {
-      const options=element("ol","",{type:"A"});
-      for(const option of question.options) options.append(element("li",option));
-      explanation.append(options);
-    }
+    explanation.append(element("summary","Show question and worked answer"),...questionText(question));
     explanation.append(element("p","Key: "+answer),element("p",item.why));
     card.append(explanation);
   }
@@ -270,10 +283,10 @@ function scorecard(mock) {
 }
 async function loadTimedPaper() {
   if(timedPaper) return timedPaper;
-  const [{paper},{key},{gradeQuestion}]=await Promise.all([
-    import("./mock-01/paper.mjs"),import("./mock-01/key.mjs"),import("./mock-01/scoring.mjs")
+  const [{key},{gradeQuestion}]=await Promise.all([
+    import("./mock-01/key.mjs"),import("./mock-01/scoring.mjs")
   ]);
-  timedPaper={paper,key,gradeQuestion};
+  timedPaper={paper:mockOneQuestions,key,gradeQuestion};
   return timedPaper;
 }
 function timedReview(mock){
@@ -315,6 +328,11 @@ function render() {
   const section=element("section");
   section.append(element("h2",mock.title),
     element("p",mock.date+(mock.provider?" · "+mock.provider:"")));
+  if(mock.paper && !mock.snapshot && mock.rows.every(row=>row.action==="skipped")) {
+    const notice=element("p","This sitting was submitted without any answers. If you meant to sit the exam, ");
+    notice.append(element("a","check the timed exam page",{href:"./mock-01/index.html?v=2"}),document.createTextNode(" before locking this log."));
+    section.append(notice);
+  }
   if(mock.snapshot) {
     section.append(element("p",mock.paper?"Pre-solution log saved. You can now open the key.":"Pre-solution log saved. Add official marks and any recollections below."));
     if(mock.paper) section.append(timedReview(mock));

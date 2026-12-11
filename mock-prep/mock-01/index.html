@@ -10,13 +10,14 @@
 <body>
 <main>
 <header>
-  <nav class="tools" aria-label="Mock workspace"><a href="/">Aleph</a><a href="../index.html">Mock review log</a></nav>
+  <nav class="tools" aria-label="Mock workspace"><a href="/">Aleph</a><a href="../index.html?v=2">Mock review log</a></nav>
   <h1>GATE DA · Mock 1</h1>
   <p>65 questions · 100 marks · 180 minutes</p>
 </header>
 <p id="status" role="status"></p>
 <section id="welcome">
   <h2>Before you start</h2>
+  <p>Select <strong>Start mock and open Question 1</strong> below to see the questions and start your 180-minute timer.</p>
   <p>General Aptitude is questions 1–10. Data Science and AI is questions 11–65. Questions carry one or two marks.</p>
   <ul>
     <li><strong>MCQ:</strong> choose one. A wrong answer loses one third of the question’s marks.</li>
@@ -25,7 +26,7 @@
     <li>Skipped questions earn zero.</li>
   </ul>
   <p>The clock runs from Start even if this tab closes. Answers save in this browser. After submission, take a break, then finish your reflection log before opening the answer key.</p>
-  <button id="start" type="button">Start the 180-minute mock</button>
+  <button id="start" type="button">Start mock and open Question 1</button>
 </section>
 <section id="exam" hidden>
   <div class="exam-status"><h2 id="section-name"></h2><span id="answered"></span><strong id="clock" aria-label="Time remaining"></strong></div>
@@ -46,9 +47,14 @@
   <p id="receipt-text"></p>
   <p>Take a break. When you’re ready, open the pre-filled log and record how sure you were and what you tried. Lock the log to open scoring.</p>
   <button id="open-log" type="button">Open the pre-filled mock log</button>
+  <details id="blank-restart" hidden>
+    <summary>Submitted a blank exam by mistake?</summary>
+    <p>You can start a new 180-minute sitting here. Any existing reflection log stays in your archive.</p>
+    <button id="restart" type="button" class="quiet">Start a fresh attempt and open Question 1</button>
+  </details>
 </section>
 <noscript>Enable JavaScript to sit the mock.</noscript>
 </main>
-<script type="module" src="sitting.mjs"></script>
+<script type="module" src="sitting.mjs?v=2"></script>
 </body>
 </html>
