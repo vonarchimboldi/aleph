@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aleph · ML mini-mock</title>
+  <link rel="stylesheet" href="quiz.css">
+  <link rel="stylesheet" href="days-1-3.css">
+</head>
+<body>
+  <main>
+    <a href="/">Aleph</a>
+    <h1>ML mini-mock</h1>
+    <p>Days 1–3 · Overfitting and underfitting, cross-validation, and classification metrics.</p>
+    <section id="before">
+      <h2>15 questions · 25 minutes</h2>
+      <p>Work without notes and mark answers you’re unsure about. You can skip questions and come back to them before submitting. The timer keeps running if you leave the page.</p>
+      <ul>
+        <li><strong>MCQ.</strong> Choose one answer. A wrong answer loses one-third of the question’s value.</li>
+        <li><strong>MSQ.</strong> Choose every correct answer. Only an exact match earns credit. Wrong answers have no penalty.</li>
+        <li><strong>NAT.</strong> Enter a number. Wrong answers have no penalty.</li>
+      </ul>
+      <p>Blank answers earn zero. Your attempt stays in this browser. You can download the feedback after you finish.</p>
+      <button id="start" type="button" disabled>Start the mock</button>
+    </section>
+    <p id="storage-status" role="status" hidden></p>
+    <section id="sitting" hidden>
+      <div class="mock-toolbar">
+        <span id="answered"></span>
+        <time id="timer" role="timer" aria-label="Time remaining"></time>
+        <button type="button" id="finish">Review and submit</button>
+      </div>
+      <form id="paper" aria-label="Practice questions"></form>
+    </section>
+    <section id="feedback" aria-labelledby="feedback-title" hidden></section>
+    <dialog id="confirm">
+      <h2>Submit the mock?</h2>
+      <p id="submit-summary"></p>
+      <p>Your answers will lock and you’ll see the explanations.</p>
+      <form method="dialog">
+        <button value="continue" autofocus>Keep working</button>
+        <button value="submit">Submit and see feedback</button>
+      </form>
+    </dialog>
+    <noscript>Enable JavaScript to take the mock.</noscript>
+  </main>
+  <script type="module" src="days-1-3.mjs"></script>
+</body>
+</html>
