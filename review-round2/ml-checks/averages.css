@@ -1,0 +1,33 @@
+:root { --ink: #173231; --paper: #f6f8f2; --focus: #1a5f54; --line: #c6d8ce; --card: #fffef9; }
+header { padding-block: 1.4rem 1.1rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+h1 { max-width: 20ch; margin: .4rem 0 .8rem; }
+header p { margin: .55rem 0; max-width: 56ch; }
+.session-info { font-size: .9rem; color: #3f5d54; }
+#experiments fieldset { padding: 1.1rem 1.2rem; }
+legend { font-size: 1.05rem; }
+form p { margin-block: .55rem .8rem; }
+.question { font-weight: 650; }
+label { align-items: center; }
+label:has(:checked) { background: #e5f0e8; }
+button:disabled { opacity: .6; cursor: default; }
+.result {
+  margin-top: .8rem;
+  border-top: 1px solid var(--line);
+  padding-top: .6rem;
+}
+.result h3 { margin: .1rem 0 .85rem; font-size: 1.05rem; }
+.comparison { display: grid; gap: .65rem; margin: .7rem 0; }
+.measure-label { display: flex; justify-content: space-between; gap: .75rem; font-size: .95rem; }
+.measure-label strong, output { font-variant-numeric: tabular-nums; }
+.track { height: .55rem; border-radius: .3rem; background: #e7eee8; overflow: hidden; }
+.bar { display: block; height: 100%; border-radius: inherit; background: #458a78; }
+.comparison > div:first-child .bar { background: #82938d; }
+.calculation { background: #edf4eb; border-radius: 5px; padding: .65rem; font-variant-numeric: tabular-nums; }
+.control { margin: 1rem 0; }
+.control label { display: block; padding: 0; margin: 0; font-weight: 600; }
+.control input { width: min(22rem, 100%); vertical-align: middle; }
+.control output { display: inline-block; margin-inline-start: .6rem; }
+#independent, #handoff { margin-top: 2.3rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+#handoff label { padding: 0; }
+textarea { box-sizing: border-box; width: 100%; font: inherit; padding: .55rem; border-radius: 5px; border: 1px solid var(--focus); color: var(--ink); background: var(--card); }
+textarea:focus-visible { outline: 3px solid #bb6718; outline-offset: 2px; }

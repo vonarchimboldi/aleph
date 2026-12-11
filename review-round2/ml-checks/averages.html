@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aleph · Averages, weights, and percentages</title>
+  <link rel="stylesheet" href="quiz.css">
+  <link rel="stylesheet" href="averages.css">
+</head>
+<body>
+  <main>
+    <nav aria-label="Breadcrumb"><a href="/">Aleph</a> <span aria-hidden="true">/</span> ML review</nav>
+    <header>
+      <h1>Averages, weights, and percentages</h1>
+      <p>Predict what happens before doing the arithmetic. Then run the example and explain what changed.</p>
+      <p class="session-info">20 minutes · Six experiments and a short check</p>
+    </header>
+    <p id="storage-status" role="status" hidden></p>
+    <section id="experiments" aria-label="Experiments"></section>
+    <section id="independent" aria-labelledby="check-heading" hidden>
+      <h2 id="check-heading" tabindex="-1">Try six fresh questions</h2>
+      <p>Close your notes. Write down what you’re counting and what you’re dividing by before choosing. Answers appear when you submit the check.</p>
+      <form id="check-form">
+        <div id="check-items"></div>
+        <button id="grade" type="submit">Check my answers</button>
+      </form>
+      <section id="check-feedback" aria-labelledby="feedback-title" hidden></section>
+    </section>
+    <section id="handoff" aria-labelledby="reflection-title" hidden>
+      <h2 id="reflection-title">Before you go</h2>
+      <label for="reflection">Which result surprised you? Say what changed in the numerator, denominator, or weights.</label>
+      <textarea id="reflection" rows="3"></textarea>
+      <button id="download" type="button">Download notes for the next review</button>
+      <p class="session-info">Your predictions, check, and notes are saved in this browser.</p>
+    </section>
+    <noscript>Enable JavaScript to run the examples.</noscript>
+  </main>
+  <script type="module" src="averages.mjs"></script>
+</body>
+</html>
