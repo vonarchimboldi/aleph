@@ -37810,7 +37810,7 @@ function feedbackSurfaceCount() {
 function syncNotificationLearner(learner) {
   if (notificationsController) { notificationsController.setLearner(learner); return; }
   if (!learner) return;
-  notificationsModulePromise ||= import('./notifications.mjs?v=5');
+  notificationsModulePromise ||= import('./notifications.mjs?v=6');
   notificationsModulePromise.then(({createNotificationCenter}) => {
     const signedIn = sessionStorage.getItem(SESSION_KEY) === state.user.name && !state.user.mustChangePassword;
     if (!signedIn) return;
@@ -37840,7 +37840,7 @@ function syncMaterialTracker() {
     showView('subjects');renderSubjects();
   }};
   if(materialTrackerController){materialTrackerController.setContext(context);return;}
-  materialTrackerModulePromise ||= import('./material-tracker.mjs?v=13');
+  materialTrackerModulePromise ||= import('./material-tracker.mjs?v=14');
   materialTrackerModulePromise.then(({createMaterialTracker})=>{
     materialTrackerController ||= createMaterialTracker(root);
     const stillSignedIn=sessionStorage.getItem(SESSION_KEY)===state.user.name&&!state.user.mustChangePassword;

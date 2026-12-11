@@ -270,7 +270,7 @@ $("open-log").addEventListener("click",async()=>{
       if(localStorage.getItem(storageKey)!==raw) throw Error("The mock log changed in another tab. Try again.");
       localStorage.setItem(storageKey,JSON.stringify({version,mocks:[...mocks,mock]}));
     }
-    location.href="../index.html?v=2&mock="+encodeURIComponent(attempt.id);
+    location.href="../index.html?v=3&mock="+encodeURIComponent(attempt.id);
   }catch(error){report(error.message,true);}
   finally{button.disabled=false;}
 });
@@ -289,3 +289,5 @@ setInterval(()=>{
   if(!attempt.finished && !document.hidden) save();
 },1000);
 render();
+
+if (new URLSearchParams(location.search).get("review")==="1" && attempt?.finished) $("open-log").click();

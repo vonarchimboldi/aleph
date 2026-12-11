@@ -4,17 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mock review · Aleph</title>
-<link rel="stylesheet" href="mock.css?v=2">
+<link rel="stylesheet" href="mock.css?v=3">
 </head>
 <body>
 <main>
 <header>
-  <nav class="tools" aria-label="Mock workspace"><a href="/#mock-tests">Mock Tests</a><a href="./mock-01/index.html?v=2">Sit GATE DA Mock 1</a><a href="./preparedness.html">GATE DA preparedness</a></nav>
+  <nav class="tools" aria-label="Mock workspace"><a href="/#mock-tests">Mock Tests</a><a href="./mock-01/index.html?v=3">Sit GATE DA Mock 1</a><a href="./preparedness.html">GATE DA preparedness</a></nav>
   <h1>Mock review</h1>
   <p class="intro">Use this log after submitting the timed exam. Read each question and record what you tried before opening its solution.</p>
-  <p><a class="button" href="./mock-01/index.html?v=2">Open the timed exam</a></p>
+  <p><a class="button" href="./mock-01/index.html?v=3">Open the timed exam</a></p>
 </header>
-<section aria-labelledby="mocks-title">
+<section id="awaiting-submission" hidden>
+  <h2>Submit your mock to open the reflection log</h2>
+  <p>After submission, your saved answers and times will appear here.</p>
+  <a class="button" href="./mock-01/index.html?v=3">Back to the timed mock</a>
+</section>
+<section id="log-library" aria-labelledby="mocks-title" hidden>
   <h2 id="mocks-title">Your mocks</h2>
   <div class="tools">
     <label for="mock-picker">Open a mock</label><select id="mock-picker"><option value="">Choose a mock</option></select>
@@ -22,12 +27,13 @@
     <label class="button quiet" for="restore">Restore backup</label><input id="restore" type="file" accept=".json,application/json">
   </div>
   <details id="new-panel" open>
-    <summary>Start a new mock log</summary>
+    <summary>Record a completed external mock</summary>
     <form id="new-mock" class="create">
       <label>Mock name<input name="title" placeholder="e.g. Mock 1" maxlength="100" required></label>
       <label>Test series or paper <span class="muted">(optional)</span><input name="provider" maxlength="100" placeholder="Type or source"></label>
       <label>Date of mock<input name="date" type="date" required></label>
       <label>Number of questions<input name="count" type="number" min="1" max="150" required></label>
+      <label class="wide"><input name="submitted" type="checkbox" required> I already submitted or finished this external mock.</label>
       <div><button type="submit">Create question log</button></div>
     </form>
   </details>
@@ -37,6 +43,6 @@
 <div id="workspace"></div>
 <noscript>Enable JavaScript to save the mock log in your browser.</noscript>
 </main>
-<script type="module" src="mock.mjs?v=3"></script>
+<script type="module" src="mock.mjs?v=4"></script>
 </body>
 </html>

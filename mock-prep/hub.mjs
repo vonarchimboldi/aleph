@@ -1,5 +1,5 @@
 import {mockLearners, publishedMocks, releaseKinds, released} from "./catalog.mjs";
-import {logLink, mockProgressLearner, mockStorageKeys, readMockProgress, repairPlan} from "./hub-state.mjs";
+import {gateReflectionLink, logLink, mockProgressLearner, mockStorageKeys, readMockProgress, repairPlan} from "./hub-state.mjs";
 
 const number = new Intl.NumberFormat("en", {maximumFractionDigits: 2});
 const practice = {
@@ -61,24 +61,19 @@ function mockCard(mock, progress) {
   const after = element("div");
   let paperLabel = "Open paper";
   if (mock.flow === "gate-log") {
-    const {gate, gateLog} = progress;
-    paperLabel = gate?.finished ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
+    const {gate, gateLog, gateSubmitted} = progress;
+    paperLabel = gateSubmitted ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
     if (gateLog) {
       const plan = repairPlan(gateLog);
       actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Fill the reflection log", logLink(gateLog.id)));
       if (plan) after.append(renderRepair(gateLog, plan));
       else if (gateLog.snapshot) after.append(element("p", "Your reflection is locked. Score the attempt in Solutions and review to see results."));
       else after.append(element("p", "Finish and lock your reflection to open the solutions."));
-    } else if (gate?.finished) {
-      after.append(element("p", "Open your sitting receipt to create the pre-filled reflection log."));
+    } else if (gateSubmitted) {
+      actions.append(link("Fill the reflection log", gateReflectionLink));
     } else {
       after.append(element("p", "After submitting, record your first attempt in the reflection log to unlock solutions."));
     }
-  }
-  if (mock.flow === "ml-mini") {
-    const {ml} = progress;
-    paperLabel = ml?.submittedAt ? "Open solutions and review" : ml?.startedAt ? "Resume ML mini-mock" : "Open ML mini-mock";
-    if (!ml?.submittedAt) after.append(element("p", "Worked answers and review prompts appear after you submit."));
   }
   actions.prepend(link(paperLabel, mock.paper.href, "small-btn mock-primary-link"));
   for (const [kind, label] of Object.entries(releaseKinds)) {
@@ -99,8 +94,9 @@ export function createMockTests(root) {
     const archive = element("section", "", "panel");
     archive.append(element("h4", "Mock history"));
     const actions = element("div", "", "mock-actions");
-    actions.append(link("Open mock review log", "/mock-prep/index.html?v=2"),
-      link("Open GATE DA preparedness", "/mock-prep/preparedness.html"));
+    if (progress.logs?.length) actions.append(link("Open mock review history", gateReflectionLink));
+    if (learner === mockProgressLearner) actions.append(link("Import completed mock", gateReflectionLink + "&external=1"));
+    actions.append(link("Open GATE DA preparedness", "/mock-prep/preparedness.html"));
     archive.append(actions);
     const otherLogs = progress.logs?.filter(log => log.id !== progress.gateLog?.id) ?? [];
     if (otherLogs.length) {

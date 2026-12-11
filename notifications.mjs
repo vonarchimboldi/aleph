@@ -1,5 +1,5 @@
 import {escapeText as esc} from './math-diagnostic/core.mjs';
-import {mockAttemptNotices,mockStorageKeys} from './mock-prep/hub-state.mjs';
+import {gateLogAvailable,isGateLogAssignment,mockAttemptNotices,mockProgressLearner,mockStorageKeys} from './mock-prep/hub-state.mjs';
 
 export function createNotificationCenter({root=document,fetcher=fetch,onChange=()=>{},onOpenFeedback=()=>{}}={}){
   const toggle=root.querySelector('#notifications-toggle'),panel=root.querySelector('#notifications-panel');
@@ -29,9 +29,13 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
   const localReadKey=()=>`aleph.mock-notices.read.${learner}`;
   const noticeKey=notice=>`${notice.id}:${notice.version}`;
   function updateItems(force=false){
-    let local=[];
-    try{if(learner)local=mockAttemptNotices(learner,localStorage).map(n=>({...n,unread:!localReads.has(noticeKey(n))}));}catch{}
-    const next=[...serverItems,...local].sort((a,b)=>b.generatedAt.localeCompare(a.generatedAt));
+    let local=[],canOpenLog=false;
+    try{
+      if(learner===mockProgressLearner)canOpenLog=gateLogAvailable(localStorage);
+      if(learner)local=mockAttemptNotices(learner,localStorage).map(n=>({...n,unread:!localReads.has(noticeKey(n))}));
+    }catch{}
+    const visible=serverItems.filter(n=>n.type!=="material-assignment"||!isGateLogAssignment(n)||canOpenLog);
+    const next=[...visible,...local].sort((a,b)=>b.generatedAt.localeCompare(a.generatedAt));
     const changed=force||JSON.stringify(next)!==JSON.stringify(items);
     items=next;
     if(changed)draw();
@@ -61,6 +65,7 @@ export function createNotificationCenter({root=document,fetcher=fetch,onChange=(
   root.addEventListener('click',event=>{
     const link=event.target.closest?.('[data-notice-id]');
     const notice=items.find(n=>n.id===link?.dataset.noticeId&&n.version===link?.dataset.noticeVersion);
+    if(notice?.href.startsWith('/#mock-tests'))close();
     if(!learner||!notice?.unread)return;
     if(notice.type==='mock-attempt'){
       localReads.add(noticeKey(notice));

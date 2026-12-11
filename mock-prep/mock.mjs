@@ -1,6 +1,6 @@
 import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
-import {repairPlan} from "./hub-state.mjs";
+import {readMockProgress, repairPlan} from "./hub-state.mjs";
 
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
@@ -333,7 +333,7 @@ function render() {
     element("p",mock.date+(mock.provider?" · "+mock.provider:"")));
   if(mock.paper && !mock.snapshot && mock.rows.every(row=>row.action==="skipped")) {
     const notice=element("p","This sitting was submitted without any answers. If you meant to sit the exam, ");
-    notice.append(element("a","check the timed exam page",{href:"./mock-01/index.html?v=2"}),document.createTextNode(" before locking this log."));
+    notice.append(element("a","check the timed exam page",{href:"./mock-01/index.html?v=3"}),document.createTextNode(" before locking this log."));
     section.append(notice);
   }
   if(mock.snapshot) {
@@ -389,6 +389,7 @@ $("new-mock").addEventListener("submit",event=>{
   }
   const form=event.currentTarget;
   const input=Object.fromEntries(new FormData(form));
+  if(!input.submitted) return;
   try {
     const mock=newMock({...input,count:Number(input.count)});
     documentState.mocks.push(mock);
@@ -422,13 +423,24 @@ $("restore").addEventListener("change",async event=>{
 });
 const request = new URLSearchParams(location.search);
 const requestedMock = documentState.mocks.find(mock=>mock.id===request.get("mock"));
-if (documentState.mocks.length) {
-  $("new-panel").open=false;
-  selectedId=(requestedMock || documentState.mocks.at(-1)).id;
+const externalImport = request.get("external")==="1";
+let progress;
+try {progress=readMockProgress(localStorage);} catch {progress={};}
+
+if (!request.has("mock") && !externalImport && progress.gateSubmitted && !progress.gateLog) {
+  location.replace("./mock-01/index.html?v=3&review=1");
+} else {
+  if (documentState.mocks.length) {
+    $("new-panel").open=externalImport;
+    selectedId=(requestedMock || progress.gateLog || documentState.mocks.at(-1)).id;
+  }
+  const visible=Boolean(documentState.mocks.length || externalImport);
+  $("awaiting-submission").hidden=visible;
+  $("log-library").hidden=!visible;
+  const requestedQuestion=Number(request.get("question"));
+  if (requestedMock && Number.isInteger(requestedQuestion) && requestedQuestion>=1 &&
+      requestedQuestion<=requestedMock.rows.length) question=requestedQuestion;
+  render();
+  if (requestedMock) $("question-heading").scrollIntoView();
 }
-const requestedQuestion=Number(request.get("question"));
-if (requestedMock && Number.isInteger(requestedQuestion) && requestedQuestion>=1 &&
-    requestedQuestion<=requestedMock.rows.length) question=requestedQuestion;
-render();
-if (requestedMock) $("question-heading").scrollIntoView();
 if (!storageAvailable) status("Browser storage could not be read. Download a backup before leaving this page.",true);

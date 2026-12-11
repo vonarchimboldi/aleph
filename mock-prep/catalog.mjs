@@ -4,14 +4,8 @@ export const mockTests = [
   {
     id: "gate-da-mock-01", title: "GATE DA Mock 1", kind: "Full GATE DA mock",
     details: "65 questions · 100 marks · 180 minutes",
-    paper: {href: "/mock-prep/mock-01/index.html?v=2", publishedAt: "2026-12-10T23:45:00.000Z"},
+    paper: {href: "/mock-prep/mock-01/index.html?v=3", publishedAt: "2026-12-10T23:45:00.000Z"},
     flow: "gate-log"
-  },
-  {
-    id: "ml-days-1-3", title: "ML mini-mock · Days 1–3", kind: "Session review",
-    details: "15 questions · 25 minutes · Model fit, cross-validation and classification metrics",
-    paper: {href: "/review-round2/ml-checks/days-1-3.html", publishedAt: "2026-12-11T00:16:45.000Z"},
-    flow: "ml-mini"
   }
 ];
 
