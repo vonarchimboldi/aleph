@@ -1,6 +1,8 @@
 import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {readMockProgress, repairPlan} from "./hub-state.mjs";
+import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorkingFiles,
+  removeWorkingFile, saveWorkingFiles, workingForMock, workingQuestions} from "./working.mjs";
 
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
@@ -37,15 +39,17 @@ function save(message="Draft saved.") {
     if (hasStorageConflict || localStorage.getItem(storageKey)!==lastSaved) {
       hasStorageConflict=true;
       handleStorageError("The saved log changed in another tab or could not be read.");
-      return;
+      return false;
     }
     const encoded=JSON.stringify(documentState);
     localStorage.setItem(storageKey,encoded);
     lastSaved=encoded;
     storageAvailable=true;
     status(message);
+    return true;
   } catch (error) {
     handleStorageError("Could not save to this browser.");
+    return false;
   }
 }
 function active() { return documentState.mocks.find(mock=>mock.id===selectedId); }
@@ -188,6 +192,102 @@ function facts(pairs, className) {
   }
   return list;
 }
+function downloadJson(data, filename) {
+  const blob = new Blob([JSON.stringify(data)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  element("a","",{href:url,download:filename}).click();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function openWorkingFile(file) {
+  const url=URL.createObjectURL(file.blob);
+  element("a","",{href:url,target:"_blank",rel:"noopener"}).click();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+let refreshWorkingPanel;
+function workingPanel(mock,row) {
+  const panel=element("div","",{class:"working-panel"});
+  panel.append(element("h4","Worked solutions and scratch work"));
+  const filesArea=element("div");
+  const result=element("p","",{role:"status",class:"muted"});
+  const form=element("form","",{class:"working-form"});
+  const questionList=labeledInput("Questions in the file","working-questions",String(row.number),{max:450,placeholder:"e.g. 2, 5–8"});
+  questionList.field.required=true;
+  const fileField=element("input","",{type:"file",name:"working-file",required:"",accept:".pdf,.jpg,.jpeg,.png,.webp"});
+  const fileLabel=element("label",mock.snapshot?"File to add after locking":"Original working (PDF or photo)");
+  fileLabel.append(fileField);
+  const attach=element("button","Attach working",{type:"submit"});
+  form.append(questionList.label,fileLabel,attach);
+  panel.append(element("p",mock.snapshot
+    ?"Compare your working with the key. New attachments are marked as added after the reflection was locked."
+    :"Attach the steps you actually wrote during the mock. One file can cover several questions. Attachments are optional."),
+    form,result,filesArea);
+  let generation=0;
+  async function refresh() {
+    const token=++generation;
+    try {
+      const files=await workingForMock(mock.id);
+      if (token!==generation) return;
+      const matching=files.filter(file=>file.questions.includes(row.number));
+      filesArea.replaceChildren(element("p",`Q${row.number} · ${matching.length} attached ${matching.length===1?"file":"files"}`,{class:"muted"}));
+      if (matching.length) {
+        const list=element("ul","",{class:"working-files"});
+        for (const file of matching) {
+          const before=attachedBeforeLock(mock,file);
+          const item=element("li");
+          item.append(element("strong",file.name),element("p",file.questions.map(n=>`Q${n}`).join(", ")+
+            (before?" · Added before locking":" · Added after locking"),{class:"muted"}));
+          item.append(button("Open "+file.name,()=>openWorkingFile(file)));
+          if (!mock.snapshot || !before) item.append(button("Remove "+file.name,async()=>{
+            if (!window.confirm("Remove this file from the reflection log?")) return;
+            try {
+              const current=readBackup(JSON.parse(localStorage.getItem(storageKey))).find(saved=>saved.id===mock.id);
+              if(current?.snapshot && attachedBeforeLock(current,file)) {
+                throw new Error("This file is part of the locked reflection. Reload to review it.");
+              }
+              await removeWorkingFile(file.id);
+              result.textContent="Attachment removed.";
+              refreshWorkingPanel?.();
+            } catch(error) {result.textContent=error.message;}
+          }));
+          list.append(item);
+        }
+        filesArea.append(list);
+      }
+      if (files.length) {
+        const pack=button("Download this review with working",async()=>{
+          pack.disabled=true;
+          try {
+            const working=await exportWorkingFiles(await workingForMock(mock.id));
+            downloadJson({version,mocks:[mock],working},"aleph-mock-working-bundle.json");
+          } catch(error) {result.textContent="Could not export working: "+error.message;}
+          finally {pack.disabled=false;}
+        });
+        filesArea.append(pack,element("p",`${files.length} ${files.length===1?"file":"files"} across this mock. The bundle includes your log and files. Share it with your mentor to open in Aleph.`,{class:"muted"}));
+      }
+    } catch {
+      if (token===generation) result.textContent="This browser could not open saved working files.";
+    }
+  }
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const file=fileField.files?.[0];
+    if (!file || attach.disabled) return;
+    attach.disabled=true;
+    try {
+      const questions=workingQuestions(questionList.field.value, mock.rows.length);
+      const evidence=await createWorkingFile(mock.id,file,questions);
+      await saveWorkingFiles(mock.id,[evidence]);
+      fileField.value="";
+      result.textContent="Working attached in this browser.";
+      refreshWorkingPanel?.();
+    } catch(error) {result.textContent="Could not attach working: "+error.message;}
+    finally {attach.disabled=false;}
+  });
+  refreshWorkingPanel=refresh;
+  refresh();
+  return panel;
+}
+
 function scoringCard(mock,row) {
   const card=element("div");
   const previous=mock.marked[row.number];
@@ -210,9 +310,12 @@ function scoringCard(mock,row) {
     explanation.append(element("p","Key: "+answer),element("p",item.why));
     card.append(explanation);
   }
+  card.append(workingPanel(mock,row));
+  if (mock.paper && !previous) return card;
   const form=element("form","",{class:"fields marking"});
   form.append(element("p",mock.paper?"Review the marks from the mock key. Choose whether you’d covered this skill, then label the cause if you lost marks.":
     "Compare with the official result. You can enter fractions such as −1/3 for negative marks.",{class:"wide"}));
+  form.append(element("p","Find the first step that went wrong. A wrong idea or rule points to a knowledge gap. A sound setup followed by an arithmetic error points to an execution slip. Choose Cause uncertain if the working does not show what happened.",{class:"wide"}));
   const configs=[
     ["Result","status",[["scored","Use official marks"],["void","Withdrawn or void"]]],
     ["Marks available","possible",{max:80,placeholder:"e.g. 2"}],
@@ -221,7 +324,7 @@ function scoringCard(mock,row) {
       ["covered","Covered"],["not-yet-covered","Not yet covered"],["unknown","Unknown"]
     ])],
     ["Why were marks lost?","kind",choices("Choose if marks were lost",Object.entries(kinds))],
-    ["Note after marking","note",{area:true}]
+    ["First incorrect step and evidence","note",{area:true}]
   ];
   const markFields={};
   for(const [label,key,options] of configs) {
@@ -246,8 +349,9 @@ function scoringCard(mock,row) {
   form.addEventListener("submit",event=>{
     event.preventDefault();
     try {
-      validateMark(row,current);
-      mock.marked[row.number]=current;
+      const submitted = Object.fromEntries(new FormData(form));
+      validateMark(row,submitted);
+      mock.marked[row.number]=submitted;
       if(!mock.repairReadyAt && repairPlan(mock)?.priorities.length) mock.repairReadyAt=new Date().toISOString();
       render();
       save("Official marks saved. The pre-solution log is unchanged.");
@@ -324,6 +428,7 @@ function render() {
   refreshPicker();
   const root=$("workspace");
   root.replaceChildren();
+  refreshWorkingPanel=null;
   const mock=active();
   if(!mock) return;
   const row=mock.rows[question-1];
@@ -344,6 +449,7 @@ function render() {
   }
   section.append(questionControls(mock,incomplete));
   section.append(mock.snapshot?scoringCard(mock,row):draftCard(mock,row));
+  if(!mock.snapshot) section.append(workingPanel(mock,row));
   const nav=element("div","",{class:"navigation"});
   if(question>1) nav.append(button("Previous question",()=>openMock(mock.id,question-1)));
   if(question<mock.rows.length) nav.append(button("Next question",()=>openMock(mock.id,question+1)));
@@ -356,7 +462,7 @@ function render() {
     }));
     const lock=element("details");
     lock.append(element("summary","Save the pre-solution log"),
-      element("p","Do this before opening solutions. Saving locks your original answers, confidence, timing and notes. You can add official marks and later recollections separately."),
+      element("p","Do this before opening solutions. Saving locks your original answers, confidence, timing, notes and pre-lock attachments. You can add official marks and later working separately."),
       button("Lock original answers and notes",()=>{
         const next=validateSnapshot(mock.rows)[0];
         if(next){
@@ -365,9 +471,10 @@ function render() {
           return;
         }
         const locked=freeze(mock);
-        documentState.mocks=documentState.mocks.map(item=>item.id===mock.id?locked:item);
-        render();
-        save("Pre-solution log saved. You can now add official marks.");
+        const previous=documentState.mocks;
+        documentState.mocks=previous.map(item=>item.id===mock.id?locked:item);
+        if(save("Pre-solution log saved. You can now add official marks.")) render();
+        else documentState.mocks=previous;
       },false));
     section.append(nav,lock);
   } else {
@@ -399,27 +506,37 @@ $("new-mock").addEventListener("submit",event=>{
     save("Mock draft created.");
   } catch(error) {status(error.message,true);}
 });
-$("download").addEventListener("click",()=>{
-  const blob=new Blob([JSON.stringify(documentState,null,2)],{type:"application/json"});
-  const url=URL.createObjectURL(blob);
-  const link=element("a","",{href:url,download:"aleph-mock-review-backup.json"});
-  link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-});
+$("download").addEventListener("click",()=>downloadJson(documentState,"aleph-mock-review-backup.json"));
 $("restore").addEventListener("change",async event=>{
   const file=event.target.files?.[0];
   if(!file) return;
+  let logSaved=false;
   try {
     if(file.size>40_000_000) throw new Error("Backup is too large to open.");
-    const incoming=readBackup(JSON.parse(await file.text()));
+    const payload=JSON.parse(await file.text());
+    const incoming=readBackup(payload);
+    const working=await importWorkingFiles(payload.working,incoming);
     const existing=new Set(documentState.mocks.map(mock=>mock.id));
     const added=incoming.filter(mock=>!existing.has(mock.id));
     if (documentState.mocks.length+added.length>100) throw new Error("Restoring this backup would exceed 100 mocks.");
-    documentState.mocks.push(...added);
-    if (added.length) openMock(added[0].id);
-    save(added.length+" mocks restored. Existing copies were kept.");
-  } catch(error) {status("Could not restore backup: "+error.message,true);}
-  finally {event.target.value="";}
+    const previous=documentState.mocks;
+    if (added.length) {
+      documentState.mocks=[...previous,...added];
+      if (!save("Mock log restored.")) {
+        documentState.mocks=previous;
+        return;
+      }
+      logSaved=true;
+    }
+    const files=working.length?await saveWorkingFiles(incoming[0].id,working):0;
+    if (added.length || working.length) openMock((added[0] ?? incoming[0]).id,working[0]?.questions[0] ?? 1);
+    const logsLabel=added.length===1?"mock log":"mock logs";
+    const filesLabel=files===1?"working file":"working files";
+    status(`${added.length} ${logsLabel} and ${files} ${filesLabel} restored. Existing copies were kept.`);
+  } catch(error) {
+    status((logSaved?"The log was restored. Could not restore its files: ":"Could not restore backup: ")+error.message,true);
+    render();
+  } finally {event.target.value="";}
 });
 const request = new URLSearchParams(location.search);
 const requestedMock = documentState.mocks.find(mock=>mock.id===request.get("mock"));

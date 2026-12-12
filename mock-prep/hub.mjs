@@ -111,7 +111,9 @@ export function createMockTests(root) {
     archive.append(element("h4", "Mock history"));
     const actions = element("div", "", "mock-actions");
     if (progress.logs?.length) actions.append(link("Open mock review history", gateReflectionLink));
-    if (learner === mockProgressLearner) actions.append(link("Import completed mock", gateReflectionLink + "&external=1"));
+    if (learner === mockProgressLearner || learner === "user-reviewer") {
+      actions.append(link("Import completed mock or review bundle", gateReflectionLink + "&external=1"));
+    }
     actions.append(link("Open GATE DA preparedness", "/mock-prep/preparedness.html"));
     archive.append(actions);
     const otherLogs = progress.logs?.filter(log => log.id !== progress.gateLog?.id) ?? [];

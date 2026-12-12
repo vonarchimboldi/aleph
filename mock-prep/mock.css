@@ -54,3 +54,10 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .log-prompt{margin:.6rem 0 .9rem;padding:.45rem .75rem;background:var(--wash);border-radius:5px}
 .log-prompt ol{padding-inline-start:1.5rem;overflow-wrap:anywhere}
 .create input[type=checkbox]{display:inline;width:auto;margin-right:.35rem}
+.working-panel{border-top:1px solid var(--line);margin:1.2rem 0;padding-top:.5rem}
+.working-panel h4{margin:.2rem 0 .5rem}
+.working-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));align-items:end;gap:.55rem}
+.working-form button{justify-self:start}
+.working-files{list-style:none;padding:0}
+.working-files li{margin:.6rem 0;padding:.6rem;border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+.working-files li button{margin:.2rem .35rem .1rem 0}

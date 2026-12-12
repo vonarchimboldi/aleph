@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mock review · Aleph</title>
-<link rel="stylesheet" href="mock.css?v=3">
+<link rel="stylesheet" href="mock.css?v=4">
 </head>
 <body>
 <main>
@@ -23,8 +23,8 @@
   <h2 id="mocks-title">Your mocks</h2>
   <div class="tools">
     <label for="mock-picker">Open a mock</label><select id="mock-picker"><option value="">Choose a mock</option></select>
-    <button class="quiet" id="download" type="button">Download backup</button>
-    <label class="button quiet" for="restore">Restore backup</label><input id="restore" type="file" accept=".json,application/json">
+    <button class="quiet" id="download" type="button">Download log backup</button>
+    <label class="button quiet" for="restore">Import log or working bundle</label><input id="restore" type="file" accept=".json,application/json">
   </div>
   <details id="new-panel" open>
     <summary>Record a completed external mock</summary>
@@ -37,12 +37,12 @@
       <div><button type="submit">Create question log</button></div>
     </form>
   </details>
-  <p class="muted">Your answers and notes stay in this browser. Download a backup to save or share them.</p>
+  <p class="muted">Your answers, notes, and attached working stay in this browser. Download a review with its files to share it.</p>
 </section>
 <p id="status" role="status"></p>
 <div id="workspace"></div>
 <noscript>Enable JavaScript to save the mock log in your browser.</noscript>
 </main>
-<script type="module" src="mock.mjs?v=4"></script>
+<script type="module" src="mock.mjs?v=5"></script>
 </body>
 </html>
