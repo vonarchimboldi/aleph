@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning from mistakes · The perceptron</title>
+<style>
+:root {
+  color-scheme: light; --paper: #f1f5ed; --card: #fffef8; --ink: #182f2c;
+  --muted: #4a645e; --line: #cad9ce; --accent: #176759; --warn: #8f493c;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+main { width: min(1050px, 100% - 2rem); margin: 2rem auto 4rem; }
+a { color: #145b51; text-underline-offset: 3px; }
+header { padding-block: .5rem 2rem; border-bottom: 1px solid var(--line); margin-bottom: 1.45rem; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.08; font-weight: 500; margin: .6rem 0; }
+h1 { font-size: clamp(2.8rem, 8vw, 5.1rem); letter-spacing: -.045em; max-width: 20ch; }
+h2 { font-size: clamp(1.55rem, 4vw, 2.4rem); }
+h3 { font-size: 1.05rem; margin-bottom: .35rem; }
+p { margin: .5rem 0 .75rem; }
+.intro { max-width: 64ch; font-size: 1.12rem; }
+.time, .hint, figcaption { color: var(--muted); font-size: .94rem; }
+nav, .controls { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem; }
+header nav { margin-top: 1rem; }
+.lab { margin: 1rem 0; background: var(--card); padding: clamp(1rem, 4vw, 1.8rem); border: 1px solid var(--line); border-radius: 12px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 1.3rem; align-items: start; }
+figure { min-width: 0; margin: .55rem 0; }
+canvas { width: 100%; height: auto; display: block; background: #f9fbf6; border: 1px solid var(--line); border-radius: 8px; }
+figcaption { padding-top: .35rem; }
+fieldset { min-width: 0; margin: .75rem 0; border: 1px solid var(--line); border-radius: 8px; padding: .55rem .8rem; }
+legend { font-weight: 650; padding: 0 .3rem; }
+label.choice { display: flex; align-items: baseline; gap: .55rem; border-radius: 4px; margin: .18rem 0; padding: .2rem; }
+label.choice:has(:checked) { background: #deeee4; }
+input { accent-color: var(--accent); }
+button {
+  cursor: pointer; font: inherit; border: 1px solid var(--accent); color: white;
+  background: var(--accent); border-radius: 6px; padding: .45rem .8rem; margin: .28rem 0;
+}
+button.quiet { color: var(--accent); background: transparent; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #bd6a26; outline-offset: 2px; }
+.reveal { border-top: 1px solid var(--line); margin: 1rem 0 0; padding: .7rem 0 0; }
+.math { background: #eaf1e7; border-radius: 6px; padding: .55rem .75rem; font-variant-numeric: tabular-nums; }
+.result { font-weight: 650; }
+.result.missed { color: var(--warn); }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: .33rem .55rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: .9rem; }
+td { font-size: .94rem; }
+.trace tbody tr:first-child { background: #eaf1e7; }
+.feature-axis { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: .4rem; text-align: center; }
+.feature-axis > div { background: #e0eee4; padding: .5rem .3rem; border-radius: 6px; font-size: .9rem; }
+.feature-axis > div:nth-child(2) { background: transparent; border-inline: 1px solid var(--line); }
+.feature-axis > div:last-child { background: #f5e7df; }
+textarea { width: 100%; padding: .55rem; color: var(--ink); border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+[hidden] { display: none !important; }
+@media (max-width: 740px) { .split { grid-template-columns: 1fr; } main { margin-top: 1rem; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a href="https://aleph-alpha.io/review-round2/ml-checks/index.html">ML reviews on Aleph</a>
+  <h1>Learning from mistakes</h1>
+  <p class="intro">A lab wants to flag sensor readings for inspection. You’ll choose a rule, change it when it makes a mistake, and find a pattern it can’t learn with its original inputs.</p>
+  <p class="time">The perceptron · 30–35 minutes</p>
+  <nav aria-label="Lesson sections"><a href="#scores">Score a reading</a><a href="#updates">Fix a mistake</a><a href="#train">Train a line</a><a href="#xor">Find the limit</a><a href="#check">Check your understanding</a></nav>
+</header>
+
+<section class="lab" id="scores">
+  <h2>When should the lab flag a reading?</h2>
+  <div class="split">
+    <div>
+      <p>A reading has two features, <strong>x₁</strong> and <strong>x₂</strong>. Start with a weighted sum and an offset <strong>b</strong>.</p>
+      <p class="math">Score s = w₁x₁ + w₂x₂ + b</p>
+      <p>A positive score flags it. A negative score clears it. In this lesson zero is a tie at the boundary.</p>
+      <div id="predict-score"></div>
+      <div id="score-result" class="reveal" hidden>
+        <p class="math" id="score-rules" aria-live="polite"></p>
+        <div class="controls">
+          <label for="bias">Bias b</label><input id="bias" type="range" min="-3" max="3" step="1" value="-1">
+          <output id="bias-value" for="bias"></output>
+        </div>
+        <p>Changing b moves the threshold for the same weighted sum. Every score changes by the same amount, so the line moves parallel to itself. The score ranking stays fixed. On the same readings, changing the bias alone leaves ROC AUC unchanged.</p>
+        <p>Before setting b to 2, predict what happens to reading B and whether the line rotates.</p>
+      </div>
+    </div>
+    <figure>
+      <canvas id="score-plot" width="500" height="400" role="img"></canvas>
+      <figcaption>Reading A = (2, 0). Reading B = (0, −1). After the reveal, shading shows the predicted class.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="lab" id="updates">
+  <h2>How can one mistake teach the model?</h2>
+  <p>We know from inspection that the reading x = (2, 1) should be flagged. Its true label is y = +1. The current model w = (−1, 0), b = 0 gives it a score of −2.</p>
+  <div id="predict-positive"></div>
+  <div id="positive-result" class="reveal" hidden>
+    <p class="math" id="positive-update"></p>
+    <p>Adding x to the weights raises the score on that same reading by x₁² + x₂². Adding 1 to b raises it by one more. For a missed negative, subtract x from the weights and subtract 1 from b.</p>
+    <div id="predict-negative"></div>
+    <div id="negative-result" class="reveal" hidden>
+      <p class="math" id="negative-update"></p>
+      <p>On a mistake or tie, the <strong>perceptron</strong> uses w ← w + yx and b ← b + y. Check the signed score <strong>ys</strong> first. Update when ys ≤ 0. The step size here is 1.</p>
+      <p>Each update increases the signed score on the example you just trained on by x₁² + x₂² + 1. Other readings have different inputs, so their scores can change by different amounts.</p>
+      <p>For a negative reading, why does lowering its score increase its signed score?</p>
+    </div>
+  </div>
+</section>
+
+<section class="lab" id="train">
+  <h2>What happens across several readings?</h2>
+  <div class="split">
+    <div>
+      <p>The lab has four labelled readings. Circles should be flagged (+1). Squares should be cleared (−1).</p>
+      <p>A = (−2, 1) · B = (1, 1) · C = (1, −1) · D = (−2, −1).</p>
+      <div id="predict-train"></div>
+      <div id="train-result" class="reveal" hidden>
+        <p id="train-status" class="math" role="status"></p>
+        <div class="controls">
+          <button id="step" type="button">Process next reading</button>
+          <button class="quiet" id="pass" type="button">Finish this pass</button>
+          <button class="quiet" id="reset" type="button">Reset training</button>
+        </div>
+        <p>On a new pass, check all four readings again. A full pass with zero updates means the model now classifies all four training readings correctly.</p>
+        <p>Find a trace row where the state stayed the same. What number told you to leave it alone?</p>
+      </div>
+    </div>
+    <figure>
+      <canvas id="train-plot" width="500" height="400" role="img"></canvas>
+      <figcaption>Circles and squares are true labels. The line and shading show the model’s rule.</figcaption>
+    </figure>
+  </div>
+  <div class="table-wrap trace" id="trace" hidden>
+    <table aria-label="Training trace, most recent reading first">
+      <thead><tr><th>Pass / point</th><th>Before (w₁, w₂, b)</th><th>Score s</th><th>Signed score ys</th><th>Action</th><th>After (w₁, w₂, b)</th></tr></thead>
+      <tbody id="trace-rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="lab" id="xor">
+  <h2>Can one line handle every pattern?</h2>
+  <div class="split">
+    <div>
+      <p>Now the lab wants to flag a reading when exactly one of its two features is positive. The points have coordinates −1 and +1. The desired positive class sits on one diagonal.</p>
+      <div id="predict-xor"></div>
+      <div id="xor-result" class="reveal" hidden>
+        <p id="xor-status" class="math"></p>
+        <button id="xor-step" class="quiet" type="button">Process one more reading</button>
+        <p id="xor-trace" class="hint" aria-live="polite"></p>
+        <p>Both diagonals share the center. For a linear score plus bias, the score at the center is the average of the scores at either pair of opposite corners. The positive corners would force a positive center score. The negative corners would force a negative center score. A single line can’t do both.</p>
+        <p>This is <strong>XOR</strong>. On a finite, linearly separable set, repeated perceptron passes with a fixed positive step size reach a separator. Here the separator doesn’t exist in the two raw features.</p>
+        <div id="predict-product"></div>
+        <div id="product-result" class="reveal" hidden>
+          <div id="product-axis" class="feature-axis" aria-label="Readings on the new feature"></div>
+          <p class="math" id="product-proof"></p>
+          <p>The same perceptron can use a feature computed from the inputs. With z = x₁x₂, a threshold at 0 separates the four readings.</p>
+          <p>Why did changing the features succeed where repeating the update did not?</p>
+        </div>
+      </div>
+    </div>
+    <figure>
+      <canvas id="xor-plot" width="500" height="400" role="img"></canvas>
+      <figcaption>Predict whether a line can separate the circles from the squares. Then inspect the model after training.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="lab" id="check">
+  <h2>Try it without the examples</h2>
+  <p>Work out the signed score before choosing. Submit all six answers together to see the explanations.</p>
+  <form id="check-form">
+    <div id="check-items"></div>
+    <button id="check-submit" type="submit" disabled>Check my answers</button>
+  </form>
+  <div id="feedback" hidden></div>
+  <div id="reflect" hidden>
+    <h3>One sentence to keep</h3>
+    <label for="note">Which step was hardest to explain? What would you check on a new example?</label>
+    <textarea id="note" rows="3"></textarea>
+    <button id="export" type="button">Download notes for the next review</button>
+    <p class="hint" id="storage-note" role="status">Your answers and notes stay in this browser.</p>
+  </div>
+</section>
+<noscript>Enable JavaScript to run the perceptron experiments and check your answers.</noscript>
+</main>
+<script id="perceptron-core">
+const reading = (name, x, label = null) => ({name, x, label});
+const probes = [reading("A",[2,0]), reading("B",[0,-1])];
+const training = [
+  reading("A",[-2,1],1), reading("B",[1,1],1),
+  reading("C",[1,-1],-1), reading("D",[-2,-1],-1)
+];
+const xor = [
+  reading("A",[-1,1],1), reading("B",[1,1],-1),
+  reading("C",[1,-1],1), reading("D",[-1,-1],-1)
+];
+const zero = dimensions => ({w:Array(dimensions).fill(0), b:0});
+const score = (state,x) => state.w.reduce((sum,w,i)=>sum+w*x[i],state.b);
+
+function revise(state, point) {
+  const before = score(state,point.x);
+  const signed = point.label*before;
+  const updated = signed <= 0;
+  const next = updated
+    ? {w:state.w.map((w,i)=>w+point.label*point.x[i]),b:state.b+point.label}
+    : state;
+  return {name:point.name,state,before,signed,updated,next,after:score(next,point.x)};
+}
+
+function startRun(points) {
+  return {points,state:zero(points[0].x.length),offset:0,passes:0,updates:0,total:0,finished:false,trace:[]};
+}
+function nextReading(run) {
+  if (run.finished) return;
+  const step = revise(run.state,run.points[run.offset]);
+  run.trace.unshift({...step,pass:run.passes+1});
+  run.state=step.next;
+  run.updates+=Number(step.updated);
+  run.total+=Number(step.updated);
+  run.offset++;
+  if (run.offset < run.points.length) return;
+  run.passes++;
+  run.finished=run.updates===0;
+  run.lastUpdates=run.updates;
+  run.updates=0;
+  run.offset=0;
+}
+function finishPass(run) {
+  const start=run.passes;
+  while (!run.finished && run.passes===start) nextReading(run);
+}
+
+const checks = [
+  {
+    id:"score", skill:"Compute a linear score",
+    prompt:"For w = (2, −1), b = −2, and x = (2, 3), what is the score?",
+    choices:["1","−1","−3"], answer:1, why:"The weighted terms are 4 and −3. Adding the bias gives 4 − 3 − 2 = −1."
+  },
+  {
+    id:"negative", skill:"Update on a missed negative",
+    prompt:"The state is w = (0, 1), b = 1. The reading x = (1, 1) has y = −1. What is the state after processing it?",
+    choices:["w = (−1, 0), b = 0","w = (1, 2), b = 2","w = (−1, 0), b = 1"], answer:0,
+    why:"The score is 2, so this negative is on the wrong side. Subtract x from w and subtract 1 from b."
+  },
+  {
+    id:"no-update", skill:"Skip an update on a correct reading",
+    prompt:"A negative reading has score −3. With the rule we used, when should the model update on this reading?",
+    choices:["Now, because the score is negative.","Only if b is also negative.","It should keep the current state."], answer:2,
+    why:"Here y = −1 and s = −3. The signed score ys = 3 is positive, so this reading already lies on the correct side."
+  },
+  {
+    id:"bias", skill:"Reason about a bias change",
+    prompt:"Keep nonzero weights fixed and raise the bias by 2. What happens?",
+    choices:["Every score rises by 2, and the boundary moves parallel to itself.","Every score doubles.","The boundary rotates about the origin."], answer:0,
+    why:"The same constant is added to each score. The line can shift while its orientation stays fixed."
+  },
+  {
+    id:"limit", skill:"Explain when the original model cannot separate",
+    prompt:"Why can even a very long run fail to separate XOR using just x₁, x₂ and b?",
+    choices:["The perceptron must start with nonzero weights.","One line cannot separate the two classes in these features.","The scores of all four points stay at zero."], answer:1,
+    why:"A single affine score would require the center to have both signs. Repeating updates cannot create a separator that the model cannot represent."
+  },
+  {
+    id:"holdout", skill:"Separate a training result from generalization",
+    prompt:"Training stops after a pass with no updates. What have you established?",
+    choices:["The model will get every new reading right.","All four scores are zero.","The model separates these training readings. Fresh readings are needed to evaluate generalization."], answer:2,
+    why:"A zero-update pass establishes correct training classification here. A held-out set is how you test the rule on unseen readings."
+  }
+];
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const minus = value => String(value).replace(/^-/, "−");
+const tuple = values => "(" + values.map(minus).join(", ") + ")";
+const stateTuple = state => tuple([...state.w,state.b]);
+const storageKey = "aleph.ml-perceptron.v1";
+let record = {predictions:{},check:null,note:""};
+try {record={...record,...JSON.parse(localStorage.getItem(storageKey) || "{}")};}
+catch {}
+function save() {
+  try {localStorage.setItem(storageKey, JSON.stringify(record));}
+  catch {$("storage-note").textContent="This browser could not save the notes. Use the download to keep them.";}
+}
+function text(tag,content,className) {
+  const node=document.createElement(tag);
+  if (content !== undefined) node.textContent=content;
+  if (className) node.className=className;
+  return node;
+}
+function options(item,name,selected,locked=false) {
+  const field=text("fieldset");
+  field.append(text("legend",item.prompt));
+  item.choices.forEach((choice,i)=>{
+    const label=text("label",undefined,"choice"), input=text("input");
+    input.type="radio"; input.name=name; input.value=String(i); input.required=i===0;
+    input.checked=i===selected; input.disabled=locked;
+    label.append(input,text("span",choice));
+    field.append(label);
+  });
+  return field;
+}
+function predict(id,item,onReveal) {
+  const root=$(id), form=text("form"), button=text("button",item.button), feedback=text("p","", "result");
+  const saved=record.predictions[id];
+  const field=options(item,id,saved,saved !== undefined);
+  button.type="submit"; feedback.setAttribute("aria-live","polite");
+  form.append(field,button,feedback); root.append(form);
+  function reveal(choice) {
+    field.disabled=true; button.hidden=true;
+    feedback.textContent=choice===item.answer ? "Correct." : "You chose " + item.choices[choice];
+    feedback.classList.toggle("missed",choice!==item.answer);
+    $(item.result).hidden=false;
+    onReveal();
+  }
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const selected=new FormData(form).get(id);
+    if(selected===null || record.predictions[id] !== undefined) return;
+    record.predictions[id]=Number(selected); save(); reveal(Number(selected));
+  });
+  if(saved !== undefined) reveal(saved);
+}
+
+function drawPlot(canvas,points,state=null,focus=null) {
+  const context=canvas.getContext("2d");
+  const low=-3, high=3, left=48, top=26, width=canvas.width-78, height=canvas.height-76;
+  const project=([x,y])=>[left+(x-low)/(high-low)*width,top+(high-y)/(high-low)*height];
+  function path(vertices,close=false) {
+    if (!vertices.length) return;
+    context.beginPath(); context.moveTo(...project(vertices[0]));
+    for(const vertex of vertices.slice(1)) context.lineTo(...project(vertex));
+    if(close) context.closePath();
+  }
+  context.clearRect(0,0,canvas.width,canvas.height);
+  context.fillStyle="#fbfdf8"; context.fillRect(left,top,width,height);
+  const boundary=state && (state.b || state.w.some(w=>w!==0));
+  if(boundary) {
+    context.fillStyle="#f8eae3"; context.fillRect(left,top,width,height);
+    const corners=[[low,low],[high,low],[high,high],[low,high]];
+    const positive=[], zeroLine=[];
+    for(const [i,from] of corners.entries()) {
+      const to=corners[(i+1)%4], a=score(state,from), b=score(state,to);
+      if(a>=0) positive.push(from);
+      if(a===0) zeroLine.push(from);
+      if(a*b<0) {
+        const t=a/(a-b);
+        const edge=from.map((v,j)=>v+t*(to[j]-v));
+        positive.push(edge); zeroLine.push(edge);
+      }
+    }
+    if(positive.length) {path(positive,true); context.fillStyle="#dfefe4"; context.fill();}
+    if(zeroLine.length>1) {
+      path(zeroLine); context.strokeStyle="#125b4e"; context.lineWidth=3; context.stroke();
+    }
+  }
+  context.font="13px system-ui";
+  for(let n=low;n<=high;n++) {
+    context.strokeStyle=n===0?"#769188":"#d4ded6"; context.lineWidth=n===0?1.4:1;
+    path([[n,low],[n,high]]); context.stroke();
+    path([[low,n],[high,n]]); context.stroke();
+    if(n!==0) {
+      context.fillStyle="#4a645e";
+      context.fillText(minus(n),project([n,low])[0]-5,top+height+20);
+      context.fillText(minus(n),left-27,project([low,n])[1]+4);
+    }
+  }
+  context.fillStyle="#182f2c";
+  context.fillText("x₁",left+width-11,top+height+38);
+  context.fillText("x₂",left-29,top-8);
+  for(const point of points) {
+    const [x,y]=project(point.x);
+    if(point.name===focus) {
+      context.beginPath(); context.arc(x,y,15,0,2*Math.PI);
+      context.strokeStyle="#ad581e"; context.lineWidth=2; context.stroke();
+    }
+    context.lineWidth=2.5;
+    if(point.label===-1) {
+      context.fillStyle="#fffef8"; context.strokeStyle="#984635";
+      context.fillRect(x-7,y-7,14,14); context.strokeRect(x-7,y-7,14,14);
+    } else {
+      context.beginPath(); context.arc(x,y,8,0,2*Math.PI);
+      context.fillStyle=point.label===1?"#176759":"#455769"; context.fill();
+    }
+    context.font="bold 14px system-ui"; context.fillStyle="#182f2c";
+    context.fillText(point.name,x+12,y-9);
+  }
+  canvas.setAttribute("aria-label",points.map(point=>
+    `${point.name} at ${tuple(point.x)}`+
+    (point.label===null?"":point.label===1?", true positive label":", true negative label")+
+    (state?`, score ${minus(score(state,point.x))}`:"")
+  ).join(". ")+(boundary?". The decision boundary is where the score is zero.":"."));
+}
+
+drawPlot($("score-plot"),probes);
+function refreshScore() {
+  const model={w:[1,1],b:Number($("bias").value)};
+  $("bias-value").value=minus(model.b);
+  const notes=probes.map(p=>{
+    const value=score(model,p.x);
+    return `${p.name} scores ${minus(value)} · ${value>0?"flag":value<0?"clear":"tie"}`;
+  });
+  $("score-rules").textContent=notes.join(". ")+".";
+  drawPlot($("score-plot"),probes,model);
+}
+$("bias").addEventListener("input",refreshScore);
+predict("predict-score",{
+  prompt:"With w = (1, 1) and b = −1, which reading gets flagged?",
+  choices:["Only B","Only A","Both A and B"],answer:1,button:"Plot the rule",result:"score-result"
+},refreshScore);
+
+function showUpdate(id,state,point) {
+  const step=revise(state,point);
+  $(id).textContent=`w changes from ${tuple(state.w)} to ${tuple(step.next.w)}. b changes from ${minus(state.b)} to ${minus(step.next.b)}. The score moves from ${minus(step.before)} to ${minus(step.after)}.`;
+}
+predict("predict-positive",{
+  prompt:"What would move the score for this positive reading up?",
+  choices:["Subtract (2, 1) from w and subtract 1 from b.","Keep w and b as they are.","Add (2, 1) to w and add 1 to b."],
+  answer:2,button:"Run the update",result:"positive-result"
+},()=>showUpdate("positive-update",{w:[-1,0],b:0},reading("P",[2,1],1)));
+predict("predict-negative",{
+  prompt:"Now take w = (1, 1), b = 1. A negative reading x = (1, 0) scores 2. Where will its score land after one update?",
+  choices:["Exactly 0, so it is on the boundary.","At −2, so the wrong class is fixed.","At 4, so the mistake gets larger."],
+  answer:0,button:"Run the negative update",result:"negative-result"
+},()=>showUpdate("negative-update",{w:[1,1],b:1},reading("N",[1,0],-1)));
+
+let run=startRun(training);
+drawPlot($("train-plot"),training);
+function paintTraining() {
+  const latest=run.trace[0];
+  const message = run.finished ? `Pass ${run.passes} finished with zero updates.` :
+    latest ? `Next reading ${run.points[run.offset].name} in pass ${run.passes+1}.` : "Start with zero weights and zero bias.";
+  $("train-status").textContent=`${message} State (w₁, w₂, b) = ${stateTuple(run.state)}. ${run.total} updates so far.`;
+  drawPlot($("train-plot"),training,run.state,latest?.name);
+  $("step").disabled=run.finished; $("pass").disabled=run.finished;
+  $("trace-rows").replaceChildren(...run.trace.map(step=>{
+    const row=text("tr");
+    for(const value of [`${step.pass} / ${step.name}`,stateTuple(step.state),minus(step.before),minus(step.signed),
+      step.updated?(step.signed===0?"Update on tie":"Update on mistake"):"Keep state",stateTuple(step.next)]) row.append(text("td",value));
+    return row;
+  }));
+}
+$("step").onclick=()=>{nextReading(run);paintTraining();};
+$("pass").onclick=()=>{finishPass(run);paintTraining();};
+$("reset").onclick=()=>{run=startRun(training);paintTraining();};
+predict("predict-train",{
+  prompt:"After learning from A, the state is w = (−2, 1), b = 1. What is the score of the next positive reading, B = (1, 1)?",
+  choices:["−2","0","2"],answer:1,button:"Open the training trace",result:"train-result"
+},()=>{$("trace").hidden=false;paintTraining();});
+
+const xorRun=startRun(xor);
+drawPlot($("xor-plot"),xor);
+$("xor-step").onclick=()=>{
+  nextReading(xorRun);
+  const last=xorRun.trace[0];
+  drawPlot($("xor-plot"),xor,xorRun.state,last.name);
+  $("xor-trace").textContent=`Pass ${last.pass}, reading ${last.name}. State (w₁, w₂, b) = ${stateTuple(xorRun.state)}.`+
+    (xorRun.offset===0 ? " The state returns to its starting value for this order." : "");
+};
+predict("predict-xor",{
+  prompt:"Could a different straight line get all four labels right?",
+  choices:["Yes, if we pick the right bias.","Yes, if we run enough passes.","No, because each class occupies opposite corners."],
+  answer:2,button:"Run six passes on these points",result:"xor-result"
+},()=>{
+  for(let i=0;i<6;i++) finishPass(xorRun);
+  const wrong=xor.filter(point=>point.label*score(xorRun.state,point.x)<=0).length;
+  $("xor-status").textContent=`After ${xorRun.passes} passes, we made ${xorRun.total} updates. ${wrong} of 4 points still have a wrong sign or a tie.`;
+  drawPlot($("xor-plot"),xor,xorRun.state);
+});
+predict("predict-product",{
+  prompt:"Try the new feature z = x₁x₂. Which value appears on both positive readings?",
+  choices:["−1","0","+1"],answer:0,button:"Train on the new feature",result:"product-result"
+},()=>{
+  const session=startRun(xor.map(p=>reading(p.name,[p.x[0]*p.x[1]],p.label)));
+  while(!session.finished && session.passes<6) finishPass(session);
+  const axis = (z, caption)=>{
+    const column=text("div");
+    column.append(text("strong","z = "+minus(z)),text("div",caption));
+    return column;
+  };
+  $("product-axis").replaceChildren(
+    axis(-1,session.points.filter(p=>p.x[0]===-1).map(p=>p.name).join(" and ")+" · flag"),
+    axis(0,"Boundary"),
+    axis(1,session.points.filter(p=>p.x[0]===1).map(p=>p.name).join(" and ")+" · clear")
+  );
+  const scores=session.points.map(p=>`${p.name} scores ${minus(score(session.state,p.x))}`).join(", ");
+  $("product-proof").textContent=`The positives have z = −1. The negatives have z = +1. The learned score is ${minus(session.state.w[0])}z with bias ${minus(session.state.b)}. ${scores}.`;
+});
+
+const checkForm=$("check-form"), feedback=$("feedback");
+$("check-items").append(...checks.map(item=>options(item,item.id)));
+$("check-submit").disabled=false;
+function showFeedback(responses) {
+  checkForm.hidden=true; feedback.hidden=false; $("reflect").hidden=false;
+  const correct=checks.filter(item=>responses[item.id]===item.answer).length;
+  const heading=text("h3",`${correct} of ${checks.length} correct`);
+  const details=checks.map(item=>{
+    const picked=responses[item.id], article=text("article",undefined,"reveal");
+    article.append(text("strong",item.skill),text("p",
+      picked===item.answer?"Correct. "+item.why:`You chose “${item.choices[picked]}”. ${item.why}`,
+      picked===item.answer?"":"missed"));
+    return article;
+  });
+  feedback.replaceChildren(heading,...details);
+  $("note").value=record.note;
+}
+checkForm.addEventListener("submit",event=>{
+  event.preventDefault();
+  if (record.check) return;
+  record.check=Object.fromEntries([...new FormData(checkForm)].map(([key,value])=>[key,Number(value)]));
+  save(); showFeedback(record.check);
+});
+$("note").addEventListener("input",event=>{record.note=event.target.value;save();});
+$("export").onclick=()=>{
+  const report={lesson:"perceptron",predictions:record.predictions,check:checks.map(item=>({
+    id:item.id,skill:item.skill,answer:record.check[item.id],correct:record.check[item.id]===item.answer
+  })),note:record.note.trim()};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+  const link=text("a"); link.href=url; link.download="aleph-perceptron-review.json"; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+if(record.check) showFeedback(record.check);
+</script>
+</body>
+</html>
