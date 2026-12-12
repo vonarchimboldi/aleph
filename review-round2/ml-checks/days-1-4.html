@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aleph · ML review quiz for Days 1–4</title>
+  <link rel="stylesheet" href="quiz.css">
+  <style>
+    header { margin-bottom: 1.4rem; padding-bottom: .8rem; border-bottom: 1px solid var(--line); }
+    .hint { font-size: .94rem; color: #435963; }
+    .unsure { width: fit-content; color: #435963; margin-top: .65rem; font-size: .94rem; }
+    .bar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; padding: .35rem .55rem; background: var(--paper); border-block: 1px solid var(--line); }
+    .bar p { margin: 0; }
+    .feedback-row h3 { margin: .1rem 0 .45rem; font-size: 1rem; }
+    textarea { display: block; width: 100%; padding: .5rem; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 5px; }
+    fieldset { scroll-margin-top: 6rem; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="./index.html">ML reviews</a>
+    <h1>ML review quiz · Days 1–4</h1>
+    <p>Overfitting and underfitting, cross-validation, classification metrics, and regression and forecasting metrics.</p>
+    <p><strong>15 questions · About 20 minutes</strong></p>
+    <p class="hint">Choose one answer per question. Mark any answer you would be unsure about without notes. The explanations appear after you submit.</p>
+  </header>
+  <p id="storage-status" role="status" hidden></p>
+  <form id="quiz">
+    <div class="bar">
+      <p id="progress"></p>
+      <button id="submit" type="submit" disabled>Submit and reveal feedback</button>
+    </div>
+    <div id="questions"></div>
+  </form>
+  <section id="feedback" aria-labelledby="feedback-title" hidden></section>
+  <section id="handoff" hidden>
+    <h2>One note for next time</h2>
+    <label for="reflection">Which answer would you change? Write the first step you would do differently.</label>
+    <textarea id="reflection" rows="3"></textarea>
+    <button id="download" type="button">Download feedback for the next quiz</button>
+    <p class="hint">Your answers and feedback stay in this browser. The download includes your answers, uncertainty marks, and reflection.</p>
+  </section>
+  <noscript>Enable JavaScript to take this quiz.</noscript>
+</main>
+<script type="module" src="days-1-4.mjs"></script>
+</body>
+</html>
