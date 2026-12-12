@@ -1,0 +1,106 @@
+import {createHash, randomBytes} from 'node:crypto';
+import {kvCommand} from './_platinum-progress-store.js';
+import {assertStore} from './_math-diagnostic-store.js';
+import {requireStudyAdmin} from './_study-admin-auth.js';
+import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
+import {mockOneKey} from './_mock-one-key.js';
+
+export const mockReceiptLearner = 'user-priyanka';
+const paperId = 'gate-da-mock-01';
+const materialId = paperId + '-timed-sitting';
+const duration = 180 * 60 * 1000;
+const syncLifetime = 30 * 86400000;
+const prefix = 'aleph:mock-receipts:v1:' + mockReceiptLearner + ':' + paperId;
+const recordsKey = prefix + ':receipts';
+const cas = "local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
+const fail = (message, status = 400) => Object.assign(new Error(message), {status});
+const tokenKey = token => prefix + ':sync:' + createHash('sha256').update(token).digest('hex');
+
+async function read(key) {
+  const raw = await kvCommand(['GET',key]);
+  return typeof raw === 'string' ? JSON.parse(raw) : raw;
+}
+
+export function scoreMockOne(answers) {
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) throw fail('An answer record is required.');
+  const totals = {answered:0, correct:0, incorrect:0, blank:mockOneKey.length, scoreThirds:0,
+    maxMarks:mockOneKey.reduce((sum, [, marks])=>sum+marks,0)};
+  for (const [question, response] of Object.entries(answers)) {
+    const number = Number(question);
+    const row = mockOneKey[number - 1];
+    if (String(number) !== question || !Number.isInteger(number) || !row) throw fail('Unknown question in submission.');
+    const [type, marks, key] = row;
+    let correct;
+    if (type === 'NAT') {
+      if (typeof response !== 'string' || response.length > 34 ||
+          !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(response) || !Number.isFinite(Number(response))) {
+        throw fail('Invalid numerical answer.');
+      }
+      correct = Number(response) >= key[0] && Number(response) <= key[1];
+    } else {
+      if (!Array.isArray(response) || !response.length || response.length > (type === 'MCQ' ? 1 : 4) ||
+          new Set(response).size !== response.length || response.some(x=>!['A','B','C','D'].includes(x))) {
+        throw fail('Invalid choice answer.');
+      }
+      correct = response.length === key.length && response.every(x=>key.includes(x));
+    }
+    totals.answered++;
+    totals.blank--;
+    if (correct) {
+      totals.correct++;
+      totals.scoreThirds += marks * 3;
+    } else {
+      totals.incorrect++;
+      if (type === 'MCQ') totals.scoreThirds -= marks;
+    }
+  }
+  return totals;
+}
+
+export async function mockReceiptAction(input, now = Date.now(), publicKey = REVIEW_PUBLIC_KEY) {
+  assertStore();
+  if (input.paperId !== paperId) throw fail('This mock paper is not available for shared receipts.',404);
+  if (input.action === 'link' || input.action === 'list') {
+    requireStudyAdmin(input,mockReceiptLearner,now,publicKey);
+    if (input.action === 'list') {
+      const stored = await read(recordsKey);
+      return {receipts:[...(stored?.receipts ?? [])].sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))};
+    }
+    const token = randomBytes(32).toString('base64url');
+    const expiresAt = now + syncLifetime;
+    await kvCommand(['SET',tokenKey(token),JSON.stringify({expiresAt}),'EX',String(syncLifetime / 1000)]);
+    return {url:'/mock-prep/mock-01/index.html#sync='+token,expiresAt:new Date(expiresAt).toISOString()};
+  }
+  if (input.action !== 'submit') throw fail('Unknown mock receipt action.');
+  if (typeof input.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(input.token)) throw fail('Open your mentor’s private mock link first.',401);
+  const link = await read(tokenKey(input.token));
+  if (!link || link.expiresAt <= now) throw fail('The private mock link expired. Ask your mentor for a new link.',401);
+  const {attemptId, started, finished} = input;
+  if (typeof attemptId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attemptId) ||
+      !Number.isSafeInteger(started) || !Number.isSafeInteger(finished) || started <= 0 ||
+      finished < started || finished - started > duration || finished > now + 5 * 60000) {
+    throw fail('A completed timed sitting is required.');
+  }
+  const receipt = {attemptId,submittedAt:new Date(finished).toISOString(),receivedAt:new Date(now).toISOString(),
+    ...scoreMockOne(input.answers)};
+  // The learner response deliberately omits the score and the key.
+  const acknowledge = ({attemptId,receivedAt}) => ({attemptId,receivedAt});
+  for (let tries = 0; tries < 8; tries++) {
+    const record = await read(recordsKey) ?? {revision:0,receipts:[]};
+    const existing = record.receipts.find(item=>item.attemptId === attemptId);
+    if (existing) return acknowledge(existing);
+    if (record.receipts.length >= 25) throw fail('This mock’s shared receipt history is full.',409);
+    const next = {revision:record.revision+1,receipts:[...record.receipts,receipt]};
+    if (Number(await kvCommand(['EVAL',cas,1,recordsKey,String(record.revision),JSON.stringify(next)])) === 1) {
+      return acknowledge(receipt);
+    }
+  }
+  throw fail('The mock could not sync yet. Retry from the saved sitting.',503);
+}
+
+export async function timedMockCompletions(learner) {
+  if (learner !== mockReceiptLearner) return [];
+  const record = await read(recordsKey);
+  const submission = (record?.receipts ?? []).filter(receipt=>receipt.answered).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0];
+  return submission ? [{userId:learner,materialId,submittedAt:submission.submittedAt}] : [];
+}

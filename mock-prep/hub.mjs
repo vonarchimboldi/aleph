@@ -1,3 +1,4 @@
+import {mentorReceiptsPanel} from './mentor-receipts.mjs';
 import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
 import {gateReflectionLink, logLink, mockProgressLearner, mockStorageKeys, readMockProgress, repairPlan} from "./hub-state.mjs";
 
@@ -85,7 +86,7 @@ function mockCard(mock, progress) {
 }
 
 export function createMockTests(root) {
-  let learner = null, request = null, epoch = 0;
+  let learner = null, request = null, epoch = 0, sharedScores = null;
   async function open(target) {
     const token = ++epoch;
     root.replaceChildren();
@@ -107,6 +108,10 @@ export function createMockTests(root) {
     root.replaceChildren();
     const progress = learner === mockProgressLearner ? readMockProgress(localStorage) : {};
     root.append(...entries.map(mock => mockCard(mock, progress)));
+    if (learner === "user-reviewer") {
+      sharedScores ??= mentorReceiptsPanel();
+      root.append(sharedScores);
+    }
     const archive = element("section", "", "panel");
     archive.append(element("h4", "Mock history"));
     const actions = element("div", "", "mock-actions");
@@ -150,5 +155,11 @@ export function createMockTests(root) {
   window.addEventListener("storage", event => {
     if (!event.key || mockStorageKeys.includes(event.key)) refresh();
   });
-  return {open, setLearner(next) {if (learner !== next) epoch++; learner = next;}};
+  return {open, setLearner(next) {
+    if (learner !== next) {
+      epoch++;
+      sharedScores = null;
+    }
+    learner = next;
+  }};
 }

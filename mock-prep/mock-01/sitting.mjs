@@ -4,6 +4,19 @@ import {newMock,readBackup,storageKey,version} from "../model.mjs";
 
 const $=id=>document.getElementById(id);
 const attemptKey="aleph.mock-sitting."+paperId;
+const tokenKey=attemptKey+".mentor-link";
+let syncToken, syncing=false;
+function captureSyncLink() {
+  const fragment=new URLSearchParams(location.hash.slice(1));
+  try {
+    const linked=fragment.get("sync");
+    if(linked && /^[A-Za-z0-9_-]{43}$/.test(linked)) localStorage.setItem(tokenKey,linked);
+    syncToken=localStorage.getItem(tokenKey);
+  } catch {}
+  if(fragment.has("sync")) history.replaceState(history.state,"",location.pathname+location.search);
+  $("mentor-connected").hidden=!syncToken;
+}
+captureSyncLink();
 let attempt=null, marker=null, fault=false, tick=Date.now(), lastShown="", editingLost=false;
 
 function report(message,failed=false) {
@@ -59,8 +72,12 @@ function submit(now=Date.now()) {
   if (attempt.finished || editingLost) return;
   timing(now);
   attempt.finished=Math.min(now,attempt.started+durationMs);
-  save();
+  if (!save()) {
+    attempt.finished=null;
+    return;
+  }
   render();
+  syncReceipt();
 }
 function remaining() {
   if(!attempt || attempt.finished) return;
@@ -207,6 +224,53 @@ function render() {
   renderQuestion();
   remaining();
 }
+function showSharedReceipt(message, retry=false) {
+  $("shared-receipt").textContent=message;
+  $("retry-sync").hidden=!retry;
+}
+async function syncReceipt() {
+  if (!attempt?.finished || editingLost || syncing) return;
+  if (attempt.sharedReceipt) {
+    showSharedReceipt("Receipt and score sent to your mentor.");
+    return;
+  }
+  if (!syncToken) {
+    showSharedReceipt("This sitting is saved here. Open your mentor’s private Mock 1 link in this browser to send the receipt and score.");
+    return;
+  }
+  const submitted=attempt;
+  syncing=true;
+  showSharedReceipt("Sending the mock receipt…");
+  try {
+    const answers={};
+    for (const question of paper) {
+      const answer=submitted.answers[question.number];
+      if (question.type==="NAT" ? validNumeric(answer) : Array.isArray(answer) && answer.length) {
+        answers[question.number]=answer;
+      }
+    }
+    const response=await fetch("/api/mock-receipts",{
+      method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,signal:AbortSignal.timeout(15000),
+      body:JSON.stringify({action:"submit",paperId,token:syncToken,attemptId:submitted.id,
+        started:submitted.started,finished:submitted.finished,answers})
+    });
+    const result=await response.json();
+    if (!response.ok) throw new Error(response.status===401?result.error:"Aleph could not receive the receipt yet.");
+    if (attempt !== submitted) return;
+    attempt.sharedReceipt=result.receivedAt;
+    save();
+    showSharedReceipt("Receipt and score sent to your mentor.");
+  } catch(error) {
+    if (attempt === submitted) showSharedReceipt("Saved in this browser. "+error.message,true);
+  } finally {syncing=false;}
+}
+$("retry-sync").onclick=syncReceipt;
+window.addEventListener("online",syncReceipt);
+window.addEventListener("focus",syncReceipt);
+window.addEventListener("hashchange",()=>{
+  captureSyncLink();
+  syncReceipt();
+});
 function startAttempt() {
   const previous=attempt;
   const now=Date.now();
@@ -290,5 +354,6 @@ setInterval(()=>{
 },1000);
 render();
 $("start").disabled=fault;
+syncReceipt();
 
 if (new URLSearchParams(location.search).get("review")==="1" && attempt?.finished) $("open-log").click();

@@ -26,6 +26,7 @@
     <li>Skipped questions earn zero.</li>
   </ul>
   <p>The clock runs from Start even if this tab closes. Answers save in this browser. After submission, take a break, then finish your reflection log before opening the answer key.</p>
+  <p id="mentor-connected" hidden>This mock is linked to your mentor’s shared score record.</p>
   <button id="start" type="button" disabled>Start mock and open Question 1</button>
 </section>
 <section id="exam" hidden>
@@ -45,6 +46,8 @@
 <section id="receipt" hidden>
   <h2>Mock submitted</h2>
   <p id="receipt-text"></p>
+  <p id="shared-receipt" role="status"></p>
+  <button id="retry-sync" class="quiet" type="button" hidden>Retry sharing the receipt</button>
   <p>Take a break. When you’re ready, open the pre-filled log and record how sure you were and what you tried. Lock the log to open scoring.</p>
   <button id="open-log" type="button">Open the pre-filled mock log</button>
   <details id="blank-restart" hidden>
@@ -55,6 +58,6 @@
 </section>
 <noscript>Enable JavaScript to sit the mock.</noscript>
 </main>
-<script type="module" src="sitting.mjs?v=4"></script>
+<script type="module" src="sitting.mjs?v=5"></script>
 </body>
 </html>

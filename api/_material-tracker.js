@@ -4,12 +4,17 @@ import {randomUUID,createHash,verify} from 'node:crypto';
 import {kvCommand,loadPlatinumSubmissionsLedger} from './_platinum-progress-store.js';
 import {assertStore,validateIdentity} from './_math-diagnostic-store.js';
 import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
+import {timedMockCompletions} from './_mock-receipts.js';
 const PREFIX='aleph:material-tracker:v1:';
 const CAS="local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
 const fail=(message,status=400)=>Object.assign(Error(message),{status});
 const key=learner=>PREFIX+'learner:'+encodeURIComponent(learner);
 export const TRACKER_TIMEZONE='America/Toronto';
 export function trackerDay(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:TRACKER_TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(now));}
+async function assignmentSubmissions(learner){
+ const [ledger,receipts]=await Promise.all([loadPlatinumSubmissionsLedger(),timedMockCompletions(learner)]);
+ return [...(ledger.submissions||[]),...receipts];
+}
 async function get(k){const raw=await kvCommand(['GET',k]);return raw?(typeof raw==='string'?JSON.parse(raw):raw):null;}
 async function cas(k,old,next){return Number(await kvCommand(['EVAL',CAS,1,k,String(old?.revision||0),JSON.stringify(next)]))===1;}
 export async function loadTracker(learner){assertStore();validateIdentity(learner);return await get(key(learner))||{revision:0,learner,assignments:[],config:{enabled:false}};}
@@ -32,8 +37,8 @@ export async function mutateTracker(input,now=new Date(),publicKey=REVIEW_PUBLIC
  const next=structuredClone(old),stamp=new Date(now).toISOString();
  guardStudyMutation(old,input,now,publicKey);
  if(isStudyAction(action)){
-  const ledger=action==='study-reflect'?await loadPlatinumSubmissionsLedger():{submissions:[]};
-  applyStudyAction(next,{...input,resolvedAssignments:resolvedAssignments(old,ledger.submissions||[],now,{includeCancelled:true})},now,publicKey);
+  const submissions=action==='study-reflect'?await assignmentSubmissions(learner):[];
+  applyStudyAction(next,{...input,resolvedAssignments:resolvedAssignments(old,submissions,now,{includeCancelled:true})},now,publicKey);
  }else if(action==='assign'){
   if(next.assignments.filter(a=>!a.cancelledAt).length>=250)throw fail('This tracker already has 250 active assignments.');
   const dueDate=date(input.dueDate),materialId=text(input.materialId,150);
@@ -73,10 +78,10 @@ export function resolvedAssignments(record,submissions=[],now=new Date(),{includ
 }
 function emailConfig(record,env=process.env){return {email:record.config?.email||env.PLATINUM_MONITOR_EMAIL||'',enabled:Boolean(record.config?.enabled),providerConfigured:Boolean(env.RESEND_API_KEY&&env.FROM_EMAIL),cronConfigured:Boolean(env.CRON_SECRET)};}
 export async function trackerState(learner,now=new Date()){
- const [record,ledger]=await Promise.all([loadTracker(learner),loadPlatinumSubmissionsLedger()]);const email=emailConfig(record);
- const assignments=resolvedAssignments(record,ledger.submissions||[],now);
+ const [record,submissions]=await Promise.all([loadTracker(learner),assignmentSubmissions(learner)]);const email=emailConfig(record);
+ const assignments=resolvedAssignments(record,submissions,now);
  const at=email.email.lastIndexOf('@');const masked=email.email?email.email[0]+'***'+email.email.slice(at):'';
- return {learning:learningOverview((ledger.submissions||[]).filter(r=>r.userId===learner),record.study?.learningEvidence||[],trackerDay(now)),learner,revision:record.revision,today:trackerDay(now),timeZone:TRACKER_TIMEZONE,assignments,study:studyView(record,resolvedAssignments(record,ledger.submissions||[],now,{includeCancelled:true}),now),alerts:{enabled:email.enabled,recipientConfigured:Boolean(email.email),recipient:masked,providerConfigured:email.providerConfigured,cronConfigured:email.cronConfigured,ready:email.enabled&&Boolean(email.email)&&email.providerConfigured&&email.cronConfigured},counts:{today:assignments.filter(a=>a.dueDate===trackerDay(now)).length,overdue:assignments.filter(a=>a.status==='overdue').length,completed:assignments.filter(a=>a.status==='completed').length}};
+ return {learning:learningOverview(submissions.filter(r=>r.userId===learner),record.study?.learningEvidence||[],trackerDay(now)),learner,revision:record.revision,today:trackerDay(now),timeZone:TRACKER_TIMEZONE,assignments,study:studyView(record,resolvedAssignments(record,submissions,now,{includeCancelled:true}),now),alerts:{enabled:email.enabled,recipientConfigured:Boolean(email.email),recipient:masked,providerConfigured:email.providerConfigured,cronConfigured:email.cronConfigured,ready:email.enabled&&Boolean(email.email)&&email.providerConfigured&&email.cronConfigured},counts:{today:assignments.filter(a=>a.dueDate===trackerDay(now)).length,overdue:assignments.filter(a=>a.status==='overdue').length,completed:assignments.filter(a=>a.status==='completed').length}};
 }
 function overdueStart(dueDate){
  const next=new Date(dueDate+'T00:00:00Z');next.setUTCDate(next.getUTCDate()+1);const day=next.toISOString().slice(0,10);next.setUTCHours(6);while(trackerDay(new Date(next.getTime()-3600000))===day)next.setTime(next.getTime()-3600000);return next.toISOString();
@@ -93,7 +98,7 @@ export async function checkTrackerReminders({now=new Date(),fetcher=fetch,env=pr
  for(const learner of registry?.learners||[]){
   const record=await loadTracker(learner),config=emailConfig(record,env);
   if(!config.enabled||!config.email||!config.providerConfigured){result.push({learner,sent:false,reason:!config.enabled?'disabled':!config.email?'recipient_missing':'email_not_configured'});continue;}
-  const ledger=await loadPlatinumSubmissionsLedger(),resolved=resolvedAssignments(record,ledger.submissions||[],now,{includeCancelled:true}),overdue=resolved.filter(a=>!a.cancelledAt&&a.status==='overdue'),studyLines=studyDigest(record,resolved,now);
+  const submissions=await assignmentSubmissions(learner),resolved=resolvedAssignments(record,submissions,now,{includeCancelled:true}),overdue=resolved.filter(a=>!a.cancelledAt&&a.status==='overdue'),studyLines=studyDigest(record,resolved,now);
   if(!overdue.length&&!studyLines.length){result.push({learner,sent:false,reason:'nothing_overdue'});continue;}
   const day=trackerDay(now),jobKey=PREFIX+'email:'+encodeURIComponent(learner)+':'+day,old=await get(jobKey),ms=new Date(now).getTime();
   if(old?.sentAt){result.push({learner,sent:false,reason:'already_sent'});continue;}

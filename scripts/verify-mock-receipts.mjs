@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import {generateKeyPairSync, randomUUID} from 'node:crypto';
+import {mockReceiptAction, scoreMockOne, timedMockCompletions} from '../api/_mock-receipts.js';
+import {mockOneKey} from '../api/_mock-one-key.js';
+import {trackerState,mutateTracker} from '../api/_material-tracker.js';
+import {paper} from '../mock-prep/mock-01/paper.mjs';
+import {key} from '../mock-prep/mock-01/key.mjs';
+import {gradeQuestion} from '../mock-prep/mock-01/scoring.mjs';
+import {mintStudyAdminToken} from './study-admin.mjs';
+
+for (const env of ['KV_REST_API_URL','UPSTASH_REDIS_REST_URL','aleph_KV_REST_API_URL']) assert(!process.env[env]);
+process.env.ALEPH_DIAGNOSTIC_MEMORY='1';
+
+assert.deepEqual(mockOneKey,paper.map((q,i)=>[q.type,q.marks,key[i].answer]));
+const correctAnswers=Object.fromEntries(paper.map(q=>[q.number,q.type==='NAT'?String(key[q.number-1].answer[0]):key[q.number-1].answer]));
+assert.equal(scoreMockOne(correctAnswers).scoreThirds,300);
+const mixed={1:['D'],2:['A'],23:['C','A'],29:'0.375'};
+assert.equal(scoreMockOne(mixed).scoreThirds,paper.reduce((sum,q)=>sum+gradeQuestion(q,key[q.number-1].answer,mixed[q.number]).thirds,0));
+assert.throws(()=>scoreMockOne({2:['A','C']}),/Invalid choice/);
+assert.throws(()=>scoreMockOne({66:['A']}),/Unknown question/);
+assert.throws(()=>scoreMockOne({29:'Infinity'}),/Invalid numerical/);
+
+const now=Date.parse('2026-12-12T14:00:00Z');
+const learner='user-priyanka',paperId='gate-da-mock-01';
+const {privateKey,publicKey}=generateKeyPairSync('ed25519');
+const adminToken=mintStudyAdminToken(privateKey,learner,now);
+const call=(input,date=now)=>mockReceiptAction({paperId,...input},date,publicKey);
+
+await assert.rejects(call({action:'list'}),e=>e.status===401);
+await assert.rejects(call({action:'link',adminToken:mintStudyAdminToken(privateKey,'unrelated',now)}),e=>e.status===401);
+const {url}=await call({action:'link',adminToken});
+const token=url.split('#sync=')[1];
+const record={action:'submit',token,attemptId:randomUUID(),started:now-180000,finished:now-60000,answers:mixed};
+await assert.rejects(call({...record,token:token.slice(1)+'Q'}),e=>e.status===401);
+await assert.rejects(call({...record,finished:null}),e=>e.status===400);
+await assert.rejects(call(record,now+31*86400000),e=>e.status===401);
+await mutateTracker({learner,action:'assign',expectedRevision:0,materialId:paperId+'-timed-sitting',title:'Test',href:'/mock-prep/mock-01/index.html',dueDate:'2026-12-12',minutes:180},new Date(now-240000),publicKey);
+const blank={...record,attemptId:randomUUID(),answers:{}};
+await call(blank);
+assert.deepEqual(await timedMockCompletions(learner),[]);
+assert.notEqual((await trackerState(learner,new Date(now))).assignments[0].status,'completed');
+const [first,duplicate]=await Promise.all([call(record),call(record)]);
+assert.deepEqual(first,duplicate);
+assert.deepEqual(Object.keys(first).sort(),['attemptId','receivedAt']);
+await call({...record,answers:correctAnswers});
+const {receipts}=await call({action:'list',adminToken});
+assert.equal(receipts.length,2);
+assert.equal(receipts.find(r=>r.attemptId===record.attemptId).scoreThirds,scoreMockOne(mixed).scoreThirds);
+assert(!receipts.some(r=>Object.hasOwn(r,'answers')));
+const tracked=(await trackerState(learner,new Date(now))).assignments[0];
+assert.equal(tracked.status,'completed');
+assert.equal(tracked.completionSource,'submission');
+assert(!Object.hasOwn(tracked,'scoreThirds'));
+console.log('Verified server scoring, mentor and learner-link authorization, blank submissions, duplicate retries, and assignment completion without exposing scores.');

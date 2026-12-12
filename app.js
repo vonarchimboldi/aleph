@@ -36984,7 +36984,7 @@ function mockTestsRoute() {
 function openMockTests(target) {
   const root = document.querySelector("#mock-tests-panel");
   const learner = state.user.id;
-  mockTestsModulePromise ||= import("./mock-prep/hub.mjs");
+  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=2");
   mockTestsModulePromise.then(({createMockTests}) => {
     if (state.user.id !== learner || !document.body.classList.contains("is-authenticated") ||
         !views["mock-tests"].classList.contains("active")) return;
