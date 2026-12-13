@@ -4,15 +4,14 @@ import {assertStore} from './_math-diagnostic-store.js';
 import {requireStudyAdmin} from './_study-admin-auth.js';
 import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
 import {mockOneKey} from './_mock-one-key.js';
-import {paper as mockTwoPaper} from '../mock-prep/mock-02/paper.mjs';
-import {key as mockTwoAnswers} from '../mock-prep/mock-02/key.mjs';
+import {mockTwoKey} from './_mock-two-key.js';
 
 export const mockReceiptLearner = 'user-priyanka';
 const mockOne = 'gate-da-mock-01';
 const papers = {
   [mockOne]:{url:'/mock-prep/mock-01/index.html', key:mockOneKey},
   'gate-da-mock-02':{url:'/mock-prep/mock-02/index.html',
-    key:mockTwoPaper.map((question,i)=>[question.type,question.marks,mockTwoAnswers[i].answer])}
+    key:mockTwoKey}
 };
 const duration = 180 * 60 * 1000;
 const syncLifetime = 30 * 86400000;

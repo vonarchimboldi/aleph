@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {paper} from '../mock-prep/mock-02/paper.mjs';
 import {key} from '../mock-prep/mock-02/key.mjs';
+import {mockTwoKey} from '../api/_mock-two-key.js';
 import {tags} from '../mock-prep/mock-02/tags.mjs';
 import {durationMs,gradeQuestion} from '../mock-prep/mock-01/scoring.mjs';
 
@@ -13,6 +14,7 @@ assert.equal(durationMs,180*60000);
 assert.equal(paper.length,65);
 assert.equal(key.length,paper.length);
 assert.equal(tags.length,paper.length);
+assert.deepEqual(mockTwoKey,paper.map((question,i)=>[question.type,question.marks,key[i].answer]));
 let score=0;
 for (const [i,question] of paper.entries()) {
   const {number,marks,type,options,prompt}=question, tag=tags[i], answer=correct(number);
