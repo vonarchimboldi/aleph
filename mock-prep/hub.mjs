@@ -1,3 +1,4 @@
+import {feedbackReady} from "./feedback.mjs";
 import {officialPractice} from "./remedial.mjs";
 import {mentorReceiptsPanel} from './mentor-receipts.mjs';
 import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
@@ -105,7 +106,11 @@ function remedialSection(entries, progress, learner) {
           : "Finish your reflection in the browser where you took the mock, or import the review bundle if you switched browsers."));
       }
       const actions=element("div","","mock-actions");
-      if (gateLog) actions.append(link(gateLog.snapshot?"Open review":"Finish reflection",logLink(gateLog.id)));
+      if (gateLog) {
+        actions.append(link(gateLog.snapshot?"Open review":"Finish reflection",logLink(gateLog.id)));
+        if (gateLog.snapshot) actions.append(link(feedbackReady(localStorage,gateLog.id)
+          ?"Open screenshot feedback":"Review screenshots with AI",logLink(gateLog.id)+"&feedback=1"));
+      }
       else if (gateSubmitted) actions.append(link("Open reflection",gateReflectionLink+"&paper="+encodeURIComponent(mock.id)));
       else actions.append(link("Import review bundle",gateReflectionLink+"&external=1"));
       row.append(actions);

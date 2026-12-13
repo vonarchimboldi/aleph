@@ -36984,7 +36984,7 @@ function mockTestsRoute() {
 function openMockTests(target) {
   const root = document.querySelector("#mock-tests-panel");
   const learner = state.user.id;
-  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=3");
+  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=4");
   mockTestsModulePromise.then(({createMockTests}) => {
     if (state.user.id !== learner || !document.body.classList.contains("is-authenticated") ||
         !views["mock-tests"].classList.contains("active")) return;
@@ -37810,7 +37810,7 @@ function feedbackSurfaceCount() {
 function syncNotificationLearner(learner) {
   if (notificationsController) { notificationsController.setLearner(learner); return; }
   if (!learner) return;
-  notificationsModulePromise ||= import('./notifications.mjs?v=7');
+  notificationsModulePromise ||= import('./notifications.mjs?v=8');
   notificationsModulePromise.then(({createNotificationCenter}) => {
     const signedIn = sessionStorage.getItem(SESSION_KEY) === state.user.name && !state.user.mustChangePassword;
     if (!signedIn) return;

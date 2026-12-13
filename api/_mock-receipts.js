@@ -64,6 +64,17 @@ function scoreMock(paperKey,answers) {
   return totals;
 }
 
+export async function requireMockLink(input, now=Date.now()) {
+  assertStore();
+  if (!Object.hasOwn(papers,input.paperId)) throw fail('Unknown mock paper.',404);
+  if (typeof input.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(input.token)) throw fail('Open your mentor’s private mock link first.',401);
+  const link = await read(tokenKey(input.paperId,input.token));
+  if (!link || link.expiresAt <= now) throw fail('The private mock link expired. Ask your mentor for a new link.',401);
+}
+export function mockKeyRow(paperId, number) {
+  return Object.hasOwn(papers,paperId)?papers[paperId].key[number-1]:undefined;
+}
+
 export async function mockReceiptAction(input, now = Date.now(), publicKey = REVIEW_PUBLIC_KEY) {
   assertStore();
   const {paperId} = input;
@@ -81,9 +92,7 @@ export async function mockReceiptAction(input, now = Date.now(), publicKey = REV
     return {url:papers[paperId].url+'#sync='+token,expiresAt:new Date(expiresAt).toISOString()};
   }
   if (input.action !== 'submit') throw fail('Unknown mock receipt action.');
-  if (typeof input.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(input.token)) throw fail('Open your mentor’s private mock link first.',401);
-  const link = await read(tokenKey(paperId,input.token));
-  if (!link || link.expiresAt <= now) throw fail('The private mock link expired. Ask your mentor for a new link.',401);
+  await requireMockLink(input,now);
   const {attemptId, started, finished} = input;
   if (typeof attemptId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attemptId) ||
       !Number.isSafeInteger(started) || !Number.isSafeInteger(finished) || started <= 0 ||

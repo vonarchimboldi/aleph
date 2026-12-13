@@ -1,3 +1,5 @@
+import {sharedFeedback,renderFeedback} from "./feedback.mjs";
+
 const accessKey = "aleph-study-admin:user-priyanka";
 
 function element(tag, text, attrs={}) {
@@ -56,7 +58,21 @@ export function mentorReceiptsPanel(paperId, title) {
         const detail = receipt.answered
           ? `${Number((receipt.scoreThirds/3).toFixed(2))} / ${receipt.maxMarks} · ${receipt.answered} answered · ${receipt.correct} correct · ${receipt.incorrect} incorrect · ${receipt.blank} blank`
           : "Blank submission · 0 answers";
-        list.append(element("li",`${day} · ${detail}`));
+        const item=element("li",`${day} · ${detail}`);
+        const feedback=element("div","");
+        const open=element("button","Open screenshot feedback",{type:"button",class:"small-btn"});
+        open.onclick=async()=>{
+          open.disabled=true;
+          feedback.textContent="Loading feedback…";
+          try {
+            const report=await sharedFeedback(paperId,receipt.attemptId,true);
+            if(report) feedback.replaceChildren(renderFeedback(report));
+            else feedback.textContent="No screenshot feedback has been saved for this attempt.";
+          } catch(error) {feedback.textContent=error.message;}
+          finally {open.disabled=false;}
+        };
+        item.append(open,feedback);
+        list.append(item);
       }
       results.append(list);
     } catch(error) {status.textContent=error.message;}

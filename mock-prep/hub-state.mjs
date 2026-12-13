@@ -1,10 +1,11 @@
+import {feedbackNoticeKey,feedbackReady} from "./feedback.mjs";
 import {kinds, readBackup, storageKey, timedMocks, validateMark} from "./model.mjs";
 import {mockTabLink} from "./catalog.mjs";
 
 const attemptKey = id => "aleph.mock-sitting." + id;
 const firstMock = "gate-da-mock-01";
 export const mockProgressLearner = "user-priyanka";
-export const mockStorageKeys = [...Object.keys(timedMocks).map(attemptKey), storageKey];
+export const mockStorageKeys = [...Object.keys(timedMocks).map(attemptKey), storageKey, feedbackNoticeKey];
 export const gateReflectionLink = "/mock-prep/index.html?v=6";
 export const isGateLogAssignment = assignment => Object.keys(timedMocks).some(id => assignment.materialId === id+"-pre-solution-log") ||
   ["/mock-prep/index.html", "/mock-prep/"].includes((assignment.href ?? "").split(/[?#]/)[0]);
@@ -83,10 +84,10 @@ export function mockAttemptNotices(learner, storage) {
   if (learner !== mockProgressLearner) return [];
   const {papers, logs} = readMockProgress(storage);
   const notices = [];
-  function add(mockId, title, attemptId, kind, date, label, description) {
+  function add(mockId, title, attemptId, kind, date, label, description, href=mockTabLink(kind==="repair"?"remedial":mockId)) {
     if (!Number.isFinite(Date.parse(date))) return;
-    notices.push({id: `local-${mockId}-${attemptId}-${kind}`,version: "1",generatedAt: date,
-      title: `${label} · ${title}`,description, type: "mock-attempt",href: mockTabLink(kind==="repair"?"remedial":mockId)});
+    notices.push({id: `local-${mockId}-${attemptId}-${kind}`,version: kind==="ai-feedback"?date:"1",generatedAt: date,
+      title: `${label} · ${title}`,description, type: "mock-attempt",href});
   }
   function reviewNotices(mockId, title, log) {
     const plan = repairPlan(log);
@@ -100,6 +101,9 @@ export function mockAttemptNotices(learner, storage) {
     if (plan?.priorities.length) {
       add(mockId,title,log.id,"repair",log.repairReadyAt ?? log.scoredAt ?? frozen,"Remedial plan ready","See up to three repairs ranked by marks lost on covered topics.");
     }
+    const generated=feedbackReady(storage,log.id);
+    if(generated) add(mockId,title,log.id,"ai-feedback",generated,"Screenshot feedback ready",
+      "Open your diagnoses and recommended repairs.",logLink(log.id)+"&feedback=1");
   }
   const shown = new Set();
   for (const [id,{gate, gateLog, gateSubmitted}] of Object.entries(papers)) {

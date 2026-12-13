@@ -1,3 +1,4 @@
+import {mockFeedbackPanel} from "./feedback.mjs";
 import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";
@@ -217,8 +218,8 @@ function workingPanel(mock,row) {
   const form=element("form","",{class:"working-form"});
   const questionList=labeledInput("Questions in the file","working-questions",String(row.number),{max:450,placeholder:"e.g. 2, 5–8"});
   questionList.field.required=true;
-  const fileField=element("input","",{type:"file",name:"working-file",required:"",accept:".pdf,.jpg,.jpeg,.png,.webp"});
-  const fileLabel=element("label",mock.snapshot?"File to add after locking":"Original working (PDF or photo)");
+  const fileField=element("input","",{type:"file",name:"working-file",multiple:"",accept:".pdf,.jpg,.jpeg,.png,.webp"});
+  const fileLabel=element("label",mock.snapshot?"Screenshots or files to add after locking":"Original working (screenshots, photos or PDF)");
   fileLabel.append(fileField);
   const attach=element("button","Attach working",{type:"submit"});
   form.append(questionList.label,fileLabel,attach);
@@ -226,6 +227,10 @@ function workingPanel(mock,row) {
     ?"Compare your working with the key. New attachments are marked as added after the reflection was locked."
     :"Attach the steps you actually wrote during the mock. One file can cover several questions. Attachments are optional."),
     form,result,filesArea);
+  const paste=element("button","Paste screenshots here",{type:"button",class:"quiet"});
+  paste.title="Focus this button and use your normal paste shortcut.";
+  paste.onclick=()=>{result.textContent="Use your normal paste shortcut here."};
+  form.append(paste);
   let generation=0;
   async function refresh() {
     const token=++generation;
@@ -273,20 +278,37 @@ function workingPanel(mock,row) {
       if (token===generation) result.textContent="This browser could not open saved working files.";
     }
   }
-  form.addEventListener("submit",async event=>{
-    event.preventDefault();
-    const file=fileField.files?.[0];
-    if (!file || attach.disabled) return;
+  async function attachFiles(files) {
+    if(!files.length || attach.disabled) return;
     attach.disabled=true;
     try {
-      const questions=workingQuestions(questionList.field.value, mock.rows.length);
-      const evidence=await createWorkingFile(mock.id,file,questions);
-      await saveWorkingFiles(mock.id,[evidence]);
+      const questions=workingQuestions(questionList.field.value,mock.rows.length);
+      let count=0;
+      const errors=[];
+      for(const file of files) {
+        try {
+          const evidence=await createWorkingFile(mock.id,file,questions);
+          count+=await saveWorkingFiles(mock.id,[evidence]);
+        } catch(error) {errors.push(error.name==="QuotaExceededError"
+          ? "This browser ran out of storage."
+          : file.name+": "+error.message);}
+      }
       fileField.value="";
-      result.textContent="Working attached in this browser.";
+      result.textContent=[count?`${count} ${count===1?"file":"files"} attached in this browser.`:"",...errors].filter(Boolean).join(" ");
       refreshWorkingPanel?.();
-    } catch(error) {result.textContent="Could not attach working: "+error.message;}
+    } catch(error) {result.textContent=error.message;}
     finally {attach.disabled=false;}
+  }
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    if(!fileField.files.length) {result.textContent="Choose one or more screenshots or files.";return;}
+    void attachFiles([...fileField.files]);
+  });
+  paste.addEventListener("paste",event=>{
+    const files=[...(event.clipboardData?.files??[])].filter(file=>file.type.startsWith("image/"));
+    if(!files.length) {result.textContent="Copy a screenshot first, then paste it here.";return;}
+    event.preventDefault();
+    void attachFiles(files);
   });
   refreshWorkingPanel=refresh;
   refresh();
@@ -445,6 +467,11 @@ function timedReview(mock){
   } else if (answerKeys.has(mock.paper) && Object.keys(mock.marked).length===mock.rows.length) {
     card.append(element("p","Your scorecard and worked answers are ready. Review your working, then label the cause if you lost marks."));
     card.append(element("a","Open remedial material",{href:"/#mock-tests/remedial"}));
+    const feedback=mockFeedbackPanel(mock,timedQuestions[mock.paper],answerKeys.get(mock.paper));
+    if(new URLSearchParams(location.search).get("feedback")==="1") {
+      requestAnimationFrame(()=>feedback.scrollIntoView({block:"start"}));
+    }
+    card.append(feedback);
   } else {
     card.append(element("p","Scoring your locked reflection…",{role:"status"}));
     if (!reviewsInProgress.has(mock.id)) queueMicrotask(()=>scoreTimedReview(mock));

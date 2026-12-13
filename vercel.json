@@ -1,5 +1,8 @@
 {
   "functions": {
+    "api/mock-feedback.js": {
+      "maxDuration": 90
+    },
     "api/math-diagnostic-feedback-review.js": {
       "maxDuration": 60,
       "includeFiles": "math-diagnostic/tutor/day-*.json"
