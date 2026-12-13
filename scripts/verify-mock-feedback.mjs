@@ -21,12 +21,12 @@ const generate=async({schema,content})=>{
     assert.equal(content[1].type,'input_image');
     return {observations:[{question:2,readability:'clear',working:'I wrote 60−40=10.'}]};
   }
-  if(schema.properties.cause) {
+  if(schema.properties.firstFailure) {
     const received=JSON.parse(content[0].text);
     assert.equal(received.lockedSelfReport.note,'I subtracted the original counts.');
     assert(received.screenshotEvidence.includes('60−40=10'));
     assert.deepEqual(received.referenceAnswer,['C']);
-    return {cause:'calculation',evidence:'Screenshot 1 shows 60−40=10.',firstIssue:'The subtraction is off by ten.',
+    return {setup:'sound',firstFailure:'arithmetic',setupCheck:'The intended subtraction is valid.',arithmeticCheck:'60−40=20.',evidence:'Screenshot 1 shows 60−40=10.',firstIssue:'The subtraction is off by ten.',
       explanation:'You set up the comparison correctly.',repair:'Check the subtraction with addition.',
       successCheck:'Explain why 40+20=60.',attemptRule:''};
   }

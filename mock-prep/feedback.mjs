@@ -5,7 +5,8 @@ import {officialPractice} from "./remedial.mjs";
 
 export const feedbackNoticeKey="aleph.mock-feedback-ready.v1";
 const accessKey="aleph-study-admin:user-priyanka";
-const reviewVersion="v1";
+const reviewVersion="v2";
+const screenshotVersion="v1";
 const labels={
   concept:"Conceptual mistake",calculation:"Calculation or transcription slip",attempt:"Attempt or timing decision",
   unclear:"Cause unclear","not-yet-covered":"Not yet covered",sound:"Sound approach"
@@ -75,7 +76,7 @@ async function generateFeedback(mock,questions,key,onProgress) {
     for await(const tile of screenshotTiles(file.blob)) {
       onProgress(`Reading screenshot ${i+1} of ${images.length} · piece ${tile.index}`);
       const source=`Screenshot ${i+1}, piece ${tile.index} (${sourceKind})`;
-      const cacheKey=`tile:${reviewVersion}:${mock.id}:${file.id}:${tile.index}:${numbered.join("-")}`;
+      const cacheKey=`tile:${screenshotVersion}:${mock.id}:${file.id}:${tile.index}:${numbered.join("-")}`;
       let observations=await feedbackCache(cacheKey);
       if(!observations) {
         const result=await request("tile",{questions:numbered,source,image:tile.image()});
