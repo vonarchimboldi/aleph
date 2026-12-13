@@ -1,3 +1,4 @@
+import {officialPractice} from "./remedial.mjs";
 import {mentorReceiptsPanel} from './mentor-receipts.mjs';
 import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
 import {gateReflectionLink, logLink, mockProgressLearner, mockStorageKeys, readMockProgress, repairPlan} from "./hub-state.mjs";
@@ -25,13 +26,8 @@ function link(title, href, className = "small-btn") {
 function renderRepair(log, plan) {
   const section = element("section", "", "mock-repair");
   section.append(element("h5", "Remedial plan"));
-  if (!plan.priorities.length) {
-    section.append(element("p", plan.unclassified
-      ? "In the review, mark a missed topic as Covered and identify what cost the marks to get a targeted plan."
-      : "This attempt has no diagnosed losses on covered topics."));
-    return section;
-  }
-  section.append(element("p","Work on the first two priorities on Repair Day 2. On Day 3, do the third priority if there is one and redo the missed questions without notes."));
+  if (plan.priorities.length) section.append(element("p","On Repair Day 2, work on the first two priorities. On Day 3, do the third if there is one, then redo the missed questions without notes."));
+  else if (!plan.unclassified) section.append(element("p","This attempt has no diagnosed losses on covered topics."));
   const priorities = element("ol");
   for (const item of plan.priorities) {
     const row = element("li");
@@ -42,13 +38,20 @@ function renderRepair(log, plan) {
     row.append(questions);
     priorities.append(row);
   }
-  section.append(priorities);
+  if (plan.priorities.length) section.append(priorities);
+  if (plan.provisional.length) {
+    section.append(element("p","Start with these high-mark losses. Check your original working before choosing a cause."));
+    const candidates=element("ul");
+    for (const item of plan.provisional) {
+      const row=element("li",`${item.subject} · ${item.topic} · ${number.format(item.lost)} marks lost `);
+      row.append(link(`Review Q${item.number}`,logLink(log.id,item.number)));
+      candidates.append(row);
+    }
+    section.append(candidates);
+  }
   if (plan.retest.length) section.append(element("p", "Day 3 retest · " + plan.retest.map(q => "Q" + q).join(", ")));
   if (plan.unclassified || plan.notYetCovered) section.append(element("p",
     `${plan.unclassified} missed questions still need a coverage or cause label. ${plan.notYetCovered} are on topics you’ve marked as not yet covered.`));
-  const papers = element("div", "", "mock-actions");
-  papers.append(...[2024, 2025, 2026].map(year => link(`GATE DA ${year} paper`, `/gate-da-papers/gate-da-${year}-question-paper.pdf`)));
-  section.append(papers);
   return section;
 }
 
@@ -65,13 +68,11 @@ function mockCard(mock, progress) {
     const {gate, gateLog, gateSubmitted} = progress;
     paperLabel = gateSubmitted ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
     if (gateLog) {
-      const plan = repairPlan(gateLog);
       actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Fill the reflection log", logLink(gateLog.id)));
-      if (plan) after.append(renderRepair(gateLog, plan));
-      else if (gateLog.snapshot) after.append(element("p", "Your reflection is locked. Score the attempt in Solutions and review to see results."));
-      else after.append(element("p", "Finish and lock your reflection to open the solutions."));
+      if (gateLog.snapshot) actions.append(link("Open remedial material", "/#mock-tests/remedial"));
+      else after.append(element("p", "Finish and lock your reflection to open the solutions and generate your review."));
     } else if (gateSubmitted) {
-      actions.append(link("Fill the reflection log", gateReflectionLink));
+      actions.append(link("Fill the reflection log", gateReflectionLink+"&paper="+encodeURIComponent(mock.id)));
     } else {
       after.append(element("p", "After submitting, record your first attempt in the reflection log to unlock solutions."));
     }
@@ -85,8 +86,56 @@ function mockCard(mock, progress) {
   return card;
 }
 
+function remedialSection(entries, progress, learner) {
+  const section=element("section","","panel mock-repair");
+  const title=element("h4","Remedial material from mocks");
+  title.id="mock-remedial";
+  title.tabIndex=-1;
+  section.append(title);
+  if (learner===mockProgressLearner) {
+    for (const mock of entries) {
+      const {gateLog,gateSubmitted}=progress.papers?.[mock.id] ?? {};
+      const row=element("div");
+      row.append(element("h5",mock.title));
+      const plan=repairPlan(gateLog);
+      if (plan) row.append(renderRepair(gateLog,plan));
+      else {
+        row.append(element("p",gateLog?.snapshot
+          ? "Open your locked reflection to generate your scorecard and first repairs."
+          : "Finish your reflection in the browser where you took the mock, or import the review bundle if you switched browsers."));
+      }
+      const actions=element("div","","mock-actions");
+      if (gateLog) actions.append(link(gateLog.snapshot?"Open review":"Finish reflection",logLink(gateLog.id)));
+      else if (gateSubmitted) actions.append(link("Open reflection",gateReflectionLink+"&paper="+encodeURIComponent(mock.id)));
+      else actions.append(link("Import review bundle",gateReflectionLink+"&external=1"));
+      row.append(actions);
+      section.append(row);
+    }
+  }
+  section.append(element("h5","Past-paper practice by subject"),
+    element("p","Pick the exercise closest to your missed skill. Solve it without notes, check the official key, and write one sentence about the first step that went wrong."));
+  const missedSubjects=new Set();
+  for (const log of progress.logs ?? []) {
+    const plan=repairPlan(log);
+    for (const item of [...(plan?.priorities ?? []),...(plan?.provisional ?? [])]) missedSubjects.add(item.subject);
+  }
+  const packs=[...officialPractice].sort((a,b)=>Number(missedSubjects.has(b.subject))-Number(missedSubjects.has(a.subject)));
+  for (const pack of packs) {
+    const details=element("details");
+    details.append(element("summary",`${pack.subject} · ${pack.focus}`),element("p",pack.task));
+    const actions=element("div","","mock-actions");
+    const path=`/gate-da-papers/gate-da-${pack.year}`;
+    actions.append(link(`GATE DA ${pack.year} · ${pack.questions.map(q=>"Q"+q).join(", ")}`,path+"-question-paper.pdf"),
+      link("Official answer key",path+"-answer-key.pdf"));
+    details.append(actions);
+    section.append(details);
+  }
+  return section;
+}
+
 export function createMockTests(root) {
-  let learner = null, request = null, epoch = 0, sharedScores = null;
+  let learner = null, request = null, epoch = 0;
+  const sharedScores = new Map();
   async function open(target) {
     const token = ++epoch;
     root.replaceChildren();
@@ -107,10 +156,13 @@ export function createMockTests(root) {
     if (token !== epoch) return;
     root.replaceChildren();
     const progress = learner === mockProgressLearner ? readMockProgress(localStorage) : {};
-    root.append(...entries.map(mock => mockCard(mock, progress)));
+    root.append(...entries.map(mock => mockCard(mock, progress.papers?.[mock.id] ?? {})));
+    root.append(remedialSection(entries,progress,learner));
     if (learner === "user-reviewer") {
-      sharedScores ??= mentorReceiptsPanel();
-      root.append(sharedScores);
+      for (const mock of entries.filter(mock=>mock.flow==="gate-log")) {
+        if (!sharedScores.has(mock.id)) sharedScores.set(mock.id,mentorReceiptsPanel(mock.id,mock.title));
+        root.append(sharedScores.get(mock.id));
+      }
     }
     const archive = element("section", "", "panel");
     archive.append(element("h4", "Mock history"));
@@ -121,7 +173,8 @@ export function createMockTests(root) {
     }
     actions.append(link("Open GATE DA preparedness", "/mock-prep/preparedness.html"));
     archive.append(actions);
-    const otherLogs = progress.logs?.filter(log => log.id !== progress.gateLog?.id) ?? [];
+    const currentLogs = new Set(Object.values(progress.papers ?? {}).map(paper=>paper.gateLog?.id));
+    const otherLogs = progress.logs?.filter(log => !currentLogs.has(log.id)) ?? [];
     if (otherLogs.length) {
       for (const log of [...otherLogs].reverse()) {
         const row = element("details");
@@ -158,7 +211,7 @@ export function createMockTests(root) {
   return {open, setLearner(next) {
     if (learner !== next) {
       epoch++;
-      sharedScores = null;
+      sharedScores.clear();
     }
     learner = next;
   }};

@@ -1,4 +1,3 @@
-const paperId = "gate-da-mock-01";
 const accessKey = "aleph-study-admin:user-priyanka";
 
 function element(tag, text, attrs={}) {
@@ -8,9 +7,9 @@ function element(tag, text, attrs={}) {
   return node;
 }
 
-export function mentorReceiptsPanel() {
+export function mentorReceiptsPanel(paperId, title) {
   const panel = element("section","",{class:"panel"});
-  panel.append(element("h4","Priyanka’s shared Mock 1 score"),
+  panel.append(element("h4",`${title} · Priyanka’s shared score`),
     element("p","Send Priyanka the private link once. After she opens it in her exam browser, Aleph shares the score on submission. The same link can send a sitting that is already saved."));
   const file = element("input","",{type:"file",accept:".json,application/json"});
   const label = element("label","Mentor access file ");

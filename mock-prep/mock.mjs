@@ -1,5 +1,7 @@
-import {version, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
+import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
+import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";
+import {gradeQuestion} from "./mock-01/scoring.mjs";
 import {readMockProgress, repairPlan} from "./hub-state.mjs";
 import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorkingFiles,
   removeWorkingFile, saveWorkingFiles, workingForMock, workingQuestions} from "./working.mjs";
@@ -7,7 +9,10 @@ import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorking
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
 let selectedId="", question=1;
-let timedPaper;
+const timedQuestions = {"gate-da-mock-01":mockOneQuestions,"gate-da-mock-02":mockTwoQuestions};
+const answerKeys = new Map();
+const reviewsInProgress = new Set();
+const reviewErrors = new Map();
 let lastSaved=null;
 let storageAvailable=true;
 let hasStorageConflict=false;
@@ -120,15 +125,15 @@ function questionText(question) {
   }
   return content;
 }
-function questionPreview(row) {
+function questionPreview(mock,row) {
   const prompt=element("div","",{class:"log-prompt"});
-  prompt.append(...questionText(mockOneQuestions[row.number-1]));
+  prompt.append(...questionText(timedQuestions[mock.paper][row.number-1]));
   return prompt;
 }
 function draftCard(mock, row) {
   const card=element("div");
   card.append(heading("Question "+question));
-  if(mock.paper) card.append(questionPreview(row));
+  if(mock.paper) card.append(questionPreview(mock,row));
   card.append(element("p",mock.paper?
     "Add your confidence and what you tried before looking at the key. Your original answers are already filled in.":
     "Record what you did during the mock. If you cannot identify a topic yet, write Unknown."));
@@ -291,6 +296,7 @@ function workingPanel(mock,row) {
 function scoringCard(mock,row) {
   const card=element("div");
   const previous=mock.marked[row.number];
+  const key=answerKeys.get(mock.paper);
   const current=previous ? {...previous} :
     {status:"scored",possible:"",earned:row.action==="skipped"?"0":"",coverage:"",kind:"",note:""};
   delete current.automatic;
@@ -300,10 +306,10 @@ function scoringCard(mock,row) {
       ["Time",row.timing==="unknown"?"Unknown":row.time+(row.timing==="recorded-in-aleph"?" s · active time in Aleph":row.timing==="exact"?" · recorded":" · estimated")],
       ["Confidence",row.confidence||"—"],["Your approach",row.note||"—"]
     ],"facts"));
-  if(mock.paper && (!timedPaper || !previous)) card.append(questionPreview(row));
-  if (mock.paper && timedPaper && previous) {
-    const item=timedPaper.key[row.number-1];
-    const question=timedPaper.paper[row.number-1];
+  if(mock.paper && (!key || !previous)) card.append(questionPreview(mock,row));
+  if (mock.paper && key && previous) {
+    const item=key[row.number-1];
+    const question=timedQuestions[mock.paper][row.number-1];
     const explanation=element("details");
     const answer=question.type==="NAT" ? (item.answer[0]===item.answer[1]?String(item.answer[0]):item.answer.join(" to ")) : item.answer.join(", ");
     explanation.append(element("summary","Show question and worked answer"),...questionText(question));
@@ -387,41 +393,62 @@ function scorecard(mock) {
   card.append(element("p","Marks lost means available minus earned. Negative deductions are already included in that total.",{class:"muted"}));
   return card;
 }
-async function loadTimedPaper() {
-  if(timedPaper) return timedPaper;
-  const [{key},{gradeQuestion}]=await Promise.all([
-    import("./mock-01/key.mjs"),import("./mock-01/scoring.mjs")
-  ]);
-  timedPaper={paper:mockOneQuestions,key,gradeQuestion};
-  return timedPaper;
+async function scoreTimedReview(mock) {
+  if (reviewsInProgress.has(mock.id) || !mock.snapshot) return;
+  reviewsInProgress.add(mock.id);
+  reviewErrors.delete(mock.id);
+  try {
+    if (!answerKeys.has(mock.paper)) {
+      const {key}=mock.paper==="gate-da-mock-01"
+        ? await import("./mock-01/key.mjs")
+        : await import("./mock-02/key.mjs");
+      answerKeys.set(mock.paper,key);
+    }
+    const key=answerKeys.get(mock.paper);
+    const previous=mock.marked;
+    const next={...previous};
+    for (const row of mock.rows) {
+      if (Object.hasOwn(next,row.number)) continue;
+      const question=timedQuestions[mock.paper][row.number-1];
+      const answer=row.action==="skipped" ? undefined :
+        question.type==="NAT" ? row.answer : row.answer.split("");
+      const grade=gradeQuestion(question,key[row.number-1].answer,answer);
+      next[row.number]={status:"scored",possible:String(question.marks),earned:grade.earned,
+        coverage:"unknown",kind:"uncertain",note:"",automatic:true};
+    }
+    if (Object.keys(next).length!==Object.keys(previous).length) {
+      const oldScoredAt=mock.scoredAt;
+      mock.marked=next;
+      mock.scoredAt=new Date().toISOString();
+      if (!save("Mock scored. Your scorecard and worked answers are ready.")) {
+        mock.marked=previous;
+        if (oldScoredAt) mock.scoredAt=oldScoredAt;
+        else delete mock.scoredAt;
+        throw Error("Aleph couldn’t save the scores. Reload and try again.");
+      }
+    }
+  } catch(error) {
+    reviewErrors.set(mock.id,error.message);
+  } finally {
+    reviewsInProgress.delete(mock.id);
+    if (active()?.id===mock.id) render();
+  }
 }
 function timedReview(mock){
   const card=element("div");
-  if(timedPaper && Object.keys(mock.marked).length===mock.rows.length) {
-    card.append(element("p","Key applied. Expand the worked answer for each question, then review its coverage and what cost the marks."));
-    return card;
-  }
-  const action=button("Open Mock 1 key and score the attempt",async()=>{
-    action.disabled=true;
-    try {
-      const {paper,key,gradeQuestion}=await loadTimedPaper();
-      let graded=0;
-      for(const row of mock.rows){
-        if(Object.hasOwn(mock.marked,row.number)) continue;
-        const q=paper[row.number-1], answer=q.type==="NAT"?row.answer:row.answer.split("");
-        const grade=gradeQuestion(q,key[row.number-1].answer,answer);
-        mock.marked[row.number]={status:"scored",possible:String(q.marks),earned:grade.earned,
-          coverage:"unknown",kind:"uncertain",note:"",automatic:true};
-        graded++;
-      }
-      if(graded) mock.scoredAt=new Date().toISOString();
+  const failure=reviewErrors.get(mock.id);
+  if (failure) {
+    card.append(element("p",failure,{role:"alert"}),button("Retry scoring",()=>{
+      void scoreTimedReview(mock);
       render();
-      save(graded?"Mock 1 scored. You can now review each question.":"Mock 1 worked answers opened.");
-    }catch(error){
-      status("Could not open the Mock 1 key: "+error.message,true);
-    }finally {action.disabled=false;}
-  },false);
-  card.append(action);
+    },false));
+  } else if (answerKeys.has(mock.paper) && Object.keys(mock.marked).length===mock.rows.length) {
+    card.append(element("p","Your scorecard and worked answers are ready. Review your working, then label the cause if you lost marks."));
+    card.append(element("a","Open remedial material",{href:"/#mock-tests/remedial"}));
+  } else {
+    card.append(element("p","Scoring your locked reflection…",{role:"status"}));
+    if (!reviewsInProgress.has(mock.id)) queueMicrotask(()=>scoreTimedReview(mock));
+  }
   return card;
 }
 function render() {
@@ -438,11 +465,11 @@ function render() {
     element("p",mock.date+(mock.provider?" · "+mock.provider:"")));
   if(mock.paper && !mock.snapshot && mock.rows.every(row=>row.action==="skipped")) {
     const notice=element("p","This sitting was submitted without any answers. If you meant to sit the exam, ");
-    notice.append(element("a","check the timed exam page",{href:"./mock-01/index.html?v=3"}),document.createTextNode(" before locking this log."));
+    notice.append(element("a","check the timed exam page",{href:timedMocks[mock.paper].url}),document.createTextNode(" before locking this log."));
     section.append(notice);
   }
   if(mock.snapshot) {
-    section.append(element("p",mock.paper?"Pre-solution log saved. You can now open the key.":"Pre-solution log saved. Add official marks and any recollections below."));
+    section.append(element("p",mock.paper?"Pre-solution log saved. Aleph opens the worked answers and scores your attempt automatically.":"Pre-solution log saved. Add official marks and any recollections below."));
     if(mock.paper) section.append(timedReview(mock));
   } else {
     section.append(element("p","",{id:"progress","aria-live":"polite"}));
@@ -544,12 +571,14 @@ const externalImport = request.get("external")==="1";
 let progress;
 try {progress=readMockProgress(localStorage);} catch {progress={};}
 
-if (!request.has("mock") && !externalImport && progress.gateSubmitted && !progress.gateLog) {
-  location.replace("./mock-01/index.html?v=3&review=1");
+const requestedPaper=Object.hasOwn(timedMocks,request.get("paper")) ? request.get("paper") : "gate-da-mock-01";
+const timedProgress=progress.papers?.[requestedPaper] ?? {};
+if (!request.has("mock") && !externalImport && timedProgress.gateSubmitted && !timedProgress.gateLog) {
+  location.replace(timedMocks[requestedPaper].url+"&review=1");
 } else {
   if (documentState.mocks.length) {
     $("new-panel").open=externalImport;
-    selectedId=(requestedMock || progress.gateLog || documentState.mocks.at(-1)).id;
+    selectedId=(requestedMock || timedProgress.gateLog || documentState.mocks.at(-1)).id;
   }
   const visible=Boolean(documentState.mocks.length || externalImport);
   $("awaiting-submission").hidden=visible;

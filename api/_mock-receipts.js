@@ -4,30 +4,38 @@ import {assertStore} from './_math-diagnostic-store.js';
 import {requireStudyAdmin} from './_study-admin-auth.js';
 import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
 import {mockOneKey} from './_mock-one-key.js';
+import {paper as mockTwoPaper} from '../mock-prep/mock-02/paper.mjs';
+import {key as mockTwoAnswers} from '../mock-prep/mock-02/key.mjs';
 
 export const mockReceiptLearner = 'user-priyanka';
-const paperId = 'gate-da-mock-01';
-const materialId = paperId + '-timed-sitting';
+const mockOne = 'gate-da-mock-01';
+const papers = {
+  [mockOne]:{url:'/mock-prep/mock-01/index.html', key:mockOneKey},
+  'gate-da-mock-02':{url:'/mock-prep/mock-02/index.html',
+    key:mockTwoPaper.map((question,i)=>[question.type,question.marks,mockTwoAnswers[i].answer])}
+};
 const duration = 180 * 60 * 1000;
 const syncLifetime = 30 * 86400000;
-const prefix = 'aleph:mock-receipts:v1:' + mockReceiptLearner + ':' + paperId;
-const recordsKey = prefix + ':receipts';
+const prefix = paperId => 'aleph:mock-receipts:v1:' + mockReceiptLearner + ':' + paperId;
+const receiptKey = paperId => prefix(paperId) + ':receipts';
 const cas = "local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
 const fail = (message, status = 400) => Object.assign(new Error(message), {status});
-const tokenKey = token => prefix + ':sync:' + createHash('sha256').update(token).digest('hex');
+const tokenKey = (paperId,token) => prefix(paperId) + ':sync:' + createHash('sha256').update(token).digest('hex');
 
 async function read(key) {
   const raw = await kvCommand(['GET',key]);
   return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
 
-export function scoreMockOne(answers) {
+export const scoreMockOne = answers => scoreMock(papers[mockOne].key,answers);
+
+function scoreMock(paperKey,answers) {
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) throw fail('An answer record is required.');
-  const totals = {answered:0, correct:0, incorrect:0, blank:mockOneKey.length, scoreThirds:0,
-    maxMarks:mockOneKey.reduce((sum, [, marks])=>sum+marks,0)};
+  const totals = {answered:0, correct:0, incorrect:0, blank:paperKey.length, scoreThirds:0,
+    maxMarks:paperKey.reduce((sum, [, marks])=>sum+marks,0)};
   for (const [question, response] of Object.entries(answers)) {
     const number = Number(question);
-    const row = mockOneKey[number - 1];
+    const row = paperKey[number - 1];
     if (String(number) !== question || !Number.isInteger(number) || !row) throw fail('Unknown question in submission.');
     const [type, marks, key] = row;
     let correct;
@@ -59,7 +67,9 @@ export function scoreMockOne(answers) {
 
 export async function mockReceiptAction(input, now = Date.now(), publicKey = REVIEW_PUBLIC_KEY) {
   assertStore();
-  if (input.paperId !== paperId) throw fail('This mock paper is not available for shared receipts.',404);
+  const {paperId} = input;
+  if (!Object.hasOwn(papers,paperId)) throw fail('This mock paper is not available for shared receipts.',404);
+  const recordsKey = receiptKey(paperId);
   if (input.action === 'link' || input.action === 'list') {
     requireStudyAdmin(input,mockReceiptLearner,now,publicKey);
     if (input.action === 'list') {
@@ -68,12 +78,12 @@ export async function mockReceiptAction(input, now = Date.now(), publicKey = REV
     }
     const token = randomBytes(32).toString('base64url');
     const expiresAt = now + syncLifetime;
-    await kvCommand(['SET',tokenKey(token),JSON.stringify({expiresAt}),'EX',String(syncLifetime / 1000)]);
-    return {url:'/mock-prep/mock-01/index.html#sync='+token,expiresAt:new Date(expiresAt).toISOString()};
+    await kvCommand(['SET',tokenKey(paperId,token),JSON.stringify({expiresAt}),'EX',String(syncLifetime / 1000)]);
+    return {url:papers[paperId].url+'#sync='+token,expiresAt:new Date(expiresAt).toISOString()};
   }
   if (input.action !== 'submit') throw fail('Unknown mock receipt action.');
   if (typeof input.token !== 'string' || !/^[A-Za-z0-9_-]{43}$/.test(input.token)) throw fail('Open your mentor’s private mock link first.',401);
-  const link = await read(tokenKey(input.token));
+  const link = await read(tokenKey(paperId,input.token));
   if (!link || link.expiresAt <= now) throw fail('The private mock link expired. Ask your mentor for a new link.',401);
   const {attemptId, started, finished} = input;
   if (typeof attemptId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attemptId) ||
@@ -82,7 +92,7 @@ export async function mockReceiptAction(input, now = Date.now(), publicKey = REV
     throw fail('A completed timed sitting is required.');
   }
   const receipt = {attemptId,submittedAt:new Date(finished).toISOString(),receivedAt:new Date(now).toISOString(),
-    ...scoreMockOne(input.answers)};
+    ...scoreMock(papers[paperId].key,input.answers)};
   // The learner response deliberately omits the score and the key.
   const acknowledge = ({attemptId,receivedAt}) => ({attemptId,receivedAt});
   for (let tries = 0; tries < 8; tries++) {
@@ -100,7 +110,11 @@ export async function mockReceiptAction(input, now = Date.now(), publicKey = REV
 
 export async function timedMockCompletions(learner) {
   if (learner !== mockReceiptLearner) return [];
-  const record = await read(recordsKey);
-  const submission = (record?.receipts ?? []).filter(receipt=>receipt.answered).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0];
-  return submission ? [{userId:learner,materialId,submittedAt:submission.submittedAt}] : [];
+  const completions = await Promise.all(Object.keys(papers).map(async paperId => {
+    const record = await read(receiptKey(paperId));
+    const submission = (record?.receipts ?? []).filter(receipt=>receipt.answered)
+      .sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0];
+    return submission ? {userId:learner,materialId:paperId+'-timed-sitting',submittedAt:submission.submittedAt} : null;
+  }));
+  return completions.filter(Boolean);
 }

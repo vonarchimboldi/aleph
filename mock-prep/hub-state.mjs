@@ -1,11 +1,12 @@
-import {kinds, readBackup, storageKey, validateMark} from "./model.mjs";
+import {kinds, readBackup, storageKey, timedMocks, validateMark} from "./model.mjs";
 import {mockTabLink} from "./catalog.mjs";
 
-const gateAttemptKey = "aleph.mock-sitting.gate-da-mock-01";
+const attemptKey = id => "aleph.mock-sitting." + id;
+const firstMock = "gate-da-mock-01";
 export const mockProgressLearner = "user-priyanka";
-export const mockStorageKeys = [gateAttemptKey, storageKey];
-export const gateReflectionLink = "/mock-prep/index.html?v=3";
-export const isGateLogAssignment = assignment => assignment.materialId === "gate-da-mock-01-pre-solution-log" ||
+export const mockStorageKeys = [...Object.keys(timedMocks).map(attemptKey), storageKey];
+export const gateReflectionLink = "/mock-prep/index.html?v=6";
+export const isGateLogAssignment = assignment => Object.keys(timedMocks).some(id => assignment.materialId === id+"-pre-solution-log") ||
   ["/mock-prep/index.html", "/mock-prep/"].includes((assignment.href ?? "").split(/[?#]/)[0]);
 export const logLink = (mockId, number) => gateReflectionLink + "&mock=" + encodeURIComponent(mockId) +
   (number ? "&question=" + number : "");
@@ -14,6 +15,7 @@ export function repairPlan(log) {
   if (!log?.snapshot || !log.rows.every(row => Object.hasOwn(log.marked, row.number))) return null;
   const topics = new Map();
   const retest = [];
+  const toReview = [];
   let unclassified = 0;
   let notYetCovered = 0;
   for (const row of log.rows) {
@@ -28,6 +30,7 @@ export function repairPlan(log) {
       continue;
     }
     if (mark.coverage !== "covered" || mark.kind === "uncertain") {
+      if (row.action === "answered") toReview.push({number:row.number,subject:row.subject,topic:row.topic,lost});
       unclassified++;
       continue;
     }
@@ -40,7 +43,8 @@ export function repairPlan(log) {
     group.questions.push(row.number);
   }
   const priorities = [...topics.values()].sort((a,b) => b.lost - a.lost || a.questions[0] - b.questions[0]).slice(0, 3);
-  return {priorities, retest, unclassified, notYetCovered};
+  const provisional = toReview.sort((a,b)=>b.lost-a.lost || a.number-b.number).slice(0,3);
+  return {priorities, retest, unclassified, notYetCovered, provisional};
 }
 
 export function readMockProgress(storage) {
@@ -55,31 +59,34 @@ export function readMockProgress(storage) {
     }
   }
   const logs = read(storageKey, readBackup) ?? [];
-  const gate = read(gateAttemptKey, attempt => {
-    if (!attempt || !/^[a-zA-Z0-9-]{1,80}$/.test(attempt.id ?? "") || !Number.isFinite(attempt.started) ||
-        !Number.isInteger(attempt.number) || attempt.number < 1 || attempt.number > 65 ||
-        !attempt.answers || !attempt.flags || !attempt.times) throw new Error("Invalid timed mock data.");
-    return attempt;
-  });
-  const gateSubmitted = Boolean(gate && Number.isFinite(gate.finished) && gate.finished >= gate.started);
-  const gateLog = gateSubmitted ? logs.find(log => log.id === gate.id && log.paper === "gate-da-mock-01") :
-    !gate ? [...logs].reverse().find(log => log.paper === "gate-da-mock-01") : null;
-  return {logs, gate, gateLog, gateSubmitted, storageUnavailable};
+  const papers = {};
+  for (const id of Object.keys(timedMocks)) {
+    const gate = read(attemptKey(id), attempt => {
+      if (!attempt || !/^[a-zA-Z0-9-]{1,80}$/.test(attempt.id ?? "") || !Number.isFinite(attempt.started) ||
+          !Number.isInteger(attempt.number) || attempt.number < 1 || attempt.number > 65 ||
+          !attempt.answers || !attempt.flags || !attempt.times) throw new Error("Invalid timed mock data.");
+      return attempt;
+    });
+    const gateSubmitted = Boolean(gate && Number.isFinite(gate.finished) && gate.finished >= gate.started);
+    const gateLog = gateSubmitted ? logs.find(log => log.id === gate.id && log.paper === id) :
+      !gate ? [...logs].reverse().find(log => log.paper === id) : null;
+    papers[id] = {gate, gateLog, gateSubmitted};
+  }
+  return {logs, papers, ...papers[firstMock], storageUnavailable};
 }
-
-export function gateLogAvailable(storage) {
-  const {gateSubmitted, gateLog} = readMockProgress(storage);
+export function gateLogAvailable(storage, id=firstMock) {
+  const {gateSubmitted, gateLog} = readMockProgress(storage).papers[id];
   return gateSubmitted || Boolean(gateLog);
 }
 
 export function mockAttemptNotices(learner, storage) {
   if (learner !== mockProgressLearner) return [];
-  const {gate, gateLog, gateSubmitted, logs} = readMockProgress(storage);
+  const {papers, logs} = readMockProgress(storage);
   const notices = [];
   function add(mockId, title, attemptId, kind, date, label, description) {
     if (!Number.isFinite(Date.parse(date))) return;
     notices.push({id: `local-${mockId}-${attemptId}-${kind}`,version: "1",generatedAt: date,
-      title: `${label} · ${title}`,description, type: "mock-attempt",href: mockTabLink(mockId)});
+      title: `${label} · ${title}`,description, type: "mock-attempt",href: mockTabLink(kind==="repair"?"remedial":mockId)});
   }
   function reviewNotices(mockId, title, log) {
     const plan = repairPlan(log);
@@ -94,14 +101,21 @@ export function mockAttemptNotices(learner, storage) {
       add(mockId,title,log.id,"repair",log.repairReadyAt ?? log.scoredAt ?? frozen,"Remedial plan ready","See up to three repairs ranked by marks lost on covered topics.");
     }
   }
-  if (gateLog) reviewNotices("gate-da-mock-01","GATE DA Mock 1",gateLog);
-  if (!gateLog?.snapshot && (gateSubmitted || gateLog)) {
-    const at = gateLog?.createdAt ?? new Date(gate.finished).toISOString();
-    add("gate-da-mock-01","GATE DA Mock 1",gateLog?.id ?? gate.id,"reflection",at,
-      "Reflection log ready","Your mock was submitted. Add your reflection before opening the solutions.");
+  const shown = new Set();
+  for (const [id,{gate, gateLog, gateSubmitted}] of Object.entries(papers)) {
+    const {title} = timedMocks[id];
+    if (gateLog) {
+      shown.add(gateLog.id);
+      reviewNotices(id,title,gateLog);
+    }
+    if (!gateLog?.snapshot && (gateSubmitted || gateLog)) {
+      const at = gateLog?.createdAt ?? new Date(gate.finished).toISOString();
+      add(id,title,gateLog?.id ?? gate.id,"reflection",at,
+        "Reflection log ready","Your mock was submitted. Add your reflection before opening the solutions.");
+    }
   }
   for (const log of logs) {
-    if (log.id !== gateLog?.id) reviewNotices("log-"+log.id,log.title,log);
+    if (!shown.has(log.id)) reviewNotices("log-"+log.id,log.title,log);
   }
   return notices;
 }

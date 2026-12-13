@@ -1,3 +1,8 @@
+export const timedMocks = {
+  "gate-da-mock-01": {title:"GATE DA Mock 1",url:"/mock-prep/mock-01/index.html?v=6"},
+  "gate-da-mock-02": {title:"GATE DA Mock 2",url:"/mock-prep/mock-02/index.html?v=6"}
+};
+
 export const version = 1;
 export const storageKey = "aleph.mock-review.v1";
 export const subjects = ["General Aptitude", "Probability and Statistics", "Linear Algebra",
@@ -134,7 +139,7 @@ export function readBackup(data) {
         !Array.isArray(mock.rows) || mock.rows.length<1 || mock.rows.length>150 || !mock.rows.every(checkRowShape) ||
         !mock.marked || typeof mock.marked!=="object" || Array.isArray(mock.marked)) fail("The backup contains an invalid mock.");
     ids.add(mock.id);
-    if (mock.paper!==undefined && (mock.paper!=="gate-da-mock-01" || mock.rows.length!==65)) {
+    if (mock.paper!==undefined && (!Object.hasOwn(timedMocks,mock.paper) || mock.rows.length!==65)) {
       fail("The backup contains an unsupported timed mock.");
     }
     if (mock.snapshot!==null && (!mock.snapshot || !timestamp(mock.snapshot.savedAt) || validateSnapshot(mock.rows).length)) {
@@ -144,7 +149,7 @@ export function readBackup(data) {
       if (!mock.snapshot || !/^[1-9]\d*$/.test(number) || Number(number)>mock.rows.length || !mark ||
           !["scored","void"].includes(mark.status) || !text(mark.note,1200) ||
           !["possible","earned","coverage","kind"].every(key=>text(mark[key],80)) ||
-          (mark.automatic!==undefined && (mark.automatic!==true || mock.paper!=="gate-da-mock-01"))) {
+          (mark.automatic!==undefined && (mark.automatic!==true || !Object.hasOwn(timedMocks,mock.paper)))) {
         fail("The backup contains invalid marking data.");
       }
       validateMark(mock.rows[Number(number)-1],mark);
