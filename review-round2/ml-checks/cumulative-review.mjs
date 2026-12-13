@@ -92,6 +92,11 @@ export function startReview({days, fromSavedIds, reviewQuestions, topics}) {
       const link = node("a",question.skill);
       link.href = "#feedback-"+question.id;
       row.append(link,document.createTextNode(". "+question.repair));
+      if(question.repairAnswer) {
+        const check=node("details");
+        check.append(node("summary","Check the repair after trying it"),node("p",question.repairAnswer));
+        row.append(check);
+      }
       repairs.append(row);
     }
     root.replaceChildren(title,breakdown,node("h2","What to review next"),
@@ -104,7 +109,11 @@ export function startReview({days, fromSavedIds, reviewQuestions, topics}) {
       card.className = result.correct?"feedback-row":"feedback-row missed";
       card.append(node("h3",`Q${index+1} · ${question.skill}`), node("p",question.prompt),
         node("p",`Your answer · ${question.choices[result.answer]}${result.unsure?" · Marked unsure":""}`));
-      if (!result.correct) card.append(node("p","Correct answer · "+question.choices[question.answer]));
+      if (!result.correct) {
+        card.append(node("p","Correct answer · "+question.choices[question.answer]));
+        const misconception=question.choiceFeedback?.[result.answer];
+        if(misconception) card.append(node("p",misconception));
+      }
       card.append(node("p",question.why));
       root.append(card);
     }
@@ -140,7 +149,17 @@ export function startReview({days, fromSavedIds, reviewQuestions, topics}) {
   });
   $("reflection").addEventListener("input",event=>{record.reflection=event.target.value;save();});
   $("download").addEventListener("click",()=>{
-    const report={version:1,quiz:`ml-${quizId}`,completedAt:record.completedAt,results:results(),reflection:record.reflection.trim()};
+    const items=results();
+    const report={version:1,quiz:`ml-${quizId}`,completedAt:record.completedAt,results:items,reflection:record.reflection.trim()};
+    if(questions.some(question=>question.choiceFeedback)) {
+      report.review=items.flatMap((result,i)=>{
+        if(result.correct&&!result.unsure) return [];
+        const question=questions[i];
+        return [{id:result.id,prompt:question.prompt,selected:question.choices[result.answer],
+          expected:question.choices[question.answer],feedback:question.choiceFeedback?.[result.answer]??"",
+          explanation:question.why,repair:question.repair}];
+      });
+    }
     const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
     const link=node("a");
     link.href=url;
