@@ -63,8 +63,8 @@ textarea { width: 100%; padding: .55rem; color: var(--ink); border: 1px solid va
   <a href="https://aleph-alpha.io/review-round2/ml-checks/index.html">ML reviews on Aleph</a>
   <h1>From scores to probabilities</h1>
   <p class="intro">The lab’s perceptron could flag a sensor reading. The lab now wants to know how strongly the model expects a fault, so it can decide which readings to inspect first.</p>
-  <p class="time">Logistic regression · About 40 minutes</p>
-  <nav aria-label="Lesson sections"><a href="#sigmoid">The sigmoid</a><a href="#odds">Odds and log odds</a><a href="#coefficients">Read a coefficient</a><a href="#compare">Compare training rules</a><a href="#check">Independent check</a></nav>
+  <p class="time">Logistic regression · About 40 minutes · Optional repeat runs add 10 minutes</p>
+  <nav aria-label="Lesson sections"><a href="#sigmoid">The sigmoid</a><a href="#odds">Odds and log odds</a><a href="#coefficients">Read a coefficient</a><a href="#compare">Compare training rules</a><a href="#fit">Learn the parameters</a><a href="#check">Independent check</a></nav>
 </header>
 <section class="lab" id="sigmoid">
   <h2>Turn a score into a probability</h2>
@@ -160,6 +160,52 @@ textarea { width: 100%; padding: .55rem; color: var(--ink); border: 1px solid va
     </details>
   </div>
 </section>
+<section class="lab" id="fit">
+  <h2>Learn the weight and bias from data</h2>
+  <p>The lab has five labelled readings. The feature x is measured relative to a baseline. A label of 1 means a fault, and 0 means the reading was clear.</p>
+  <div class="table-wrap"><table aria-label="Five training readings">
+    <thead><tr><th scope="col">Reading</th><th scope="col" colspan="5">Training data</th></tr></thead>
+    <tbody><tr><th scope="row">Feature x</th><td>−2</td><td>−1</td><td>0</td><td>1</td><td>2</td></tr>
+      <tr><th scope="row">Label y</th><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td></tr></tbody>
+  </table></div>
+  <p>Start at <strong>w = 0 and b = 0</strong>, so every score is 0 and every predicted probability is 0.5. The training objective is the <strong>mean log loss</strong> across the five readings.</p>
+  <p>For one reading, the loss slope with respect to its score z is p − y. Because z = wx + b, the weight’s slope is (p − y)x and the bias’s slope is p − y. Average each column, then subtract the learning rate times that average.</p>
+  <p class="math">w ← w − η × mean[(p − y)x].<br>b ← b − η × mean[p − y].</p>
+  <p>With several features, use the same rule for each weight. Its gradient column uses that weight’s feature x<sub>j</sub>.</p>
+  <div id="predict-fit"></div>
+  <div id="answer-fit" class="reveal" hidden>
+    <p id="initial-fit" class="math"></p>
+    <div class="table-wrap"><table aria-label="Gradients for the current weight and bias">
+      <thead><tr><th scope="col">x</th><th scope="col">y</th><th scope="col">Score z</th><th scope="col">Probability p</th><th scope="col">Weight slope (p − y)x</th><th scope="col">Bias slope p − y</th></tr></thead>
+      <tbody id="fit-rows"></tbody>
+    </table></div>
+    <div class="controls">
+      <label for="fit-rate">Learning rate η</label>
+      <select id="fit-rate"><option value="0.1">0.1</option><option value="1" selected>1</option><option value="8">8</option></select>
+      <button id="fit-step" type="button">Take one gradient step</button>
+      <button id="fit-run" type="button">Take ten gradient steps</button>
+      <button id="fit-reset" class="quiet" type="button">Reset training</button>
+    </div>
+    <p id="fit-state" class="math" role="status"></p>
+    <figure>
+      <canvas id="fit-plot" width="700" height="250" role="img"></canvas>
+      <figcaption>Mean training log loss after each step. The table uses the current parameters, ready for the next step.</figcaption>
+    </figure>
+    <p>These are <strong>batch gradient descent</strong> steps. Every row is scored using the old parameters. Then both parameters are updated together. Try rate 0.1 for smaller moves. Reset and try rate 8 to see a step that overshoots and increases the loss.</p>
+    <p><strong>Stochastic gradient descent</strong> updates after one example. A mini-batch step uses the average from a subset. Over training, you keep recomputing scores and gradients with the new parameters. You can stop at a set step budget or when the objective improves very little.</p>
+    <div id="predict-stochastic"></div>
+    <div id="answer-stochastic" class="reveal" hidden>
+      <p class="math" id="single-update"></p>
+      <p>The weight slope was −1 because the feature was 2. The bias slope was −0.5. In a batch step you would include the other examples before updating.</p>
+    </div>
+    <details>
+      <summary>Why log loss, and what do we check after training?</summary>
+      <p>For a score z and a label y of 0 or 1, log loss can be written as ln(1 + e<sup>z</sup>) − yz. Differentiating with respect to z gives e<sup>z</sup>/(1 + e<sup>z</sup>) − y = p − y.</p>
+      <p>For each reading, log loss is the negative log probability the model gave the outcome that actually happened. Minimizing the sum of these losses maximizes the likelihood of the observed labels under the model’s independent-label assumption.</p>
+      <p>The displayed loss uses training data. Use validation data to choose settings such as regularization, then use an untouched test set to estimate performance on new readings. On perfectly separable data, unregularized logistic regression can keep improving log loss by growing the weights. Regularization adds a cost for large weights.</p>
+    </details>
+  </div>
+</section>
 <section class="lab" id="check">
   <h2>Try it without the examples</h2>
   <p>Write the intermediate odds or signed score on paper. Submit all six answers together to see the explanations.</p>
@@ -196,6 +242,24 @@ function oneStep(z,y) {
   const p=sigmoid(z);
   const signedLabel=2*y-1;
   return {p, perceptron:z+(signedLabel*z<=0 ? signedLabel : 0), logistic:z+y-p};
+}
+
+const fitData=[[-2,0],[-1,1],[0,0],[1,1],[2,1]];
+
+function evaluateFit(data,w,b) {
+  const rows=data.map(([x,y])=>{
+    const z=w*x+b, p=sigmoid(z), biasGradient=p-y;
+    // log(1+exp(z))-y*z evaluated without exponentiating a large positive z.
+    const loss=Math.max(0,z)-y*z+Math.log1p(Math.exp(-Math.abs(z)));
+    return {x,y,z,p,biasGradient,weightGradient:biasGradient*x,loss};
+  });
+  const mean = field => rows.reduce((sum,row)=>sum+row[field],0)/rows.length;
+  return {rows,loss:mean("loss"),weightGradient:mean("weightGradient"),biasGradient:mean("biasGradient")};
+}
+
+function updateFit(data,w,b,rate) {
+  const report=evaluateFit(data,w,b);
+  return {w:w-rate*report.weightGradient,b:b-rate*report.biasGradient};
 }
 
 const checks = [
@@ -403,6 +467,82 @@ prediction("predict-training",{
   choices:["Both leave their parameters alone.","The perceptron skips it. Logistic regression still has a training signal.","Both change the score by the same amount."],
   answer:1,button:"Compare the training rules"
 },compare);
+
+let fit={w:0,b:0,history:[evaluateFit(fitData,0,0).loss]};
+function drawLoss(history) {
+  const canvas=$("fit-plot"), context=canvas.getContext("2d");
+  const left=58, right=canvas.width-24, top=24, bottom=canvas.height-42;
+  const max=history.reduce((largest,loss)=>Math.max(largest,loss),.8);
+  const x=i=>left+i/Math.max(5,history.length-1)*(right-left);
+  const y=value=>bottom-value/max*(bottom-top);
+  context.clearRect(0,0,canvas.width,canvas.height);
+  context.font="14px system-ui";
+  for (let i=0;i<=4;i++) {
+    const value=max*i/4;
+    context.strokeStyle="#d3ddd5"; context.lineWidth=1;
+    context.beginPath(); context.moveTo(left,y(value)); context.lineTo(right,y(value)); context.stroke();
+    context.fillStyle="#435963"; context.fillText(number(value),10,y(value)+4);
+  }
+  context.fillStyle="#435963";
+  context.fillText("Step 0",left,bottom+23);
+  if(history.length>4) context.fillText("Step "+(history.length-1),right-60,bottom+23);
+  context.lineWidth=3; context.strokeStyle="#176759";
+  context.beginPath();
+  history.forEach((loss,i)=>{
+    if(i===0) context.moveTo(x(i),y(loss));
+    else context.lineTo(x(i),y(loss));
+  });
+  context.stroke();
+  context.beginPath();
+  context.fillStyle="#176759";
+  context.arc(x(history.length-1),y(history.at(-1)),4,0,Math.PI*2);
+  context.fill();
+  const steps=history.length-1;
+  canvas.setAttribute("aria-label",`Mean training log loss from ${fixed(history[0])} at step 0 to ${fixed(history.at(-1))} after ${steps} ${steps===1?"step":"steps"}.`);
+}
+function showFit() {
+  const report=evaluateFit(fitData,fit.w,fit.b);
+  $("fit-rows").replaceChildren(...report.rows.map(row=>{
+    const line=node("tr");
+    line.append(...[row.x,row.y,row.z,row.p,row.weightGradient,row.biasGradient].map(v=>node("td",number(v))));
+    return line;
+  }));
+  $("fit-state").textContent=`Step ${fit.history.length-1} · w = ${fixed(fit.w)} · b = ${fixed(fit.b)} · Mean log loss = ${fixed(report.loss)}.`;
+  drawLoss(fit.history);
+}
+function takeSteps(steps) {
+  const eta=Number($("fit-rate").value);
+  for(let i=0;i<steps;i++){
+    const next=updateFit(fitData,fit.w,fit.b,eta);
+    Object.assign(fit,next);
+    fit.history.push(evaluateFit(fitData,fit.w,fit.b).loss);
+  }
+  showFit();
+}
+$("fit-step").onclick=()=>takeSteps(1);
+$("fit-run").onclick=()=>takeSteps(10);
+$("fit-reset").onclick=()=>{
+  fit={w:0,b:0,history:[evaluateFit(fitData,0,0).loss]};
+  showFit();
+};
+prediction("predict-fit",{
+  prompt:"Compute the first batch update with learning rate 1. What are w and b after the step?",
+  choices:["w = −0.4 and b = −0.1","w = 0.4 and b = 0.1","w = 0.1 and b = 0.4"],answer:1,
+  button:"Check the gradients"
+},()=>{
+  const start=evaluateFit(fitData,0,0);
+  const next=updateFit(fitData,0,0,1);
+  $("initial-fit").textContent=`At the start, the average weight slope is ${number(start.weightGradient)} and the average bias slope is ${number(start.biasGradient)}. Subtract each slope to get w = ${number(next.w)} and b = ${number(next.b)}.`;
+  showFit();
+});
+prediction("predict-stochastic",{
+  prompt:"Fresh start, w = b = 0. Use only the point x = 2, y = 1 for one step at learning rate 0.5. What are the new parameters?",
+  choices:["w = 0.5 and b = 0.25","w = 0.25 and b = 0.5","w = 1 and b = 0.5"],answer:0,
+  button:"Check the one-example step"
+},()=>{
+  const next=updateFit([[2,1]],0,0,.5);
+  $("single-update").textContent=`New weight w = ${number(next.w)} and new bias b = ${number(next.b)}.`;
+});
 
 const form=$("check-form");
 $("check-items").append(...checks.map(question=>choices(question,question.id)));

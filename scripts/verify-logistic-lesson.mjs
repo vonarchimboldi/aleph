@@ -16,6 +16,13 @@ JSON.stringify({
   invalid:[scales("probability",0),scales("probability",1),scales("odds",0)],
   feature:scales("logodds",Math.log(1.5)+Math.log(2)),
   correct:oneStep(1,1),certain:oneStep(3,1),wrong:oneStep(1,0),
+  initial:evaluateFit(fitData,0,0),
+  fitStep:updateFit(fitData,0,0,1),
+  losses:[0.1,1,8].map(rate=>{
+    const next=updateFit(fitData,0,0,rate);
+    return evaluateFit(fitData,next.w,next.b).loss;
+  }),
+  stochastic:updateFit([[2,1]],0,0,.5),
   answers:checks.map(question=>question.answer)
 })
 `));
@@ -39,4 +46,11 @@ assert(0<result.certain.logistic-3 && result.certain.logistic-3<result.correct.l
 near(result.wrong.perceptron,0);
 near(result.wrong.logistic,1-result.wrong.p);
 assert.deepEqual(result.answers,[1,0,2,1,0,2]);
-console.log("Verified sigmoid values and slope, reversible transforms, coefficients, and both training steps.");
+near(result.initial.loss,Math.log(2));
+near(result.initial.weightGradient,-.4);
+near(result.initial.biasGradient,-.1);
+assert.deepEqual(result.fitStep,{w:.4,b:.1});
+assert(result.losses[1]<result.losses[0] && result.losses[0]<result.initial.loss);
+assert(result.losses[2]>result.initial.loss);
+assert.deepEqual(result.stochastic,{w:.5,b:.25});
+console.log("Verified sigmoid, log odds, the first batch and stochastic updates, and learning-rate effects.");
