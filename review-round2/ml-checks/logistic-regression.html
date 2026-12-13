@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logistic regression · From scores to probabilities</title>
+<style>
+:root {
+  color-scheme: light; --paper: #f1f5ed; --card: #fffef8; --ink: #182f2c;
+  --muted: #4a645e; --line: #cad9ce; --accent: #176759; --warn: #8f493c;
+  font: 16px/1.6 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); }
+main { width: min(1050px, 100% - 2rem); margin: 2rem auto 4rem; }
+a { color: #145b51; text-underline-offset: 3px; }
+header { padding-block: .5rem 2rem; border-bottom: 1px solid var(--line); margin-bottom: 1.45rem; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.08; font-weight: 500; margin: .6rem 0; }
+h1 { font-size: clamp(2.8rem, 8vw, 5.1rem); letter-spacing: -.045em; max-width: 20ch; }
+h2 { font-size: clamp(1.55rem, 4vw, 2.4rem); }
+h3 { font-size: 1.05rem; margin-bottom: .35rem; }
+p { margin: .5rem 0 .75rem; }
+.intro { max-width: 64ch; font-size: 1.12rem; }
+.time, .hint, figcaption { color: var(--muted); font-size: .94rem; }
+nav, .controls { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .85rem; }
+header nav { margin-top: 1rem; }
+.lab { margin: 1rem 0; background: var(--card); padding: clamp(1rem, 4vw, 1.8rem); border: 1px solid var(--line); border-radius: 12px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 1.3rem; align-items: start; }
+figure { min-width: 0; margin: .55rem 0; }
+canvas { width: 100%; height: auto; display: block; background: #f9fbf6; border: 1px solid var(--line); border-radius: 8px; }
+figcaption { padding-top: .35rem; }
+fieldset { min-width: 0; margin: .75rem 0; border: 1px solid var(--line); border-radius: 8px; padding: .55rem .8rem; }
+legend { font-weight: 650; padding: 0 .3rem; }
+label.choice { display: flex; align-items: baseline; gap: .55rem; border-radius: 4px; margin: .18rem 0; padding: .2rem; }
+label.choice:has(:checked) { background: #deeee4; }
+input { accent-color: var(--accent); }
+button {
+  cursor: pointer; font: inherit; border: 1px solid var(--accent); color: white;
+  background: var(--accent); border-radius: 6px; padding: .45rem .8rem; margin: .28rem 0;
+}
+select, input[type=number] { font: inherit; color: var(--ink); border: 1px solid var(--line); padding: .35rem; border-radius: 5px; background: #fffef8; }
+input[type=number] { width: 8rem; }
+select:focus-visible { outline: 3px solid #bd6a26; outline-offset: 2px; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #bd6a26; outline-offset: 2px; }
+.reveal { border-top: 1px solid var(--line); margin: 1rem 0 0; padding: .7rem 0 0; }
+.math { background: #eaf1e7; border-radius: 6px; padding: .55rem .75rem; font-variant-numeric: tabular-nums; }
+.result { font-weight: 650; }
+.result.missed { color: var(--warn); }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: .33rem .55rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: .9rem; }
+td { font-size: .94rem; }
+textarea { width: 100%; padding: .55rem; color: var(--ink); border: 1px solid var(--line); border-radius: 5px; font: inherit; }
+[hidden] { display: none !important; }
+@media (max-width: 740px) { .split { grid-template-columns: 1fr; } main { margin-top: 1rem; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a href="https://aleph-alpha.io/review-round2/ml-checks/index.html">ML reviews on Aleph</a>
+  <h1>From scores to probabilities</h1>
+  <p class="intro">The lab’s perceptron could flag a sensor reading. The lab now wants to know how strongly the model expects a fault, so it can decide which readings to inspect first.</p>
+  <p class="time">Logistic regression · About 40 minutes</p>
+  <nav aria-label="Lesson sections"><a href="#sigmoid">The sigmoid</a><a href="#odds">Odds and log odds</a><a href="#coefficients">Read a coefficient</a><a href="#compare">Compare training rules</a><a href="#check">Independent check</a></nav>
+</header>
+<section class="lab" id="sigmoid">
+  <h2>Turn a score into a probability</h2>
+  <div class="split">
+    <div>
+      <p>Keep the familiar linear score <strong>z = w·x + b</strong>. The <strong>sigmoid</strong> converts any finite score into a probability strictly between 0 and 1.</p>
+      <p class="math">p = σ(z) = 1 / (1 + e<sup>−z</sup>)</p>
+      <p>Try substituting 0 and 1. Use e<sup>0</sup> = 1 and e<sup>−1</sup> ≈ 0.368.</p>
+      <div id="predict-sigmoid"></div>
+      <div class="reveal" id="answer-sigmoid" hidden>
+        <p class="math">σ(0) = 1/2 = 0.5. σ(1) = 1/(1 + e<sup>−1</sup>) ≈ 0.731.</p>
+        <div id="predict-slope"></div>
+        <div class="reveal" id="answer-slope" hidden>
+          <p class="math" id="slope-comparison"></p>
+          <p>The sigmoid climbs fastest near z = 0 and flattens near probabilities 0 and 1. Its slope is <strong>p(1 − p)</strong>. At z = 0 it is 0.25. At z = 1 it is about 0.197.</p>
+          <details><summary>Why is the slope largest at the center?</summary><p>Differentiating gives e<sup>−z</sup>/(1 + e<sup>−z</sup>)² = p(1 − p). This equals 0.25 − (p − 0.5)², which is largest at p = 0.5.</p></details>
+          <p>Move the slider to compare the tangent at 0, 1, and 4. Explain why adding one point to an already high score has little effect on probability.</p>
+        </div>
+      </div>
+    </div>
+    <figure>
+      <canvas id="curve" width="540" height="390" role="img"></canvas>
+      <figcaption id="curve-caption">Reveal your prediction to plot the sigmoid.</figcaption>
+      <div id="curve-controls" class="controls" hidden>
+        <label for="score-slider">Linear score z</label>
+        <input id="score-slider" type="range" min="-6" max="6" step="0.25" value="0">
+        <output id="curve-value" for="score-slider" aria-live="polite"></output>
+      </div>
+    </figure>
+  </div>
+</section>
+<section class="lab" id="odds">
+  <h2>Read probability on three scales</h2>
+  <p>Suppose three out of four comparable readings turn out to be faulty. Probability compares faults with <em>all</em> readings. Odds compare faults with readings that are fine.</p>
+  <div id="predict-odds"></div>
+  <div class="reveal" id="answer-odds" hidden>
+    <div class="table-wrap"><table aria-label="Three scales for the same prediction">
+      <thead><tr><th scope="col">Probability p</th><th scope="col">Odds o</th><th scope="col">Log odds z</th></tr></thead>
+      <tbody><tr><td>3/4 = 0.75</td><td>3/1 = 3</td><td>ln(3) ≈ 1.099</td></tr></tbody>
+    </table></div>
+    <p class="math">p → odds = p/(1 − p) → log odds = ln(odds).<br>z → odds = e<sup>z</sup> → p = odds/(1 + odds).</p>
+    <p>Here ln is the natural logarithm. The probability-to-log-odds transform is called the <strong>logit</strong>. In logistic regression the linear score z represents log odds. At p = 0.5 the odds are even (1 to 1) and the log odds are zero. A negative log-odds value means the positive outcome is less likely than the negative outcome.</p>
+    <div id="predict-transform"></div>
+    <div class="reveal" id="answer-transform" hidden>
+      <p>Start with log odds ln(1/4). Exponentiating gives odds 1/4, so the probability is (1/4)/(1 + 1/4) = 1/5 = 0.20. Check it in the calculator, then try reversing the conversion.</p>
+      <form id="transform" class="controls">
+        <label for="scale">Start with</label>
+        <select id="scale" name="scale">
+          <option value="probability">Probability</option><option value="odds">Odds</option><option value="logodds">Log odds</option>
+        </select>
+        <label for="transform-value">Value</label>
+        <input id="transform-value" name="value" type="number" required step="any" value="0.2">
+        <button type="submit">Convert all three ways</button>
+      </form>
+      <p id="transformed" class="math" role="status"></p>
+      <p>Use a probability between 0 and 1 for finite log odds. At 0 and 1, the log odds tend to negative and positive infinity respectively.</p>
+    </div>
+  </div>
+</section>
+<section class="lab" id="coefficients">
+  <h2>What does one extra unit of a feature do?</h2>
+  <p>The weight of one sensor feature is ln(2). Hold all other features fixed. Increasing this feature by one adds ln(2) to the log odds.</p>
+  <div id="predict-coefficient"></div>
+  <div class="reveal" id="answer-coefficient" hidden>
+    <p>Adding ln(2) to z gives e<sup>z + ln(2)</sup> = 2e<sup>z</sup>. The odds double. The probability change depends on where you started.</p>
+    <div class="table-wrap"><table aria-label="Effect of the same coefficient at two starting probabilities">
+      <thead><tr><th scope="col">Starting probability</th><th scope="col">Starting odds</th><th scope="col">New odds</th><th scope="col">New probability</th></tr></thead>
+      <tbody id="coefficient-table"></tbody>
+    </table></div>
+    <p>Before checking in the calculator, predict which probability you reach if even odds double.</p>
+  </div>
+</section>
+<section class="lab" id="compare">
+  <h2>What did we gain over the perceptron?</h2>
+  <p>With the same weights and bias, a positive score is exactly a sigmoid probability above 0.5. Both models have the same decision boundary <strong>z = 0</strong> at these cutoffs. The sigmoid changes the output scale and preserves the score ranking.</p>
+  <p>The lab confirms an example really is faulty. Both models give it a raw score of 1, so both flag it. The logistic model assigns about 0.731 probability to a fault.</p>
+  <div id="predict-training"></div>
+  <div class="reveal" id="answer-training" hidden>
+    <div class="controls">
+      <label for="compare-score">Current score</label>
+      <select id="compare-score"><option value="1">1</option><option value="3">3</option><option value="-1">−1</option></select>
+      <label for="actual">True label</label>
+      <select id="actual"><option value="1">Fault (1)</option><option value="0">Clear (0)</option></select>
+      <button id="step-update" type="button">Compare one training step</button>
+    </div>
+    <p id="training-result" class="math" role="status"></p>
+    <p>The perceptron updates on a wrong sign or a tie in our convention. Logistic regression fits probabilities by minimizing <strong>log loss</strong>, also called binary cross-entropy. For a positive example the loss is −ln(p). For a negative example it is −ln(1 − p). A confident wrong prediction costs more than a cautious one.</p>
+    <p>In this demo we update only the bias, with step size 1. Logistic log loss has slope <strong>p − y</strong> with respect to the score, so the update adds y − p to the bias. With y = 1 and a finite score, there is still a training signal even on the correct side.</p>
+    <p>Compare z = 1 and z = 3 while keeping the true label at 1. Explain which example moves the logistic bias more and why. These probability estimates can be checked against observed fault rates on held-out readings.</p>
+    <details>
+      <summary>Connect this to the threshold lesson</summary>
+      <p>A probability cutoff of 0.8 is a score cutoff of ln(0.8/0.2) = ln(4) ≈ 1.386. Converting from scores to probabilities preserves ranking, so the same model has the same ROC AUC on the two scales. To keep the same alerts, convert the cutoff too.</p>
+    </details>
+  </div>
+</section>
+<section class="lab" id="check">
+  <h2>Try it without the examples</h2>
+  <p>Write the intermediate odds or signed score on paper. Submit all six answers together to see the explanations.</p>
+  <form id="check-form">
+    <div id="check-items"></div>
+    <button id="check-submit" type="submit" disabled>Check my answers</button>
+  </form>
+  <section id="feedback" hidden></section>
+  <div id="reflect" hidden>
+    <h3>One sentence to keep</h3>
+    <label for="note">Which conversion would you check on a new example, and what would you do first?</label>
+    <textarea id="note" rows="3"></textarea>
+    <button id="export" type="button">Download notes for the next review</button>
+    <p class="hint" id="storage-note" role="status">Your answers and notes stay in this browser.</p>
+  </div>
+</section>
+<noscript>Enable JavaScript to run the experiments and check your answers.</noscript>
+</main>
+<script id="logistic-core">
+function sigmoid(z) {
+  return z>=0 ? 1/(1+Math.exp(-z)) : Math.exp(z)/(1+Math.exp(z));
+}
+const slope = z => sigmoid(z)*sigmoid(-z);
+
+function scales(kind, value) {
+  if (!Number.isFinite(value)) return null;
+  if (kind==="probability" && (value<=0 || value>=1)) return null;
+  if (kind==="odds" && value<=0) return null;
+  const logodds=kind==="logodds" ? value : kind==="odds" ? Math.log(value) : Math.log(value)-Math.log1p(-value);
+  return {probability:sigmoid(logodds),odds:Math.exp(logodds),logodds};
+}
+
+function oneStep(z,y) {
+  const p=sigmoid(z);
+  const signedLabel=2*y-1;
+  return {p, perceptron:z+(signedLabel*z<=0 ? signedLabel : 0), logistic:z+y-p};
+}
+
+const checks = [
+  {id:"negative-score",skill:"Evaluate the sigmoid",prompt:"What is σ(−1) approximately?",
+    choices:["0.731","0.269","−0.731"],answer:1,
+    why:"σ(−1)=1/(1+e)≈0.269. Opposite scores give probabilities that add to 1."},
+  {id:"slope-max",skill:"Find where the curve is steepest",prompt:"At which raw score is the sigmoid slope largest?",
+    choices:["0","2","−3"],answer:0,why:"The slope p(1−p) is largest when p=0.5, which occurs at z=0."},
+  {id:"to-odds",skill:"Convert probability to log odds",prompt:"A reading has model probability 0.8. What are its odds and log odds?",
+    choices:["Odds 0.8 and log odds ln(0.8).","Odds 5 and log odds ln(5).","Odds 4 and log odds ln(4)."],answer:2,
+    why:"The odds are 0.8/0.2=4. Taking the natural logarithm gives ln(4)."},
+  {id:"from-logit",skill:"Convert log odds back to probability",prompt:"A raw score is ln(1/3). What probability does it represent?",
+    choices:["1/3","1/4","3/4"],answer:1,why:"Exponentiating gives odds 1/3. Divide by 1+1/3 to get 1/4."},
+  {id:"coefficient",skill:"Interpret an odds multiplier",prompt:"A feature with coefficient ln(2) rises by one unit, with the others fixed. The original probability is 0.60. What is the new probability?",
+    choices:["0.75","0.90","1.20"],answer:0,
+    why:"Starting odds are 0.60/0.40=1.5. Double them to 3, then convert to 3/(1+3)=0.75."},
+  {id:"training",skill:"Compare training signals",prompt:"A positive example has raw score 2. With the same weights, what do the standard perceptron and logistic log-loss rules do here?",
+    choices:["Neither has a training signal because the predicted class is correct.","Both use the same update whenever the score is positive.","The perceptron leaves the state alone. Logistic log loss still gives a nonzero update."],answer:2,
+    why:"The sign is correct, so the perceptron skips. Logistic regression assigns σ(2)≈0.881, and with y=1 the score gradient p−y is still negative."}
+];
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const storageKey="aleph.ml-logistic-regression.v1";
+const number=value=>Number.isFinite(value)
+  ? ((Math.abs(value)>=1e5 || (value!==0 && Math.abs(value)<0.001)) ? value.toExponential(3) : Number(value.toFixed(3)).toString().replace(/^-/, "−"))
+  : "∞";
+const fixed=value=>value.toFixed(3).replace(/^-/, "−");
+let record={predictions:{},check:null,note:""};
+try {record={...record,...JSON.parse(localStorage.getItem(storageKey) || "{}")};}
+catch {}
+function save() {
+  try {localStorage.setItem(storageKey,JSON.stringify(record));}
+  catch {$("storage-note").textContent="This browser could not save your work. Download your notes before closing the page.";}
+}
+function node(tag, content, className) {
+  const element=document.createElement(tag);
+  if (content!==undefined) element.textContent=content;
+  if (className) element.className=className;
+  return element;
+}
+function choices(question,name,selected) {
+  const field=node("fieldset");
+  field.append(node("legend",question.prompt));
+  question.choices.forEach((choice,i)=>{
+    const label=node("label",undefined,"choice"),input=node("input");
+    input.type="radio"; input.name=name; input.value=String(i); input.required=i===0; input.checked=i===selected;
+    label.append(input,node("span",choice));
+    field.append(label);
+  });
+  return field;
+}
+function prediction(id,question,onReveal=()=>{}) {
+  const form=node("form"),field=choices(question,id,record.predictions[id]);
+  const button=node("button",question.button);
+  button.type="submit";
+  const result=node("p","","result");
+  result.setAttribute("aria-live","polite");
+  form.append(field,button,result);
+  $(id).append(form);
+  function reveal(answer) {
+    field.disabled=true; button.hidden=true;
+    result.textContent=answer===question.answer?"Correct.":"You chose “"+question.choices[answer]+"”";
+    result.classList.toggle("missed",answer!==question.answer);
+    $(id.replace("predict-","answer-")).hidden=false;
+    onReveal();
+  }
+  form.addEventListener("submit",event=>{
+    event.preventDefault();
+    const value=new FormData(form).get(id);
+    if (value===null || record.predictions[id]!==undefined) return;
+    record.predictions[id]=Number(value); save(); reveal(Number(value));
+  });
+  if (record.predictions[id]!==undefined) reveal(record.predictions[id]);
+}
+
+const canvas=$("curve"), ctx=canvas.getContext("2d");
+let showCurve=false, showTangent=false;
+function plot() {
+  const left=58, right=512, top=25, bottom=332;
+  const x=z=>left+(z+6)/12*(right-left);
+  const y=p=>bottom-p*(bottom-top);
+  const z=$("score-slider").valueAsNumber, p=sigmoid(z), gradient=slope(z);
+  function line(a,b,c,d) {
+    ctx.beginPath(); ctx.moveTo(a,b); ctx.lineTo(c,d); ctx.stroke();
+  }
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#fbfdf8";
+  ctx.fillRect(left,top,right-left,bottom-top);
+  ctx.font="14px system-ui";
+  ctx.lineWidth=1;
+  for (let tick=0;tick<=4;tick++) {
+    const value=tick/4;
+    ctx.strokeStyle=tick===2?"#8da7a0":"#d3ddd5";
+    line(left,y(value),right,y(value));
+    ctx.fillStyle="#435963";
+    ctx.fillText(number(value),16,y(value)+4);
+  }
+  for (let tick=-6;tick<=6;tick+=2) {
+    ctx.strokeStyle=tick===0?"#8da7a0":"#d3ddd5";
+    line(x(tick),top,x(tick),bottom);
+    ctx.fillStyle="#435963";
+    ctx.fillText(number(tick),x(tick)-7,bottom+22);
+  }
+  ctx.fillStyle="#182f2c";
+  ctx.fillText("p",left-12,top-7);
+  ctx.fillText("Linear score z",right-90,bottom+43);
+  if (!showCurve) {
+    canvas.setAttribute("aria-label","Probability axes. Reveal your prediction to draw the sigmoid.");
+    return;
+  }
+  ctx.beginPath();
+  for (let i=0;i<=180;i++) {
+    const value=-6+12*i/180;
+    if (i===0) ctx.moveTo(x(value),y(sigmoid(value)));
+    else ctx.lineTo(x(value),y(sigmoid(value)));
+  }
+  ctx.lineWidth=3; ctx.strokeStyle="#176759"; ctx.stroke();
+  if (showTangent) {
+    ctx.save(); ctx.beginPath(); ctx.rect(left,top,right-left,bottom-top); ctx.clip();
+    ctx.lineWidth=2; ctx.strokeStyle="#ae5324";
+    line(x(z-1.4),y(p-1.4*gradient),x(z+1.4),y(p+1.4*gradient));
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.fillStyle="#182f2c"; ctx.arc(x(z),y(p),5,0,2*Math.PI); ctx.fill();
+  $("curve-value").value=`p = ${fixed(p)}${showTangent?" · Slope "+fixed(gradient):""}`;
+  canvas.setAttribute("aria-label",`Sigmoid curve. At score ${number(z)}, probability is ${fixed(p)}${showTangent?" and the slope is "+fixed(gradient):""}.`);
+}
+$("score-slider").addEventListener("input",plot);
+plot();
+prediction("predict-sigmoid",{
+  prompt:"What are σ(0) and σ(1), in that order?",
+  choices:["0 and 1","0.5 and about 0.731","0.5 and about 0.269"],answer:1,button:"Plot the sigmoid"
+},()=>{
+  showCurve=true; $("curve-controls").hidden=false;
+  $("curve-caption").textContent="The dot shows the probability at the selected score.";
+  plot();
+});
+prediction("predict-slope",{
+  prompt:"Which one-point increase in score changes the probability more?",
+  choices:["From 0 to 1.","From 3 to 4.","Both change it by the same amount."],answer:0,button:"Compare the changes and slopes"
+},()=>{
+  showTangent=true;
+  $("slope-comparison").textContent=`From 0 to 1, p rises by ${fixed(sigmoid(1)-sigmoid(0))}. From 3 to 4, it rises by ${fixed(sigmoid(4)-sigmoid(3))}.`;
+  $("curve-caption").textContent="The orange tangent shows the local slope at the dot.";
+  plot();
+});
+
+prediction("predict-odds",{
+  prompt:"If three out of four readings have a fault, what are the odds of a fault?",
+  choices:["3 to 4","1 to 3","3 to 1"],answer:2,button:"Show probability, odds and log odds"
+});
+let converted=scales("probability",0.2);
+function convert(event) {
+  event?.preventDefault();
+  const kind=$("scale").value, value=$("transform-value").valueAsNumber;
+  const next=scales(kind,value);
+  if (!next) {
+    $("transformed").textContent=kind==="probability"?"Enter a probability strictly between 0 and 1."
+      :kind==="odds"?"Enter positive odds.":"Enter a finite log-odds value.";
+    return;
+  }
+  converted=next;
+  const roundedEdge=converted.probability===1 || converted.probability===0;
+  const probability=roundedEdge ? "approximately "+converted.probability
+    : converted.probability<0.001 || converted.probability>0.999 ? converted.probability.toPrecision(6) : number(converted.probability);
+  const odds=converted.odds===0?"approximately 0":number(converted.odds);
+  $("transformed").textContent=`Probability ${probability} · Odds ${odds} · Log odds ${number(converted.logodds)}`;
+}
+$("transform").addEventListener("submit",convert);
+$("scale").addEventListener("change",()=>{
+  const previous=converted[$("scale").value];
+  $("transform-value").value=Number.isFinite(previous)?String(previous):"";
+  if (Number.isFinite(previous)) convert();
+});
+prediction("predict-transform",{
+  prompt:"A reading has log odds ln(1/4). What is its probability?",
+  choices:["0.20","0.25","0.75"],answer:0,button:"Convert back to probability"
+},()=>convert());
+
+prediction("predict-coefficient",{
+  prompt:"Does increasing that feature by one double the odds or double the probability?",
+  choices:["It doubles the probability.","It doubles the odds.","It adds 2 to the log odds."],
+  answer:1,button:"Compare two starting probabilities"
+},()=>{
+  $("coefficient-table").replaceChildren(...[0.25,0.75].map(p=>{
+    const start=scales("probability",p);
+    const end=scales("logodds",start.logodds+Math.log(2));
+    const row=node("tr");
+    row.append(...[p,start.odds,end.odds,end.probability].map(value=>node("td",number(value))));
+    return row;
+  }));
+});
+
+function compare() {
+  const z=Number($("compare-score").value), y=Number($("actual").value);
+  const step=oneStep(z,y);
+  const perceptron=step.perceptron===z?"Perceptron keeps z at "+number(z):"Perceptron moves z to "+number(step.perceptron);
+  $("training-result").textContent=`Starting p = ${fixed(step.p)}. ${perceptron}. Logistic log loss moves z to ${fixed(step.logistic)}.`;
+}
+$("step-update").onclick=compare;
+prediction("predict-training",{
+  prompt:"What happens if each model trains on that correctly flagged reading?",
+  choices:["Both leave their parameters alone.","The perceptron skips it. Logistic regression still has a training signal.","Both change the score by the same amount."],
+  answer:1,button:"Compare the training rules"
+},compare);
+
+const form=$("check-form");
+$("check-items").append(...checks.map(question=>choices(question,question.id)));
+$("check-submit").disabled=false;
+function feedback(focus=false) {
+  form.hidden=true; $("feedback").hidden=false; $("reflect").hidden=false;
+  const total=checks.filter(question=>record.check[question.id]===question.answer).length;
+  const title=node("h3",`${total} of ${checks.length} correct`);
+  title.tabIndex=-1;
+  $("feedback").replaceChildren(title,...checks.map(question=>{
+    const response=record.check[question.id], correct=response===question.answer;
+    const article=node("article",undefined,"reveal");
+    article.append(node("strong",question.skill),node("p",
+      correct?"Correct. "+question.why:`You chose “${question.choices[response]}”. ${question.why}`,
+      correct?"":"result missed"));
+    return article;
+  }));
+  $("note").value=record.note;
+  if (focus) title.focus();
+}
+form.addEventListener("submit",event=>{
+  event.preventDefault();
+  if (record.check) return;
+  record.check=Object.fromEntries([...new FormData(form)].map(([id,value])=>[id,Number(value)]));
+  save(); feedback(true);
+});
+$("note").addEventListener("input",event=>{record.note=event.target.value;save();});
+$("export").onclick=()=>{
+  const report={lesson:"logistic-regression",predictions:record.predictions,check:checks.map(question=>({
+    id:question.id,skill:question.skill,answer:record.check[question.id],correct:record.check[question.id]===question.answer
+  })),note:record.note.trim()};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"}));
+  const link=node("a"); link.href=url; link.download="aleph-logistic-regression-review.json"; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+if (record.check) feedback();
+</script>
+</body>
+</html>
