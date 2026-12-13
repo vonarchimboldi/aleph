@@ -1,0 +1,70 @@
+:root {
+  color-scheme: light;
+  --paper: #f0f4ec;
+  --surface: #fffefb;
+  --ink: #18332f;
+  --muted: #46625a;
+  --line: #cbdacf;
+  --green: #17685c;
+  --orange: #a04b26;
+  --soft: #e6efe7;
+  font: 16px/1.58 system-ui,sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); }
+main { width: min(1120px, 100% - 2rem); margin: 2rem auto 4rem; }
+a { color: #0b6353; text-underline-offset: .2em; }
+.page-header { padding: .5rem 0 1.8rem; }
+h1,h2 { font-family: Georgia,serif; font-weight: 500; line-height: 1.1; }
+h1 { font-size: clamp(2.45rem,6.4vw,4.9rem); letter-spacing: -.045em; margin: .55rem 0; max-width: 16ch; }
+h2 { margin: 0 0 .6rem; font-size: clamp(1.63rem,4vw,2.45rem); letter-spacing: -.025em; }
+p { margin: .5rem 0 .75rem; }
+.intro { max-width: 65ch; font-size: clamp(1rem,2.6vw,1.18rem); }
+.muted,figcaption { font-size: .91rem; color: var(--muted); }
+nav,.controls,.legend { display: flex; gap: .5rem .95rem; align-items: center; flex-wrap: wrap; }
+nav { margin-top: .85rem; }
+.lab { margin-bottom: 1.1rem; padding: clamp(.85rem,3vw,1.8rem); border: 1px solid var(--line); background: var(--surface); border-radius: 14px; scroll-margin-top: 1rem; }
+.lab-grid,.probe-box { display: grid; grid-template-columns: minmax(0,1.32fr) minmax(0,1fr); gap: clamp(.85rem,2.5vw,1.6rem); align-items: start; }
+figure { min-width: 0; margin: .65rem 0; }
+canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 10px; background: #fbfcf7; }
+.legend,figcaption { margin-top: .5rem; }
+.key { display: inline-flex; align-items: center; gap: .35rem; }
+.key::before { content: ""; width: .65rem; height: .65rem; border: 2px solid currentColor; display: inline-block; }
+.positive::before { background: var(--green); color: var(--green); transform: rotate(45deg) scale(.72); }
+.negative::before { background: #e9a27b; color: var(--orange); border-radius: 50%; }
+.probe::before { border-radius: 50%; color: #273359; }
+button,select { font: inherit; border-radius: .5rem; border: 1px solid var(--green); }
+button { cursor: pointer; background: var(--green); color: #fff; padding: .45rem .72rem; margin: .2rem 0; }
+button.secondary,button.quiet { color: var(--green); background: #f7fbf5; }
+button.quiet { border-color: var(--line); }
+button:disabled { opacity: .55; cursor: default; }
+input { accent-color: var(--green); }
+input[type=range] { display: block; width: min(100%,38rem); margin: .1rem 0 .65rem; }
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible { outline: 3px solid #b36924; outline-offset: 2px; }
+select { color: var(--ink); background: var(--surface); padding: .2rem .4rem; margin-left: .2rem; }
+.select-label { display: block; margin: .45rem 0; font-size: .9rem; }
+fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; margin: .65rem 0; padding: .5rem .75rem; }
+legend { font-weight: 650; padding: 0 .2rem; }
+.choice { display: flex; align-items: baseline; gap: .5rem; margin: .16rem 0; }
+.choice input { flex: none; }
+.answer { background: var(--soft); padding: .45rem .65rem; border-radius: 6px; margin: .15rem 0 .55rem; }
+.numbers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: .7rem 0; background: var(--soft); border-radius: 8px; padding: .45rem; gap: .45rem; }
+.numbers div { min-width: 0; padding: .2rem .3rem; }
+.numbers dt { color: var(--muted); font-size: .79rem; }
+.numbers dd { margin: 0; font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+details { border-top: 1px solid var(--line); margin-top: .85rem; padding-top: .55rem; }
+summary { cursor: pointer; font-weight: 650; }
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th,td { padding: .32rem .5rem; text-align: left; border-bottom: 1px solid var(--line); }
+th { font-size: .91rem; }
+.formula,.probe-box { background: #eaf1e8; border-radius: 8px; padding: .6rem .78rem; }
+.formula { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.probe-box { margin-top: .75rem; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.probe-box output,.threshold output { font-weight: 650; }
+.probe-box .formula { padding-inline: 0; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  main { margin-top: .8rem; }
+  .lab-grid,.probe-box { grid-template-columns: minmax(0,1fr); }
+}

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aleph · Fit a logistic regression model</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <a href="./index.html">ML lessons and reviews</a>
+    <h1>Fit a logistic regression model</h1>
+    <p class="intro">Can two petal measurements tell us which species an iris belongs to? Fit a model on real flower measurements, then see what breaks when the labels form an XOR pattern.</p>
+    <p class="muted">About 45 minutes. <a href="./logistic-regression.html">Review sigmoid, odds and logits</a> if you need them.</p>
+    <nav aria-label="Lesson sections">
+      <a href="#fit">Fit the model</a><a href="#interpret">Read the coefficients</a><a href="#boundary">Move the boundary</a><a href="#xor">Try XOR</a>
+    </nav>
+  </header>
+
+  <section id="fit" class="lab">
+    <h2>Can you separate the flowers?</h2>
+    <p>Each point is one flower. The model must estimate the probability of <em>Iris virginica</em> from petal length and width. The other class is <em>Iris versicolor</em>. Sketch a line that would make few mistakes. Where do the two classes overlap?</p>
+    <div class="lab-grid">
+      <figure>
+        <canvas id="iris-plot" width="720" height="450" role="img" aria-label="Training flowers by petal length and width"></canvas>
+        <figcaption class="legend">
+          <span class="key positive">Virginica</span><span class="key negative">Versicolor</span><span class="key probe">Your flower</span>
+        </figcaption>
+        <p id="iris-description" class="muted"></p>
+      </figure>
+      <div class="activity">
+        <div id="start-question"></div>
+        <div class="controls">
+          <button id="one-step" type="button">Take one gradient step</button>
+          <button id="fit-model" class="secondary" type="button">Fit to convergence</button>
+          <button id="reset-model" class="quiet" type="button">Reset</button>
+        </div>
+        <label class="select-label" for="step-size">Learning rate for one step
+          <select id="step-size"><option value=".05">0.05</option><option value=".4" selected>0.4</option><option value="1">1</option><option value="20">20</option></select>
+        </label>
+        <dl class="numbers">
+          <div><dt>Updates</dt><dd id="updates">0</dd></div>
+          <div><dt>Training log loss</dt><dd id="loss"></dd></div>
+          <div><dt>Correct at this cutoff</dt><dd id="train-correct"></dd></div>
+        </dl>
+        <p id="fit-status" class="muted" role="status">Take one step and inspect the gradient before running the full fit.</p>
+        <label id="zoom-label" class="muted" hidden><input id="zoom-loss" type="checkbox"> Show the first 30 updates</label>
+        <figure>
+          <canvas id="loss-chart" width="590" height="210" role="img" aria-label="Training loss per update"></canvas>
+          <figcaption>Mean log loss per update.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <details>
+      <summary>Inspect the gradient and verify one step by hand</summary>
+      <p>Start with all weights and bias at zero. Each row gives a probability <strong>p</strong>, an observed label <strong>y</strong>, and a score gradient <strong>p − y</strong>. The bias gets the average of p − y. Each weight gets the average of (p − y) times its feature. For each parameter, subtract the learning rate times its gradient.</p>
+      <p>The optimizer uses standardized features. It subtracts each training mean and divides by its training standard deviation. The numbers below are for the next update. To reproduce the first step, reset the model and use the 0.4 learning rate.</p>
+      <div class="table-wrap"><table id="gradient-table">
+        <thead><tr><th scope="col">Parameter</th><th scope="col">Current value</th><th scope="col">Mean gradient</th><th scope="col">After one step</th></tr></thead><tbody></tbody>
+      </table></div>
+      <p id="row-example" class="formula"></p>
+      <p>Log loss charges −ln(p) for a true virginica and −ln(1 − p) for a true versicolor. The optimizer works on the probabilities directly. Accuracy counts the decisions made at a cutoff. Can a step lower log loss while accuracy stays the same?</p>
+      <div id="loss-question"></div>
+    </details>
+  </section>
+
+  <section id="interpret" class="lab">
+    <h2>Read the fitted coefficients</h2>
+    <p>The formula below uses centimeters again. Each coefficient is the change in <strong>log odds</strong> per centimeter when the other measurement stays fixed. A 0.1 cm increase multiplies the odds by <strong>exp(0.1 × coefficient)</strong>.</p>
+    <p id="equation" class="formula"></p>
+    <div class="table-wrap"><table id="coefficient-table">
+      <thead><tr><th scope="col">Feature</th><th scope="col">Change in log odds per cm</th><th scope="col">Odds multiplier for +0.1 cm</th></tr></thead><tbody></tbody>
+    </table></div>
+    <div class="probe-box">
+      <div>
+        <label for="petal-length">Your flower’s petal length <output id="petal-length-value" for="petal-length"></output></label>
+        <input id="petal-length" type="range" min="3" max="7" step=".1" value="5">
+        <label for="petal-width">Your flower’s petal width <output id="petal-width-value" for="petal-width"></output></label>
+        <input id="petal-width" type="range" min="1" max="2.5" step=".1" value="1.7">
+      </div>
+      <div>
+        <p id="probe-result" class="formula" role="status"></p>
+        <p id="odds-comparison"></p>
+      </div>
+    </div>
+    <div id="coefficient-question"></div>
+    <p>Petal length and width tend to move together, so a change with the other held fixed can describe a flower unlike many in this sample. Treat the coefficient as a conditional contrast from this model. The fitted probability is a model estimate. Inspect the observed range before extrapolating.</p>
+  </section>
+
+  <section id="boundary" class="lab">
+    <h2>Move the cutoff. What actually changes?</h2>
+    <p>At a cutoff of 0.5, the boundary is where the logit equals 0. Predict what changing the cutoff to 0.8 does before moving the slider. Watch the colored regions update while the same flower stays selected.</p>
+    <div class="lab-grid">
+      <figure>
+        <canvas id="boundary-plot" width="650" height="400" role="img" aria-label="How the flower decision boundary changes with the probability cutoff"></canvas>
+        <figcaption>Green predicts virginica. Orange predicts versicolor. The crosshair marks your flower.</figcaption>
+      </figure>
+      <div class="threshold">
+        <label for="cutoff">Predict virginica at or above <output id="cutoff-value" for="cutoff">0.50</output></label>
+        <input id="cutoff" type="range" min=".05" max=".95" step=".01" value=".5">
+        <p id="boundary-note" class="formula"></p>
+        <p id="boundary-probe" role="status"></p>
+        <div id="threshold-question"></div>
+      </div>
+    </div>
+    <p>Set a cutoff using the training plot first. Then check it on the 20 held-out flowers. The holdout did not fit the scaler or weights. If you adjust the cutoff after seeing these results, use a fresh set for a final check.</p>
+    <button id="holdout" class="secondary" type="button" aria-expanded="false" aria-controls="evaluation">Reveal the held-out flowers and results</button>
+    <div class="table-wrap" id="evaluation" hidden>
+      <table id="counts-table">
+        <thead><tr><th scope="col">Split</th><th scope="col">False alarms</th><th scope="col">Misses</th><th scope="col">Accuracy</th></tr></thead><tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="xor" class="lab">
+    <h2>Break the straight-line boundary</h2>
+    <p>Now the positive points lie on opposite corners, and the negative points lie on the other two. Try drawing one line that separates them. Would more fitting steps help? Try it before adding a feature.</p>
+    <div class="lab-grid">
+      <figure>
+        <canvas id="xor-plot" width="670" height="410" role="img" aria-label="The four XOR corners and the current model’s class regions"></canvas>
+        <figcaption class="legend"><span class="key positive">Positive</span><span class="key negative">Negative</span></figcaption>
+      </figure>
+      <div class="activity">
+        <div id="xor-question"></div>
+        <button id="fit-xor" type="button">Fit using x₁ and x₂</button>
+        <button id="add-product" class="secondary" type="button" disabled>Add x₁ × x₂ and refit</button>
+        <button id="reset-xor" class="quiet" type="button">Reset XOR</button>
+        <p id="xor-result" class="formula" role="status"></p>
+        <div id="xor-readout" class="table-wrap" hidden>
+          <table id="xor-table">
+            <thead><tr><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">x₁ × x₂</th><th scope="col">Actual</th><th scope="col">Predicted p</th></tr></thead><tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <details>
+      <summary>Why no line works for XOR</summary>
+      <p>Both diagonals have the same midpoint. For a linear score with an intercept, the average score on either diagonal equals the score at that midpoint. If both positive corners were on one side of a cutoff, the midpoint’s score would be on that side too. The negative diagonal requires the opposite. Moving the cutoff cannot fix that contradiction.</p>
+      <p>The product gives opposite signs to the two classes. Logistic regression still learns a linear score in the features it receives, but the product is nonlinear in the original coordinates. This small demo uses an L2 penalty on weights to keep them finite. On separable data without that penalty, making the weights larger can keep reducing log loss without changing the class predictions.</p>
+    </details>
+    <div id="transfer-question"></div>
+  </section>
+
+  <section class="lab">
+    <h2>Explain your result without the screen</h2>
+    <ol>
+      <li>Which operation actually learned the weights? What data did it see?</li>
+      <li>Say in words what one flower coefficient means, including what stays fixed.</li>
+      <li>Explain why shifting the cutoff moves a line and why adding an interaction can change its shape.</li>
+    </ol>
+    <p class="muted">Dataset: Fisher, R. (1936), <a href="https://archive.ics.uci.edu/dataset/53/iris">Iris, UCI Machine Learning Repository</a> (CC BY 4.0). This lesson selects the petal measurements for versicolor and virginica. It holds out every fifth observation from each species in source order, leaving 80 training flowers and 20 holdout flowers.</p>
+  </section>
+  <noscript><p>Enable JavaScript to fit the models and run the experiments.</p></noscript>
+</main>
+<script type="module" src="logistic-lab/lab.mjs?v=1"></script>
+</body>
+</html>
