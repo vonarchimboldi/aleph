@@ -1,4 +1,5 @@
 import {mockReceiptAction} from './_mock-receipts.js';
+import {browserCookie,readBrowserCookie} from './_mock-browser.js';
 
 export default async function handler(request,response) {
   response.setHeader('Cache-Control','no-store');
@@ -13,7 +14,9 @@ export default async function handler(request,response) {
     if (Buffer.byteLength(JSON.stringify(request.body ?? {})) > 16000) {
       return response.status(413).json({error:'The mock receipt is too large.'});
     }
-    return response.status(200).json(await mockReceiptAction(request.body ?? {}));
+    const {session,...result}=await mockReceiptAction(request.body??{},undefined,undefined,readBrowserCookie(request.headers.cookie));
+    if(session) response.setHeader('Set-Cookie',browserCookie(session.token,session.maxAge));
+    return response.status(200).json(result);
   } catch(error) {
     return response.status(error.status || 503).json({error:error.status ? error.message : 'Mock receipts are temporarily unavailable.'});
   }

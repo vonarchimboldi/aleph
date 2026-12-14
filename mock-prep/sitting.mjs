@@ -1,20 +1,21 @@
 import {durationMs,validNumeric} from "./mock-01/scoring.mjs";
 import {newMock,readBackup,storageKey,version} from "./model.mjs";
+import {attemptKey as keyFor,legacyToken,mockRequest,syncAttempt} from "./capture.mjs";
 
 export function startSitting({paper,paperId,title,loadTags}) {
   const $=id=>document.getElementById(id);
-  const attemptKey="aleph.mock-sitting."+paperId;
+  const attemptKey=keyFor(paperId);
   const tokenKey=attemptKey+".mentor-link";
-  let syncToken, syncing=false;
+  let syncing=false;
   function captureSyncLink() {
     const fragment=new URLSearchParams(location.hash.slice(1));
     try {
       const linked=fragment.get("sync");
       if(linked && /^[A-Za-z0-9_-]{43}$/.test(linked)) localStorage.setItem(tokenKey,linked);
-      syncToken=localStorage.getItem(tokenKey);
+
     } catch {}
     if(fragment.has("sync")) history.replaceState(history.state,"",location.pathname+location.search);
-    $("mentor-connected").hidden=!syncToken;
+    if(legacyToken(paperId)) $("mentor-connected").hidden=false;
   }
   captureSyncLink();
   let attempt=null, marker=null, fault=false, tick=Date.now(), lastShown="", editingLost=false;
@@ -230,39 +231,36 @@ export function startSitting({paper,paperId,title,loadTags}) {
   }
   async function syncReceipt() {
     if (!attempt?.finished || editingLost || syncing) return;
-    if (attempt.sharedReceipt) {
-      showSharedReceipt("Receipt and score sent to your mentor.");
-      return;
-    }
-    if (!syncToken) {
-      showSharedReceipt("This sitting is saved here. Open your mentor’s private mock link in this browser to send the receipt and score.");
+    if (attempt.answersSynced) {
+      showSharedReceipt("Your submission and score are saved in Aleph.");
       return;
     }
     const submitted=attempt;
     syncing=true;
-    showSharedReceipt("Sending the mock receipt…");
+    showSharedReceipt("Syncing your submission with Aleph…");
     try {
-      const answers={};
-      for (const question of paper) {
-        const answer=submitted.answers[question.number];
-        if (question.type==="NAT" ? validNumeric(answer) : Array.isArray(answer) && answer.length) {
-          answers[question.number]=answer;
-        }
-      }
-      const response=await fetch("/api/mock-receipts",{
-        method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,signal:AbortSignal.timeout(15000),
-        body:JSON.stringify({action:"submit",paperId,token:syncToken,attemptId:submitted.id,
-          started:submitted.started,finished:submitted.finished,answers})
-      });
-      const result=await response.json();
-      if (!response.ok) throw new Error(response.status===401?result.error:"Aleph could not receive the receipt yet.");
-      if (attempt !== submitted) return;
+      const result=await syncAttempt(paperId,submitted);
+      if (attempt!==submitted) return;
       attempt.sharedReceipt=result.receivedAt;
+      attempt.answersSynced=true;
       save();
-      showSharedReceipt("Receipt and score sent to your mentor.");
+      showSharedReceipt("Your submission and score are saved in Aleph.");
     } catch(error) {
-      if (attempt === submitted) showSharedReceipt("Saved in this browser. "+error.message,true);
+      if (attempt===submitted) showSharedReceipt("Saved in this browser. "+error.message,true);
     } finally {syncing=false;}
+  }
+  async function restoreSubmitted() {
+    try {
+      const {attempt:stored}=await mockRequest("restore",{paperId,token:legacyToken(paperId)});
+      if (!stored || attempt || fault || localStorage.getItem(attemptKey)!==null) return;
+      attempt=stored;
+      if (!save()) {attempt=null;return;}
+      render();
+      syncReceipt();
+      openRequestedLog();
+    } catch {
+      // A first-time visitor may start a new local timer without an existing Aleph account connection.
+    }
   }
   $("retry-sync").onclick=syncReceipt;
   window.addEventListener("online",syncReceipt);
@@ -334,12 +332,21 @@ export function startSitting({paper,paperId,title,loadTags}) {
         if(localStorage.getItem(storageKey)!==raw) throw Error("The mock log changed in another tab. Try again.");
         localStorage.setItem(storageKey,JSON.stringify({version,mocks:[...mocks,mock]}));
       }
-      location.href="../index.html?v=6&mock="+encodeURIComponent(attempt.id);
+      location.href="../index.html?v=7&mock="+encodeURIComponent(attempt.id);
     }catch(error){report(error.message,true);}
     finally{button.disabled=false;}
   });
   window.addEventListener("storage",event=>{
     if(event.key===attemptKey && event.newValue!==marker) {
+      try {
+        const recent=JSON.parse(event.newValue||"null");
+        if(attempt?.finished && recent?.id===attempt.id && recent.finished===attempt.finished && recent.answersSynced) {
+          attempt=recent;
+          marker=event.newValue;
+          showSharedReceipt("Your submission and score are saved in Aleph.");
+          return;
+        }
+      } catch {}
       editingLost=true;
       report("This mock changed in another tab. Reload to continue with the saved attempt.",true);
       $("exam").inert=true;
@@ -356,5 +363,13 @@ export function startSitting({paper,paperId,title,loadTags}) {
   $("start").disabled=fault;
   syncReceipt();
 
-  if (new URLSearchParams(location.search).get("review")==="1" && attempt?.finished) $("open-log").click();
+  function openRequestedLog() {
+    if(new URLSearchParams(location.search).get("review")==="1" && attempt?.finished) $("open-log").click();
+  }
+  openRequestedLog();
+  if(!attempt && !fault) void restoreSubmitted();
+  mockRequest("browser-status").then(result=>{
+    if(result.connected) $("mentor-connected").hidden=false;
+    $("sync-disconnected").hidden=result.connected||Boolean(legacyToken(paperId));
+  }).catch(()=>{});
 }

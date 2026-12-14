@@ -1,4 +1,5 @@
-import {feedbackReady} from "./feedback.mjs";
+import {mockRequest,syncSavedMocks} from "./capture.mjs";
+import {feedbackReady} from "./feedback.mjs?v=2";
 import {officialPractice} from "./remedial.mjs";
 import {mentorReceiptsPanel} from './mentor-receipts.mjs';
 import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
@@ -67,6 +68,8 @@ function mockCard(mock, progress) {
   let paperLabel = "Open paper";
   if (mock.flow === "gate-log") {
     const {gate, gateLog, gateSubmitted} = progress;
+    if(gateSubmitted) after.append(element("p",gate?.answersSynced
+      ?"Submission saved in Aleph.":"Submission saved on this browser. Sync is pending."));
     paperLabel = gateSubmitted ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
     if (gateLog) {
       actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Fill the reflection log", logLink(gateLog.id)));
@@ -161,6 +164,17 @@ export function createMockTests(root) {
     if (token !== epoch) return;
     root.replaceChildren();
     const progress = learner === mockProgressLearner ? readMockProgress(localStorage) : {};
+    if(learner===mockProgressLearner) {
+      const connection=element("section","","panel");
+      const label=element("p","Checking score sync…");
+      connection.append(label,link("Manage mock score sync","/mock-prep/connect.html"));
+      root.append(connection);
+      mockRequest("browser-status").then(({connected})=>{
+        label.textContent=connected?"This browser syncs completed mocks with Aleph automatically.":
+          "Connect this browser once to save future mock submissions in Aleph.";
+      }).catch(()=>{label.textContent="Aleph could not check score sync. You can still open a mock.";});
+      if(Object.values(progress.papers).some(paper=>paper.gateSubmitted&&!paper.gate?.answersSynced)) void syncSavedMocks();
+    }
     root.append(...entries.map(mock => mockCard(mock, progress.papers?.[mock.id] ?? {})));
     root.append(remedialSection(entries,progress,learner));
     if (learner === "user-reviewer") {
@@ -209,6 +223,7 @@ export function createMockTests(root) {
     }
   };
   window.addEventListener("focus", refresh);
+  window.addEventListener("aleph-mock-captured",refresh);
   window.addEventListener("pageshow", refresh);
   window.addEventListener("storage", event => {
     if (!event.key || mockStorageKeys.includes(event.key)) refresh();

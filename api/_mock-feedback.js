@@ -84,12 +84,12 @@ function summarizeReflection(r) {
     coverage:['covered','not-yet-covered'].includes(r.coverage)?r.coverage:'unknown'};
 }
 
-export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.now(),publicKey=REVIEW_PUBLIC_KEY}={}) {
+export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.now(),publicKey=REVIEW_PUBLIC_KEY,browserSession=null}={}) {
   assertStore();
   if(!mockKeyRow(input.paperId,1) || typeof input.attempt!=='string' ||
       !/^[a-zA-Z0-9-]{1,80}$/.test(input.attempt)) throw fail('Choose a saved timed mock.');
   if(input.adminToken) requireStudyAdmin(input,mockReceiptLearner,now,publicKey);
-  else await requireMockLink(input,now);
+  else await requireMockLink(input,now,browserSession);
   const root=keyFor(input.paperId,input.attempt);
   if(input.action==='check') return {ready:Boolean(process.env.OPENAI_API_KEY)||generate!==feedbackModel};
   if(input.action==='get') {

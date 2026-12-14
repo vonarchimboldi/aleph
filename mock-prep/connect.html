@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Connect mock results to Aleph</title>
+<link rel="stylesheet" href="mock.css">
+</head>
+<body>
+<main>
+  <nav class="tools" aria-label="Mock workspace"><a href="/#mock-tests">Mock Tests</a></nav>
+  <h1>Connect your mock results to Aleph</h1>
+  <p>Open this page in the browser where you take your mocks. Once connected, finished attempts on this browser sync automatically. Your mentor can see the scores, and you can recover submitted answers from another connected browser.</p>
+  <button id="connect" type="button" hidden>Connect this browser</button>
+  <button id="retry" type="button" hidden>Sync saved mocks now</button>
+  <button id="disconnect" class="quiet" type="button" hidden>Disconnect this browser</button>
+  <p id="connection-status" role="status"></p>
+  <noscript>Enable JavaScript to connect this browser.</noscript>
+</main>
+<script type="module" src="connect.mjs"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import {mockFeedbackPanel} from "./feedback.mjs";
+import {mockFeedbackPanel} from "./feedback.mjs?v=2";
 import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";

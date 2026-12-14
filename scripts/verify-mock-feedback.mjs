@@ -33,7 +33,7 @@ const generate=async({schema,content})=>{
   return {summary:'Retained learner trace.'};
 };
 const call=(action,payload={},options={})=>mockFeedbackAction({action,paperId,attempt,token,...payload},{generate,now,publicKey,...options});
-await assert.rejects(call('get',{token:'bad'}),/private mock link/);
+await assert.rejects(call('get',{token:'bad'}),/Connect this browser to Aleph/);
 await assert.rejects(call('get',{paperId:'gate-da-mock-01'}),/private mock link/);
 assert.equal((await call('check')).ready,true);
 const tile={questions:[2],image:'data:image/jpeg;base64,/9j/2Q==',source:'Screenshot 1, piece 1'};

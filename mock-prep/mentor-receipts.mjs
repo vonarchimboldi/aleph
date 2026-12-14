@@ -1,4 +1,4 @@
-import {sharedFeedback,renderFeedback} from "./feedback.mjs";
+import {sharedFeedback,renderFeedback} from "./feedback.mjs?v=2";
 
 const accessKey = "aleph-study-admin:user-priyanka";
 
@@ -12,13 +12,13 @@ function element(tag, text, attrs={}) {
 export function mentorReceiptsPanel(paperId, title) {
   const panel = element("section","",{class:"panel"});
   panel.append(element("h4",`${title} · Priyanka’s shared score`),
-    element("p","Send Priyanka the private link once. After she opens it in her exam browser, Aleph shares the score on submission. The same link can send a sitting that is already saved."));
+    element("p","Connect Priyanka’s exam browser once for all mocks. The connection can also sync a submitted mock already saved in that browser."));
   const file = element("input","",{type:"file",accept:".json,application/json"});
   const label = element("label","Mentor access file ");
   label.append(file);
   const actions = element("div","",{class:"mock-actions"});
   const refresh = element("button","Refresh submitted scores",{type:"button",class:"small-btn"});
-  const makeLink = element("button","Create private learner link",{type:"button",class:"small-btn"});
+  const makeLink = element("button","Create one-time browser link",{type:"button",class:"small-btn"});
   actions.append(refresh,makeLink);
   const status = element("p","",{role:"status"});
   const results = element("div","");
@@ -100,9 +100,9 @@ export function mentorReceiptsPanel(paperId, title) {
     }
     makeLink.disabled=true;
     try {
-      const {url,expiresAt}=await request("link");
+      const {url,expiresAt}=await request("browser-link");
       const field=element("input","",{type:"text",readonly:"",value:new URL(url,location.origin).href});
-      const title=element("label","Private learner link ");
+      const title=element("label","One-time link for Priyanka’s exam browser ");
       title.append(field);
       const copy=element("button","Copy link",{type:"button",class:"small-btn"});
       copy.onclick=async()=>{

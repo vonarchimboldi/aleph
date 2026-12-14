@@ -14,16 +14,16 @@ const labels={
 const questioned=new Set();
 
 function transport(paper,attempt,preferAdmin=false) {
-  let token,adminToken;
+  let token,adminToken,reviewer=false;
   try {
     token=localStorage.getItem("aleph.mock-sitting."+paper+".mentor-link");
     adminToken=sessionStorage.getItem(accessKey);
+    reviewer=sessionStorage.getItem("aleph-session")==="reviewer";
   } catch {}
   return async(action,payload={})=>{
-    if(!token && !adminToken) throw Error("Open your mentor’s private link for this mock in this browser, then return to your reflection.");
     const response=await fetch("/api/mock-feedback",{
-      method:"POST",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(100000),
-      body:JSON.stringify({action,paperId:paper,attempt,...(token && !(preferAdmin&&adminToken)?{token}:{adminToken}),...payload})
+      method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},signal:AbortSignal.timeout(100000),
+      body:JSON.stringify({action,paperId:paper,attempt,...(adminToken&&(preferAdmin||reviewer)?{adminToken}:{token}),...payload})
     });
     const result=await response.json().catch(()=>null);
     if(!response.ok) throw Error(result?.error??"Aleph could not finish this step. Retry to continue.");

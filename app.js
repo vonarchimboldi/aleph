@@ -32,6 +32,7 @@ let materialTrackerController = null;
 let materialTrackerModulePromise = null;
 let notificationsModulePromise = null;
 let mockTestsModulePromise = null;
+let mockCaptureModule = null;
 let mockTestsController = null;
 let cachedPlatinumProgressSnapshots = [];
 let cachedPlatinumSubmissionRecords = [];
@@ -137,6 +138,10 @@ if ("caches" in window) {
 window.addEventListener("hashchange", () => {
   if (mockTestsRoute() && document.body.classList.contains("is-authenticated")) showView("mock-tests");
 });
+
+window.addEventListener("online",captureLearnerMocks);
+window.addEventListener("focus",captureLearnerMocks);
+window.addEventListener("aleph-mock-captured",()=>syncMaterialTracker());
 
 applyDemoLogin();
 renderBuildState();
@@ -36984,7 +36989,7 @@ function mockTestsRoute() {
 function openMockTests(target) {
   const root = document.querySelector("#mock-tests-panel");
   const learner = state.user.id;
-  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=4");
+  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=5");
   mockTestsModulePromise.then(({createMockTests}) => {
     if (state.user.id !== learner || !document.body.classList.contains("is-authenticated") ||
         !views["mock-tests"].classList.contains("active")) return;
@@ -37247,6 +37252,13 @@ function logout() {
   applyAuthState();
 }
 
+function captureLearnerMocks() {
+  if(state.user.id!=="user-priyanka" || state.user.mustChangePassword ||
+     sessionStorage.getItem(SESSION_KEY)!==state.user.name) return;
+  mockCaptureModule ||= import("./mock-prep/capture.mjs");
+  mockCaptureModule.then(module=>module.syncSavedMocks()).catch(()=>{});
+}
+
 function applyAuthState() {
   const sessionUser = sessionStorage.getItem(SESSION_KEY);
   const signedIn = sessionUser === state.user.name;
@@ -37254,6 +37266,7 @@ function applyAuthState() {
   document.body.classList.toggle("is-authenticated", signedIn && !mustChangePassword);
   syncNotificationLearner(signedIn && !mustChangePassword ? state.user.id : null);
   syncMaterialTracker();
+  if(signedIn && !mustChangePassword) captureLearnerMocks();
   if (signedIn && !mustChangePassword && mockTestsRoute()) showView("mock-tests");
   else if (!signedIn || mustChangePassword) {
     mockTestsController?.setLearner(null);
