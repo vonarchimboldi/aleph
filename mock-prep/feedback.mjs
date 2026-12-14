@@ -1,12 +1,13 @@
 import {feedbackCache,workingForMock,attachedBeforeLock} from "./working.mjs";
 import {screenshotTiles} from "./feedback-images.mjs";
 import {validateMark} from "./model.mjs";
+import {sheetAnswers} from "./answer-sheet.mjs";
 import {officialPractice} from "./remedial.mjs";
 
 export const feedbackNoticeKey="aleph.mock-feedback-ready.v1";
 const accessKey="aleph-study-admin:user-priyanka";
 const reviewVersion="v2";
-const screenshotVersion="v1";
+const screenshotVersion="v2";
 const labels={
   concept:"Conceptual mistake",calculation:"Calculation or transcription slip",attempt:"Attempt or timing decision",
   unclear:"Cause unclear","not-yet-covered":"Not yet covered",sound:"Sound approach"
@@ -49,64 +50,81 @@ async function saveLocal(attempt,report) {
   } catch {}
 }
 
-function rowsToReview(mock,files) {
-  const attached=new Set(files.flatMap(file=>file.questions));
+async function* readExamFiles(mock,files,request,onProgress) {
+  for(const [i,file] of files.entries()) {
+    const numbered=file.questions;
+    if(!numbered.length) continue;
+    const sourceKind=attachedBeforeLock(mock,file)?"before reflection lock":"after reflection lock";
+    for await(const tile of screenshotTiles(file.blob)) {
+      onProgress(`Reading file ${i+1} of ${files.length} · page ${tile.page}, piece ${tile.index}`);
+      const source=`File ${i+1}, page ${tile.page}, piece ${tile.index} (${sourceKind})`;
+      const cacheKey=`tile:${screenshotVersion}:${mock.id}:${file.id}:${tile.page}:${tile.index}:${numbered.join("-")}`;
+      let observations=await feedbackCache(cacheKey);
+      if(!observations) {
+        ({observations}=await request("tile",{questions:numbered,source,sheet:file.wholeSheet===true,image:tile.image()}));
+        await feedbackCache(cacheKey,observations);
+      }
+      for(const observation of observations) yield {observation,source,numbered};
+    }
+  }
+}
+
+export async function readWholeSheet(mock,questions,onProgress) {
+  const request=transport(mock.paper,mock.id);
+  const {ready}=await request("check");
+  if(!ready) throw Error("The AI reader is unavailable. Your file remains attached.");
+  const files=(await workingForMock(mock.id)).filter(file=>file.wholeSheet);
+  if(!files.length) throw Error("Attach the answer sheet first.");
+  const observations=[];
+  for await(const {observation} of readExamFiles(mock,files,request,onProgress)) {
+    if(observation.finalAnswer) observations.push({number:observation.question,readability:observation.readability,answer:observation.finalAnswer});
+  }
+  return sheetAnswers(observations,questions);
+}
+
+function rowsToReview(mock,files,observed) {
+  const tagged=new Set(files.filter(file=>!file.wholeSheet).flatMap(file=>file.questions));
   return mock.rows.filter(row=>{
     const mark=mock.marked[row.number];
     if(!mark||mark.status==="void") return false;
     const {possible,earned}=validateMark(row,mark);
-    return (row.action==="answered"&&(earned<possible||row.confidence!=="sure")) || attached.has(row.number) ||
-      (row.action==="skipped" && Boolean(row.note.trim()));
+    return (row.action==="answered"&&(earned<possible||["unsure","guessing"].includes(row.confidence))) ||
+      tagged.has(row.number) || observed.has(row.number) || (row.action==="skipped" && Boolean(row.note.trim()));
   });
 }
 
 async function generateFeedback(mock,questions,key,onProgress) {
   const request=transport(mock.paper,mock.id);
-  const capability=await request("check");
-  if(!capability.ready) throw Error("The AI tutor is unavailable. Your screenshots and reflection are saved.");
-  const images=(await workingForMock(mock.id)).filter(file=>file.blob.type.startsWith("image/"));
-  const rows=rowsToReview(mock,images);
-  if(!rows.length) throw Error("Add your written approach or screenshots for a question you want reviewed.");
-  const targetNumbers=new Set(rows.map(row=>row.number));
-  const collected=new Map(rows.map(({number})=>[number,{summary:"",extra:"",unreadable:false}]));
-  for(const [i,file] of images.entries()) {
-    const numbered=file.questions.filter(n=>targetNumbers.has(n));
-    if(!numbered.length) continue;
-    const sourceKind=attachedBeforeLock(mock,file)?"before reflection lock":"after reflection lock";
-    for await(const tile of screenshotTiles(file.blob)) {
-      onProgress(`Reading screenshot ${i+1} of ${images.length} · piece ${tile.index}`);
-      const source=`Screenshot ${i+1}, piece ${tile.index} (${sourceKind})`;
-      const cacheKey=`tile:${screenshotVersion}:${mock.id}:${file.id}:${tile.index}:${numbered.join("-")}`;
-      let observations=await feedbackCache(cacheKey);
-      if(!observations) {
-        const result=await request("tile",{questions:numbered,source,image:tile.image()});
-        observations=result.observations;
-        await feedbackCache(cacheKey,observations);
-      }
-      for(const observation of observations) {
-        const targets=observation.question===0?numbered:[observation.question];
-        for(const number of targets) {
-          const evidence=collected.get(number);
-          if(!evidence) continue;
-          if(observation.question===0||observation.readability!=="clear") evidence.unreadable=true;
-          if(observation.question===0||!observation.working) continue;
-          const line=source+" · "+observation.readability+": "+observation.working;
-          if(evidence.extra.length+line.length>3100) {
-            const input={number,summary:evidence.summary,extra:evidence.extra};
-            const combineKey="combine:"+mock.id+":"+await hash(input);
-            let summary=await feedbackCache(combineKey);
-            if(!summary) {
-              ({summary}=await request("combine",input));
-              await feedbackCache(combineKey,summary);
-            }
-            evidence.summary=summary;
-            evidence.extra="";
-          }
-          evidence.extra+=(evidence.extra?"\n":"")+line;
+  const {ready}=await request("check");
+  if(!ready) throw Error("The AI tutor is unavailable. Your answer sheets and reflection are saved.");
+  const files=await workingForMock(mock.id);
+  const observed=new Set();
+  const collected=new Map(mock.rows.map(({number})=>[number,{summary:"",extra:"",unreadable:false}]));
+  for await(const {observation,source,numbered} of readExamFiles(mock,files,request,onProgress)) {
+    const targets=observation.question===0?numbered:[observation.question];
+    for(const number of targets) {
+      const evidence=collected.get(number);
+      if(!evidence) continue;
+      if(observation.question===0||observation.readability!=="clear") evidence.unreadable=true;
+      if(observation.question===0||!observation.working) continue;
+      observed.add(number);
+      const line=source+" · "+observation.readability+": "+observation.working;
+      if(evidence.extra.length+line.length>3100) {
+        const input={number,summary:evidence.summary,extra:evidence.extra};
+        const combineKey="combine:"+mock.id+":"+await hash(input);
+        let summary=await feedbackCache(combineKey);
+        if(!summary) {
+          ({summary}=await request("combine",input));
+          await feedbackCache(combineKey,summary);
         }
+        evidence.summary=summary;
+        evidence.extra="";
       }
+      evidence.extra+=(evidence.extra?"\n":"")+line;
     }
   }
+  const rows=rowsToReview(mock,files,observed);
+  if(!rows.length) throw Error("No question had a missed answer, uncertainty or working to review.");
   const diagnosed=[];
   for(const [i,row] of rows.entries()) {
     onProgress(`Reviewing Q${row.number} · ${i+1} of ${rows.length}`);
@@ -114,6 +132,7 @@ async function generateFeedback(mock,questions,key,onProgress) {
     const question=questions[number-1], modelEvidence=collected.get(number);
     const payload={number,prompt:question.prompt,options:question.options??[],why:key[number-1].why,
       reflection:{action,answer,note,confidence,timing,time,coverage:mock.marked[number].coverage},
+      examReflection:[mock.examReflection,mock.followUpReflection?"Follow-up note recorded after lock: "+mock.followUpReflection:""].filter(Boolean).join("\n"),
       evidence:[modelEvidence.summary,modelEvidence.extra].filter(Boolean).join("\n"),unreadable:modelEvidence.unreadable};
     const diagnosisKey=`diag:${reviewVersion}:${mock.id}:${await hash(payload)}`;
     let diagnosis=await feedbackCache(diagnosisKey);
@@ -173,7 +192,7 @@ export function repairPriorities(rows) {
 
 export function renderFeedback(report) {
   const section=node("section","",{class:"working-panel"});
-  section.append(node("h3","Screenshot-based remedial feedback"));
+  section.append(node("h3","Answer sheet feedback"));
   const priorities=repairPriorities(report.rows);
   if(priorities.length) {
     const list=node("ol");
@@ -214,10 +233,10 @@ export function mockFeedbackPanel(mock,questions,key) {
   const section=node("section","",{class:"working-panel"});
   const status=node("p","",{role:"status"});
   const output=node("div");
-  const generate=node("button","Generate remedial feedback",{type:"button"});
+  const generate=node("button","Generate remedial feedback",{type:"button", "data-generate-feedback":""});
   const load=node("button","Load saved AI feedback",{type:"button",class:"quiet"});
-  section.append(node("h3","Review your solution screenshots"),
-    node("p","Add PNG, JPG or WebP screenshots below and label each with the question numbers. Generate the feedback when your reflection and screenshots are ready. Aleph sends screenshot pieces and the relevant reflection entries to its AI tutor."),
+  section.append(node("h3","Generate feedback from the answer sheet"),
+    node("p","Use the attached pages and your reflection to get a repair plan. Aleph reads the whole sheet and matches numbered working to questions."),
     generate,load,status,output);
   const show=report=>{
     if(report) {
@@ -244,7 +263,7 @@ export function mockFeedbackPanel(mock,questions,key) {
       show(await generateFeedback(mock,questions,key,message=>{status.textContent=message;}));
       status.textContent="Remedial feedback is ready.";
     } catch(error) {
-      status.textContent=`${error.message} Saved screenshot readings can be reused when you retry.`;
+      status.textContent=`${error.message} Saved page readings can be reused when you retry.`;
     } finally {
       questioned.delete(mock.id);
       generate.disabled=false;

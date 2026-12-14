@@ -29,10 +29,10 @@ async function typedFile(file) {
   return file.slice(0, file.size, type);
 }
 
-export async function createWorkingFile(mockId, file, questions) {
+export async function createWorkingFile(mockId, file, questions, wholeSheet=false) {
   const blob = await typedFile(file);
   return {
-    id: crypto.randomUUID(), mockId, questions, blob,
+    id: crypto.randomUUID(), mockId, questions, blob, ...(wholeSheet?{wholeSheet:true}:{}),
     name: file.name.slice(0, 200), addedAt: new Date().toISOString()
   };
 }
@@ -133,7 +133,7 @@ export async function importWorkingFiles(payload, mocks) {
     const blob = await typedFile(new Blob([bytes], {type: file.type}));
     const {id, mockId, name, addedAt, questions} = file;
     ids.add(id);
-    result.push({id, mockId, name, addedAt, questions, blob});
+    result.push({id, mockId, name, addedAt, questions, blob,...(file.wholeSheet===true?{wholeSheet:true}:{})});
   }
   return result;
 }

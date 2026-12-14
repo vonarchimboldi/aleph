@@ -6,7 +6,7 @@ const attemptKey = id => "aleph.mock-sitting." + id;
 const firstMock = "gate-da-mock-01";
 export const mockProgressLearner = "user-priyanka";
 export const mockStorageKeys = [...Object.keys(timedMocks).map(attemptKey), storageKey, feedbackNoticeKey];
-export const gateReflectionLink = "/mock-prep/index.html?v=7";
+export const gateReflectionLink = "/mock-prep/index.html?v=8";
 export const isGateLogAssignment = assignment => Object.keys(timedMocks).some(id => assignment.materialId === id+"-pre-solution-log") ||
   ["/mock-prep/index.html", "/mock-prep/"].includes((assignment.href ?? "").split(/[?#]/)[0]);
 export const logLink = (mockId, number) => gateReflectionLink + "&mock=" + encodeURIComponent(mockId) +

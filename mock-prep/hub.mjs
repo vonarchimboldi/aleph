@@ -1,5 +1,5 @@
 import {mockRequest,syncSavedMocks} from "./capture.mjs";
-import {feedbackReady} from "./feedback.mjs?v=2";
+import {feedbackReady} from "./feedback.mjs?v=3";
 import {officialPractice} from "./remedial.mjs";
 import {mentorReceiptsPanel} from './mentor-receipts.mjs';
 import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
@@ -68,15 +68,17 @@ function mockCard(mock, progress) {
   let paperLabel = "Open paper";
   if (mock.flow === "gate-log") {
     const {gate, gateLog, gateSubmitted} = progress;
+    const upload=gateReflectionLink+"&paper="+encodeURIComponent(mock.id)+"&sheet=1";
+    actions.append(link("Upload whole answer sheet",upload));
     if(gateSubmitted) after.append(element("p",gate?.answersSynced
       ?"Submission saved in Aleph.":"Submission saved on this browser. Sync is pending."));
     paperLabel = gateSubmitted ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
     if (gateLog) {
-      actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Fill the reflection log", logLink(gateLog.id)));
+      actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Open whole-mock reflection", gateLog.snapshot?logLink(gateLog.id):upload));
       if (gateLog.snapshot) actions.append(link("Open remedial material", "/#mock-tests/remedial"));
       else after.append(element("p", "Finish and lock your reflection to open the solutions and generate your review."));
     } else if (gateSubmitted) {
-      actions.append(link("Fill the reflection log", gateReflectionLink+"&paper="+encodeURIComponent(mock.id)));
+      actions.append(link("Open whole-mock reflection",upload));
     } else {
       after.append(element("p", "After submitting, record your first attempt in the reflection log to unlock solutions."));
     }

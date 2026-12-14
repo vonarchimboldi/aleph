@@ -58,7 +58,7 @@ export function mentorReceiptsPanel(paperId, title) {
         const detail = receipt.answered
           ? `${Number((receipt.scoreThirds/3).toFixed(2))} / ${receipt.maxMarks} · ${receipt.answered} answered · ${receipt.correct} correct · ${receipt.incorrect} incorrect · ${receipt.blank} blank`
           : "Blank submission · 0 answers";
-        const item=element("li",`${day} · ${detail}`);
+        const item=element("li",`${day} · ${detail}${receipt.source==="answer-sheet"?" · Confirmed answer sheet":""}`);
         const feedback=element("div","");
         const open=element("button","Open screenshot feedback",{type:"button",class:"small-btn"});
         open.onclick=async()=>{

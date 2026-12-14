@@ -1,6 +1,6 @@
 export const timedMocks = {
-  "gate-da-mock-01": {title:"GATE DA Mock 1",url:"/mock-prep/mock-01/index.html?v=7"},
-  "gate-da-mock-02": {title:"GATE DA Mock 2",url:"/mock-prep/mock-02/index.html?v=7"}
+  "gate-da-mock-01": {title:"GATE DA Mock 1",url:"/mock-prep/mock-01/index.html?v=8"},
+  "gate-da-mock-02": {title:"GATE DA Mock 2",url:"/mock-prep/mock-02/index.html?v=8"}
 };
 
 export const version = 1;
@@ -57,8 +57,8 @@ function invalidRow(row) {
   if (row.timing!=="unknown" && seconds(row.time)===null) return "enter seconds or mm:ss.";
   if (row.action==="answered") {
     if (!row.answer.trim()) return "enter your answer.";
-    if (!["sure","unsure","guessing"].includes(row.confidence)) return "choose your confidence.";
-    if (row.confidence!=="sure" && !row.note.trim()) return "describe what you tried before seeing the solution.";
+    if (!["sure","unsure","guessing","not-recorded"].includes(row.confidence)) return "choose your confidence.";
+    if (["unsure","guessing"].includes(row.confidence) && !row.note.trim()) return "describe what you tried before seeing the solution.";
   }
   return "";
 }
@@ -141,6 +141,13 @@ export function readBackup(data) {
     ids.add(mock.id);
     if (mock.paper!==undefined && (!Object.hasOwn(timedMocks,mock.paper) || mock.rows.length!==65)) {
       fail("The backup contains an unsupported timed mock.");
+    }
+    if ([mock.examReflection,mock.followUpReflection].some(note=>note!==undefined&&!text(note,2800))) {
+      fail("The overall reflection is invalid.");
+    }
+    if (mock.sheetChoices!==undefined && (!Array.isArray(mock.sheetChoices) ||
+      mock.sheetChoices.some(number=>!Number.isInteger(number)||number<1||number>mock.rows.length))) {
+      fail("The answer sheet response formats are invalid.");
     }
     if (mock.snapshot!==null && (!mock.snapshot || !timestamp(mock.snapshot.savedAt) || validateSnapshot(mock.rows).length)) {
       fail("The backup contains an invalid frozen log.");

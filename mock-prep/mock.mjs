@@ -1,8 +1,10 @@
-import {mockFeedbackPanel} from "./feedback.mjs?v=2";
+import {mockFeedbackPanel} from "./feedback.mjs?v=3";
+import {wholeSheetPanel} from "./whole-sheet.mjs";
+import {legacyToken,mockRequest,syncAnswerSheet} from "./capture.mjs";
 import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";
-import {gradeQuestion} from "./mock-01/scoring.mjs";
+import {gradeQuestion,validNumeric} from "./mock-01/scoring.mjs";
 import {readMockProgress, repairPlan} from "./hub-state.mjs";
 import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorkingFiles,
   removeWorkingFile, saveWorkingFiles, workingForMock, workingQuestions} from "./working.mjs";
@@ -10,9 +12,11 @@ import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorking
 const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
 let selectedId="", question=1;
+const expandedQuestions=new Set();
 const timedQuestions = {"gate-da-mock-01":mockOneQuestions,"gate-da-mock-02":mockTwoQuestions};
 const answerKeys = new Map();
 const reviewsInProgress = new Set();
+const autoFeedback = new Set();
 const reviewErrors = new Map();
 let lastSaved=null;
 let storageAvailable=true;
@@ -338,7 +342,7 @@ function scoringCard(mock,row) {
     explanation.append(element("p","Key: "+answer),element("p",item.why));
     card.append(explanation);
   }
-  card.append(workingPanel(mock,row));
+  if(!mock.paper) card.append(workingPanel(mock,row));
   if (mock.paper && !previous) return card;
   const form=element("form","",{class:"fields marking"});
   form.append(element("p",mock.paper?"Review the marks from the mock key. Choose whether you’d covered this skill, then label the cause if you lost marks.":
@@ -472,12 +476,39 @@ function timedReview(mock){
       requestAnimationFrame(()=>feedback.scrollIntoView({block:"start"}));
     }
     card.append(feedback);
+    if(autoFeedback.delete(mock.id)) queueMicrotask(()=>feedback.querySelector("[data-generate-feedback]")?.click());
   } else {
     card.append(element("p","Scoring your locked reflection…",{role:"status"}));
     if (!reviewsInProgress.has(mock.id)) queueMicrotask(()=>scoreTimedReview(mock));
   }
   return card;
 }
+function saveWholeReflection(mock,{note,answers}) {
+  const questions=timedQuestions[mock.paper];
+  const patched={...mock,examReflection:note,rows:mock.rows.map(row=>{
+    const answer=answers?answers[row.number]??"":row.answer;
+    return {...row,answer,action:answer?"answered":"skipped",timing:row.timing||"unknown",
+      confidence:answer?(row.confidence||"not-recorded"):""};
+  })};
+  if(answers) {
+    patched.sheetOnly=true;
+    patched.sheetChoices=questions.filter(q=>q.type!=="NAT").map(q=>q.number);
+  }
+  const locked=freeze(patched);
+  const previous=documentState.mocks;
+  documentState.mocks=previous.map(item=>item===mock?locked:item);
+  if(!save("Whole-mock reflection saved. Aleph will score the answers and read your working.")) {
+    documentState.mocks=previous;
+    return;
+  }
+  autoFeedback.add(mock.id);
+  render();
+  if(locked.sheetOnly) void syncAnswerSheet(locked).then(({receivedAt})=>{
+    locked.sheetSynced=receivedAt;
+    save("Confirmed answers and score saved in Aleph.");
+  }).catch(()=>{});
+}
+
 function render() {
   refreshPicker();
   const root=$("workspace");
@@ -490,7 +521,18 @@ function render() {
   const section=element("section");
   section.append(element("h2",mock.title),
     element("p",mock.date+(mock.provider?" · "+mock.provider:"")));
-  if(mock.paper && !mock.snapshot && mock.rows.every(row=>row.action==="skipped")) {
+  if(mock.paper) {
+    const sheet=wholeSheetPanel(mock,timedQuestions[mock.paper],{
+      saveNote(field,note) {
+        const previous=mock[field];
+        mock[field]=note;
+        if(!save("Whole-mock note saved.")) mock[field]=previous;
+      },
+      lock:input=>saveWholeReflection(mock,input)
+    });
+    section.append(sheet);
+  }
+  if(mock.paper && !mock.sheetOnly && !mock.snapshot && mock.rows.every(row=>row.action==="skipped")) {
     const notice=element("p","This sitting was submitted without any answers. If you meant to sit the exam, ");
     notice.append(element("a","check the timed exam page",{href:timedMocks[mock.paper].url}),document.createTextNode(" before locking this log."));
     section.append(notice);
@@ -501,9 +543,19 @@ function render() {
   } else {
     section.append(element("p","",{id:"progress","aria-live":"polite"}));
   }
-  section.append(questionControls(mock,incomplete));
-  section.append(mock.snapshot?scoringCard(mock,row):draftCard(mock,row));
-  if(!mock.snapshot) section.append(workingPanel(mock,row));
+  const detail=mock.paper?element("details"):section;
+  if(mock.paper) {
+    detail.append(element("summary","Optional question-by-question review"));
+    detail.open=expandedQuestions.has(mock.id)||new URLSearchParams(location.search).has("question");
+    detail.addEventListener("toggle",()=>{
+      if(!detail.isConnected) return;
+      if(detail.open) expandedQuestions.add(mock.id);
+      else expandedQuestions.delete(mock.id);
+    });
+    section.append(detail);
+  }
+  detail.append(questionControls(mock,incomplete),mock.snapshot?scoringCard(mock,row):draftCard(mock,row));
+  if(!mock.snapshot && !mock.paper) detail.append(workingPanel(mock,row));
   const nav=element("div","",{class:"navigation"});
   if(question>1) nav.append(button("Previous question",()=>openMock(mock.id,question-1)));
   if(question<mock.rows.length) nav.append(button("Next question",()=>openMock(mock.id,question+1)));
@@ -530,9 +582,9 @@ function render() {
         if(save("Pre-solution log saved. You can now add official marks.")) render();
         else documentState.mocks=previous;
       },false));
-    section.append(nav,lock);
+    detail.append(nav,lock);
   } else {
-    section.append(nav);
+    detail.append(nav);
   }
   root.append(section);
   if (mock.snapshot) root.append(scorecard(mock));
@@ -566,7 +618,6 @@ $("restore").addEventListener("change",async event=>{
   if(!file) return;
   let logSaved=false;
   try {
-    if(file.size>40_000_000) throw new Error("Backup is too large to open.");
     const payload=JSON.parse(await file.text());
     const incoming=readBackup(payload);
     const working=await importWorkingFiles(payload.working,incoming);
@@ -595,12 +646,56 @@ $("restore").addEventListener("change",async event=>{
 const request = new URLSearchParams(location.search);
 const requestedMock = documentState.mocks.find(mock=>mock.id===request.get("mock"));
 const externalImport = request.get("external")==="1";
+const sheetEntry=request.get("sheet")==="1";
 let progress;
 try {progress=readMockProgress(localStorage);} catch {progress={};}
 
 const requestedPaper=Object.hasOwn(timedMocks,request.get("paper")) ? request.get("paper") : "gate-da-mock-01";
 const timedProgress=progress.papers?.[requestedPaper] ?? {};
-if (!request.has("mock") && !externalImport && timedProgress.gateSubmitted && !timedProgress.gateLog) {
+async function openSheet() {
+  let local=requestedMock || timedProgress.gateLog ||
+    [...documentState.mocks].reverse().find(mock=>mock.paper===requestedPaper);
+  if(!local || (!local.snapshot && local.sheetOnly && timedProgress.gateSubmitted)) {
+    $("log-library").hidden=false;
+    $("awaiting-submission").hidden=true;
+    $("new-panel").open=false;
+    status("Opening the answer sheet workspace…");
+    let sitting=timedProgress.gateSubmitted?timedProgress.gate:null;
+    if(!sitting) {
+      try {
+        ({attempt:sitting}=await mockRequest("restore",{paperId:requestedPaper,token:legacyToken(requestedPaper)}));
+      } catch {}
+    }
+    const {tags}=requestedPaper==="gate-da-mock-01"?await import("./mock-01/tags.mjs"):await import("./mock-02/tags.mjs");
+    const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"})
+      .format(sitting?.started??Date.now());
+    local=documentState.mocks.find(mock=>mock.id===sitting?.id);
+    if(!local) {
+      local=newMock({title:timedMocks[requestedPaper].title,provider:"Aleph",date,count:65},sitting?.id);
+      local.paper=requestedPaper;
+      local.sheetOnly=!sitting;
+      for(const row of local.rows) {
+        const actual=sitting?.answers?.[row.number];
+        const answer=Array.isArray(actual)?actual.join(""):validNumeric(actual)?actual:"";
+        const ms=sitting?.times?.[row.number];
+        Object.assign(row,{subject:tags[row.number-1].subject,topic:tags[row.number-1].skill,
+          answer,action:answer?"answered":"skipped",timing:ms?"recorded-in-aleph":"unknown",
+          time:ms?String(Math.floor(ms/1000)):""});
+      }
+      if(documentState.mocks.length>=100) throw Error("The mock archive is full.");
+      documentState.mocks.push(local);
+      if(!save("Answer sheet workspace ready.")) documentState.mocks.pop();
+    }
+  }
+  $("awaiting-submission").hidden=true;
+  $("log-library").hidden=false;
+  $("new-panel").open=false;
+  openMock(local.id);
+}
+
+if (sheetEntry) {
+  openSheet().catch(error=>status("Could not open the answer sheet workspace. "+error.message,true));
+} else if (!request.has("mock") && !externalImport && timedProgress.gateSubmitted && !timedProgress.gateLog) {
   location.replace(timedMocks[requestedPaper].url+"&review=1");
 } else {
   if (documentState.mocks.length) {

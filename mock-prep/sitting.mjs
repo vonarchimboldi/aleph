@@ -332,7 +332,7 @@ export function startSitting({paper,paperId,title,loadTags}) {
         if(localStorage.getItem(storageKey)!==raw) throw Error("The mock log changed in another tab. Try again.");
         localStorage.setItem(storageKey,JSON.stringify({version,mocks:[...mocks,mock]}));
       }
-      location.href="../index.html?v=7&mock="+encodeURIComponent(attempt.id);
+      location.href="../index.html?v=8&sheet=1&paper="+encodeURIComponent(paperId)+"&mock="+encodeURIComponent(attempt.id);
     }catch(error){report(error.message,true);}
     finally{button.disabled=false;}
   });

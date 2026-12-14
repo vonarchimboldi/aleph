@@ -108,20 +108,22 @@ export async function mockReceiptAction(input, now=Date.now(), publicKey=REVIEW_
   if (input.action==='restore') {
     await requireMockLink(input,now,browserSession);
     const stored=await read(recordsKey);
-    const latest=(stored?.receipts??[]).filter(item=>item.answered&&item.submission)
+    const latest=(stored?.receipts??[]).filter(item=>item.answered&&item.submission&&item.source!=="answer-sheet")
       .sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0];
     return {attempt:latest?{...latest.submission,id:latest.attemptId,number:1,
       sharedReceipt:latest.receivedAt,answersSynced:true}:null};
   }
-  if (input.action!=='submit') throw fail('Unknown mock receipt action.');
+  const sheet=input.action==='sheet-submit';
+  if (input.action!=='submit' && !sheet) throw fail('Unknown mock receipt action.');
   await requireMockLink(input,now,browserSession);
   const {attemptId, started, finished} = input;
   if (typeof attemptId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(attemptId) ||
-      !Number.isSafeInteger(started) || !Number.isSafeInteger(finished) || started <= 0 ||
-      finished < started || finished - started > duration || finished > now + 5 * 60000) {
+      !Number.isSafeInteger(finished) || finished<=0 || finished>now+5*60000 ||
+      (!sheet&&(!Number.isSafeInteger(started)||started<=0||finished<started||finished-started>duration))) {
     throw fail('A completed timed sitting is required.');
   }
   const totals=scoreMock(papers[paperId].key,input.answers);
+  if(sheet&&!totals.answered) throw fail('Confirm original answers before saving this sheet.');
   const questionMap=(value,valid)=>{
     if(value===undefined) return {};
     if(!value || typeof value!=='object' || Array.isArray(value)) throw fail('Invalid question details.');
@@ -133,7 +135,8 @@ export async function mockReceiptAction(input, now=Date.now(), publicKey=REVIEW_
   const times=questionMap(input.times,ms=>Number.isSafeInteger(ms)&&ms>=0&&ms<=duration);
   const flags=questionMap(input.flags,value=>typeof value==='boolean');
   const receipt={attemptId,submittedAt:new Date(finished).toISOString(),receivedAt:new Date(now).toISOString(),
-    ...totals, submission:{started,finished,answers:input.answers,times,flags}};
+    ...totals, ...(sheet?{source:'answer-sheet'}:{}),
+    submission:{...(sheet?{}:{started}),finished,answers:input.answers,times,flags}};
   // The learner response deliberately omits the score and the key.
   const acknowledge = ({attemptId,receivedAt}) => ({attemptId,receivedAt});
   for (let tries = 0; tries < 8; tries++) {

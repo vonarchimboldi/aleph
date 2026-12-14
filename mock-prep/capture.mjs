@@ -1,4 +1,4 @@
-import {timedMocks} from "./model.mjs";
+import {readBackup,storageKey,timedMocks} from "./model.mjs";
 import {validNumeric} from "./mock-01/scoring.mjs";
 
 export const attemptKey = paper => "aleph.mock-sitting."+paper;
@@ -35,9 +35,35 @@ export function syncAttempt(paper,attempt,storage=localStorage) {
   return promise;
 }
 
+export async function syncAnswerSheet(mock,storage=localStorage) {
+  const answers=Object.fromEntries(mock.rows.filter(row=>row.action==="answered").map(row=>[
+    row.number,mock.sheetChoices?.includes(row.number)?[...row.answer]:row.answer
+  ]));
+  return mockRequest("sheet-submit",{paperId:mock.paper,token:legacyToken(mock.paper,storage),
+    attemptId:mock.id,finished:Date.parse(mock.snapshot.savedAt),answers},true);
+}
+async function syncSavedSheets(storage) {
+  let marker=storage.getItem(storageKey);
+  if(!marker) return [];
+  const drafts=readBackup(JSON.parse(marker));
+  const results=[];
+  for(const mock of drafts.filter(item=>item.sheetOnly&&item.snapshot&&!item.sheetSynced)) {
+    try {
+      const {receivedAt}=await syncAnswerSheet(mock,storage);
+      if(storage.getItem(storageKey)===marker) {
+        mock.sheetSynced=receivedAt;
+        marker=JSON.stringify({version:1,mocks:drafts});
+        storage.setItem(storageKey,marker);
+        if(typeof window!=="undefined") window.dispatchEvent(new Event("aleph-mock-captured"));
+      }
+      results.push({paper:mock.paper,status:"synced"});
+    } catch(error) {results.push({paper:mock.paper,status:error.status===401?"needs-connection":"retry"});}
+  }
+  return results;
+}
 export async function syncSavedMocks(storage=localStorage) {
   const papers=Object.keys(timedMocks);
-  return Promise.all(papers.map(async paper=>{
+  const results=await Promise.all(papers.map(async paper=>{
     try {
       const key=attemptKey(paper), raw=storage.getItem(key);
       const attempt=raw?JSON.parse(raw):null;
@@ -53,4 +79,6 @@ export async function syncSavedMocks(storage=localStorage) {
       return {paper,status:error.status===401?"needs-connection":"retry"};
     }
   }));
+  try {results.push(...await syncSavedSheets(storage));} catch {}
+  return results;
 }

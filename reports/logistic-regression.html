@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aleph Reports · Logistic regression</title>
+  <link rel="stylesheet" href="/review-round2/ml-checks/logistic-lab/lab.css">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <a href="./">Reports</a> · <a href="/review-round2/ml-checks/index.html">ML materials</a>
+    <h1>Logistic regression</h1>
+    <p class="intro">Use these notes to revisit the move from perceptron scores to probabilities, then fit and check a classifier on data.</p>
+    <nav aria-label="Open the activities">
+      <a href="/review-round2/ml-checks/logistic-regression.html">Sigmoid, logits and parameter training</a>
+      <a href="/review-round2/ml-checks/logistic-lab.html">Fit the Iris model and test XOR</a>
+      <a href="/review-round2/ml-checks/days-1-6.html">Day 6 review and feedback</a>
+    </nav>
+  </header>
+  <section class="lab">
+    <h2>From a score to a prediction</h2>
+    <p>The perceptron uses the sign of <strong>z = b + w·x</strong> to predict a class. Logistic regression uses the same type of score and applies the sigmoid to turn it into a probability.</p>
+    <p class="formula">p = 1 / (1 + exp(−z))<br>odds = p / (1 − p)<br>z = ln(odds)</p>
+    <p>At z = 0 the probability is 0.5. At z = 1 it is about 0.73. The slope is p(1 − p) and peaks at 0.25 when p = 0.5. Adding the same amount to the logit at two different starting values can change the probability by different amounts.</p>
+    <p>A one-unit increase in feature xⱼ adds wⱼ to the log odds when the other features stay fixed. It multiplies odds by exp(wⱼ). For example, doubling the odds from 1:3 to 2:3 moves the probability from 0.25 to 0.40.</p>
+  </section>
+  <section class="lab">
+    <h2>Learn the coefficients from data</h2>
+    <ol>
+      <li>Start with weights and bias at zero and compute each training probability.</li>
+      <li>Give the observed class a loss of −ln(p) for a positive or −ln(1 − p) for a negative. Average across training rows.</li>
+      <li>For each row, take p − y. Average it for the bias gradient and average (p − y)xⱼ for weight j.</li>
+      <li>Subtract the learning rate times each gradient. Recompute the probabilities and repeat.</li>
+    </ol>
+    <p>A correctly classified positive with p = 0.75 still has a logistic training signal. Its score gradient is −0.25. A correctly signed example leaves the ordinary perceptron unchanged.</p>
+    <p>The Iris lab fits 80 flowers, uses only those flowers to set feature scales, and reserves 20 as a holdout. Look at the first gradient step before fitting to convergence. Explain the fitted coefficients in the original units, centimeters. <a href="https://archive.ics.uci.edu/dataset/53/iris">Fisher’s Iris data via UCI</a>.</p>
+  </section>
+  <section class="lab">
+    <h2>Test where the model runs out of flexibility</h2>
+    <p>A probability cutoff t corresponds to z ≥ ln(t / (1 − t)). For two raw features, this rule draws a straight line. Changing t moves the line and leaves the fitted probabilities fixed. Recheck false positives and false negatives at the new operating point.</p>
+    <p>For XOR, both diagonals have the same midpoint. A linear score averages to the same value on both diagonals, so one line cannot separate the opposite labels. Try fitting the four points with the two original coordinates before giving the model an interaction feature. Then explain how changing the features changes the possible boundary.</p>
+    <p>Interpret the coefficients as conditional relationships in the fitted model. Look for overlapping classes, correlated features and measurements outside the range the model learned from. A small holdout is a check on this example and gives limited evidence about future accuracy.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -36989,7 +36989,7 @@ function mockTestsRoute() {
 function openMockTests(target) {
   const root = document.querySelector("#mock-tests-panel");
   const learner = state.user.id;
-  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=5");
+  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=6");
   mockTestsModulePromise.then(({createMockTests}) => {
     if (state.user.id !== learner || !document.body.classList.contains("is-authenticated") ||
         !views["mock-tests"].classList.contains("active")) return;
@@ -37264,6 +37264,11 @@ function applyAuthState() {
   const signedIn = sessionUser === state.user.name;
   const mustChangePassword = signedIn && state.user.mustChangePassword;
   document.body.classList.toggle("is-authenticated", signedIn && !mustChangePassword);
+  const showMlMaterials = signedIn && !mustChangePassword && ["user-priyanka","user-reviewer"].includes(state.user.id);
+  for(const id of ["ml-review-materials","ml-reports-materials"]) {
+    const panel=document.getElementById(id);
+    if(panel) panel.hidden=!showMlMaterials;
+  }
   syncNotificationLearner(signedIn && !mustChangePassword ? state.user.id : null);
   syncMaterialTracker();
   if(signedIn && !mustChangePassword) captureLearnerMocks();
