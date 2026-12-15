@@ -1954,6 +1954,30 @@ function buildCoursePlan(user = defaultUser()) {
   const plan = basic
     ? buildGateDaBasicPlan(now, accountTypes, sections, user)
     : buildPriyankaPlatinumPlan(now, accountTypes, sections, user);
+  if (["user-priyanka", "user-reviewer"].includes(user.id)) {
+    const course = {
+      title: "The Art of Computation",
+      details: "30 guided computer science lessons. Build a Python library, test your ideas, and record what you discover.",
+      courseUrl: "/computation/"
+    };
+    plan.subjects.push({
+      ...course,
+      id: "subject-art-of-computation",
+      accountTypeId: "gate-da-platinum",
+      lessonPlanId: plan.lessonPlans[0]?.id,
+      sectionIds: [],
+      lessonCount: 30,
+      updatedAt: now
+    });
+    plan.resources.unshift({
+      id: "resource-art-of-computation",
+      title: course.title,
+      details: course.details,
+      link: course.courseUrl,
+      date: "2026-12-08",
+      updatedAt: now
+    });
+  }
   plan.subjects.push(databaseExamPackSubject(now, basic ? "gate-da-basic" : "gate-da-platinum", plan.lessonPlans[0]?.id));
   if (!basic) {
     plan.subjects.push({id:"subject-platinum-math-diagnostic",accountTypeId:"gate-da-platinum",lessonPlanId:plan.lessonPlans[0]?.id,title:"High-school Mathematics Diagnostic",details:"Ten daily 60-minute sessions. Diagnose knowledge, execution, recognition and combination across 25 skill ladders. Eight core questions daily plus up to two tutor-selected follow-ups.",sectionIds:[],mathDiagnostic:true,updatedAt:now});
@@ -39227,7 +39251,7 @@ function subjectMenuCardTemplate(subject) {
   const patternCount = (subject.patternWorkspaces || []).length;
   const materialCount = (subject.materialWorkspaces || []).reduce((count, workspace) => count + (workspace.weeks || []).length, 0);
   const weeklyReviewCount = (subject.weeklyReviewWorkflows || []).length;
-  const countLabel = subject.mathDiagnostic ? "10 days · 60 minutes daily" : subject.dbmsPack
+  const countLabel = subject.courseUrl ? `${subject.lessonCount} lessons` : subject.mathDiagnostic ? "10 days · 60 minutes daily" : subject.dbmsPack
     ? `${subject.dbmsPack.chapters.length} chapters · 80 problems`
     : patternCount
     ? `${patternCount} patterns`
@@ -39244,7 +39268,9 @@ function subjectMenuCardTemplate(subject) {
       </div>
       <div class="subject-menu-footer">
         <span class="tag">${subject.curriculum ? `${subject.curriculum.weeks.length} study blocks · Oct–Nov` : subject.planningWorkflow ? "Weekly plan in preparation" : countLabel}</span>
-        <button class="primary-btn" data-open-subject="${subject.id}" type="button">Open subject</button>
+        ${subject.courseUrl
+          ? `<a class="primary-btn" href="${escapeHtml(subject.courseUrl)}">Open course</a>`
+          : `<button class="primary-btn" data-open-subject="${subject.id}" type="button">Open subject</button>`}
       </div>
     </article>
   `;
