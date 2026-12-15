@@ -1,4 +1,5 @@
 import {lessons, dueReviews} from "./lessons.mjs";
+import {debriefs} from "./debriefs.mjs";
 
 const storageKey = "aleph.computation.journal.v1";
 const $ = id => document.getElementById(id);
@@ -69,6 +70,22 @@ function refreshProgress() {
       (finished.includes(index+1)?" ✓":"");
   }
 }
+function debriefFor(lesson, record) {
+  const [approach, purpose, check]=debriefs[lesson.euler];
+  const section=make("section"), worked=make("details");
+  section.id="lesson-debrief";
+  worked.append(make("summary","Read the worked solution"),make("p",approach),
+    make("h4","Check your result"),make("p",check));
+  worked.addEventListener("toggle",()=>{
+    if(worked.open&&!record.debriefOpenedAt) {
+      record.debriefOpenedAt=new Date().toISOString();
+      save();
+      if(!storageAvailable) status();
+    }
+  });
+  section.append(make("h3","Why this exercise matters"),make("p",purpose),worked);
+  return section;
+}
 function render(day) {
   const lesson=lessons[day-1];
   const record=journal[day] ??= {};
@@ -136,9 +153,9 @@ function render(day) {
       status();
     };
   }
-  const evidence=field(finish,"evidence","A test you ran and what it showed",record.evidence,draft("evidence"));
+  const evidence=field(finish,"evidence","A test you ran or where you got stuck",record.evidence,draft("evidence"));
   const reflection=field(finish,"reflection","Your explanation",record.reflection,draft("reflection"));
-  const transfer=field(finish,"transfer","What happened after the requirement changed?",record.transfer,draft("transfer"));
+  const transfer=field(finish,"transfer","What happened after the requirement changed, or what would you try?",record.transfer,draft("transfer"));
   const ratingLabel=make("label","How much help did you use?");
   ratingLabel.htmlFor="support";
   const support=make("select");
@@ -161,6 +178,13 @@ function render(day) {
   advance.addEventListener("click",()=>navigate(day===lessons.length?1:day+1,true));
   finish.append(ratingLabel,support,submit,advance);
   work.append(finish);
+  let debrief;
+  function showDebrief() {
+    if(record.completedAt&&!debrief) {
+      debrief=debriefFor(lesson,record);
+      article.append(debrief);
+    }
+  }
   function showCheck() {
     answer.hidden=!record.checked;
     work.hidden=!record.checked;
@@ -184,17 +208,25 @@ function render(day) {
   finish.addEventListener("submit",event=>{
     event.preventDefault();
     if (![evidence,reflection,transfer].every(validate)) return;
-    record.completedAt ||= new Date().toISOString();
+    if(!record.completedAt) {
+      record.completedAt=new Date().toISOString();
+      record.firstAttempt={
+        evidence:evidence.value.trim(),reflection:reflection.value.trim(),transfer:transfer.value.trim(),
+        support:support.value,recordedAt:record.completedAt
+      };
+    }
     save();
     refreshProgress();
-    status("Journal entry recorded. Your support rating is part of the entry.");
+    status("Attempt recorded. The explanation and worked solution are ready.");
     submit.textContent="Update journal entry";
     advance.hidden=false;
-    advance.focus();
+    showDebrief();
+    debrief.querySelector("summary").focus();
   });
   prediction.append(start,beforeNote,answer);
   showCheck();
   article.append(prediction,work);
+  showDebrief();
   $("lesson").replaceChildren(article);
   status();
 }
