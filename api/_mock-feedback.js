@@ -4,7 +4,6 @@ import {mockKeyRow,mockReceiptLearner,requireMockLink} from './_mock-receipts.js
 import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
 import {requireStudyAdmin} from './_study-admin-auth.js';
 import {assertStore} from './_math-diagnostic-store.js';
-import {mockStudyAction} from './_mock-study.js';
 
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
@@ -93,7 +92,10 @@ export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.
   }
   if(input.adminToken) requireStudyAdmin(input,mockReceiptLearner,now,publicKey);
   else await requireMockLink(input,now,browserSession);
-  if(input.action==='study'||input.action==='save-check') return mockStudyAction(input,{keyFor,now});
+  if(input.action==='study'||input.action==='save-check') {
+    const {mockStudyAction}=await import('./_mock-study.js');
+    return mockStudyAction(input,{keyFor,now});
+  }
   const root=keyFor(input.paperId,input.attempt);
   if(input.action==='check') return {ready:Boolean(process.env.OPENAI_API_KEY)||generate!==feedbackModel};
   if(input.action==='get') {

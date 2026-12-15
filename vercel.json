@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/mock-feedback.js": {
-      "maxDuration": 90
+      "maxDuration": 90,
+      "includeFiles": "mock-prep/**/*.js"
     },
     "api/math-diagnostic-feedback-review.js": {
       "maxDuration": 60,
