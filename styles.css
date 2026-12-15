@@ -327,6 +327,11 @@ textarea {
   color: #fff;
 }
 
+.nav-link {
+  display: block;
+  text-decoration: none;
+}
+
 .shell {
   padding: 28px;
   min-width: 0;

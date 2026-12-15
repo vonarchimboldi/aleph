@@ -36989,7 +36989,7 @@ function mockTestsRoute() {
 function openMockTests(target) {
   const root = document.querySelector("#mock-tests-panel");
   const learner = state.user.id;
-  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=6");
+  mockTestsModulePromise ||= import("./mock-prep/hub.mjs?v=7");
   mockTestsModulePromise.then(({createMockTests}) => {
     if (state.user.id !== learner || !document.body.classList.contains("is-authenticated") ||
         !views["mock-tests"].classList.contains("active")) return;
@@ -37870,6 +37870,12 @@ function syncMaterialTracker() {
 function updateRoleNavigation() {
   const showMocks=canOpenMockTests();
   document.querySelectorAll('[data-view="mock-tests"],[data-view-link="mock-tests"]').forEach(button=>button.classList.toggle("hidden",!showMocks));
+  const preparednessLink=document.querySelector("#mock-preparedness-nav");
+  if(preparednessLink) {
+    const reviewer=state.user?.id==="user-reviewer";
+    preparednessLink.classList.toggle("hidden",!reviewer&&state.user?.id!=="user-priyanka");
+    preparednessLink.href="/mock-prep/preparedness.html"+(reviewer?"?mentor=1":"");
+  }
   if (!showMocks && views["mock-tests"].classList.contains("active")) showView("dashboard");
   const platinumUsersButton = document.querySelector('[data-view="platinum-users"]');
   if (!platinumUsersButton) return;

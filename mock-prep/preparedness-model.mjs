@@ -4,12 +4,20 @@ export const gateSubjects = subjects.slice(0,8);
 const EPSILON=1e-8;
 
 function reviewedMocks(mocks) {
-  return mocks.filter(mock => mock.snapshot && mock.rows.every(row => Object.hasOwn(mock.marked,row.number)) &&
+  return mocks.filter(mock => Array.isArray(mock.syncedRows) ||
+    mock.snapshot && mock.rows.every(row => Object.hasOwn(mock.marked,row.number)) &&
       mock.rows.some(row=>mock.marked[row.number].status==="scored"))
     .sort((a,b)=> b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
 }
 
 function scoredQuestions(mock) {
+  if(mock.syncedRows) return mock.syncedRows.map(row=>{
+    const local=mock.marked?.[row.number];
+    return {...row,mockId:mock.id,mockTitle:mock.title,date:mock.date,paper:mock.paper,
+      coverage:row.coverage==="not-yet-covered"?row.coverage:local?.coverage??row.coverage,
+      kind:local?.kind,action:row.answered?"answered":"skipped",confidence:mock.rows?.[row.number-1]?.confidence,
+      lost:row.possible-row.earned};
+  });
   return mock.rows.flatMap(row=>{
     const mark=mock.marked[row.number];
     if (mark.status==="void") return [];
@@ -20,6 +28,17 @@ function scoredQuestions(mock) {
       possible,earned,lost:possible-earned
     }];
   });
+}
+
+export function mergeMockEvidence(logs,attempts) {
+  const localById=new Map(logs.map(log=>[log.id,log]));
+  return [...logs.filter(log=>!attempts.some(attempt=>attempt.attemptId===log.id)),
+    ...attempts.map(attempt=>({
+      ...localById.get(attempt.attemptId),
+      id:attempt.attemptId,title:attempt.title,paper:attempt.paperId,date:attempt.submittedAt.slice(0,10),
+      createdAt:attempt.submittedAt,syncedRows:attempt.rows,plan:attempt.plan,checks:attempt.checks,
+      source:attempt.source,score:attempt.scoreThirds/3,maxMarks:attempt.maxMarks
+    }))];
 }
 
 function totals(rows) {
@@ -63,6 +82,21 @@ function rating(covered, uncovered, unknown) {
   return {label:"Repair needed",tone:"repair"};
 }
 
+function repairEvidence(subject,mocks) {
+  return mocks.flatMap(mock=>{
+    if(!mock.plan) return [];
+    const tasks=[...mock.plan.priorities,...mock.plan.retest];
+    const currentIds=new Set(tasks.map(task=>task.id));
+    const earlier=Object.entries(mock.checks).flatMap(([id,check])=>currentIds.has(id)?[]:[{
+      id,subject:check.subject,topic:check.topic,earlier:true
+    }]);
+    return [...tasks,...earlier].filter(task=>task.subject===subject).map(task=>({
+      ...task,mockId:mock.id,mockTitle:mock.title,
+      kind:task.id.startsWith("practice-")?"practice":"retest",check:mock.checks[task.id]??null
+    }));
+  });
+}
+
 export function preparedness(mocks, display="recent") {
   const completed=reviewedMocks(mocks);
   const selected=display==="all"?completed:completed.slice(0,3);
@@ -78,14 +112,16 @@ export function preparedness(mocks, display="recent") {
       return [{id:mock.id,title:mock.title,date:mock.date,overall:totals(paper),
         covered:totals(paper.filter(row=>row.coverage==="covered"))}];
     });
-    return {subject,overall:totals(questions),covered,uncovered,unknown,perMock,questions,
-      level:rating(covered,uncovered,unknown),
-      limited:covered.count>0 && (covered.askedIn<2 || covered.count<5 || covered.topics<2),
-      repeated:repeatedTopics(questions.filter(row=>row.coverage==="covered"))};
+    const live=selected.some(mock=>mock.syncedRows);
+    const baseline=live?totals(questions.filter(row=>row.coverage!=="not-yet-covered")):covered;
+    return {subject,overall:totals(questions),baseline,covered,uncovered,unknown,perMock,questions,
+      level:rating(baseline,uncovered,unknown), repairs:repairEvidence(subject,selected),
+      limited:baseline.count>0 && (baseline.askedIn<2 || baseline.count<5 || baseline.topics<2),
+      repeated:repeatedTopics(questions.filter(row=>row.coverage==="covered" || live&&row.coverage==="unknown"))};
   });
   const offSyllabus=rows.filter(row=>!gateSubjects.includes(row.subject));
-  const drafts=mocks.filter(mock=>!mock.snapshot);
-  const awaiting=mocks.filter(mock=>mock.snapshot && !mock.rows.every(row=>Object.hasOwn(mock.marked,row.number)));
+  const drafts=mocks.filter(mock=>!mock.syncedRows && !mock.snapshot);
+  const awaiting=mocks.filter(mock=>!mock.syncedRows && mock.snapshot && !mock.rows.every(row=>Object.hasOwn(mock.marked,row.number)));
   return {result,selected,completed,drafts,awaiting,offSyllabus,
     repeated:result.flatMap(subject=>subject.repeated.map(group=>({...group,subject:subject.subject})))
       .sort((a,b)=>b.askedIn-a.askedIn || b.lost-a.lost || a.topic.localeCompare(b.topic))};

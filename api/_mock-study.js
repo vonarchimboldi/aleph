@@ -1,0 +1,54 @@
+import {kvCommand} from './_platinum-progress-store.js';
+import {mockStudyReceipts} from './_mock-receipts.js';
+import {tags as firstTags} from '../mock-prep/mock-01/tags.mjs';
+import {tags as secondTags} from '../mock-prep/mock-02/tags.mjs';
+import {buildRepairPlan,checkResults} from '../mock-prep/repair-plan.mjs';
+
+const tags={'gate-da-mock-01':firstTags,'gate-da-mock-02':secondTags};
+const cas="local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
+const fail=(message,status=400)=>Object.assign(new Error(message),{status});
+
+async function read(key) {
+  const value=await kvCommand(['GET',key]);
+  return typeof value==='string'?JSON.parse(value):value;
+}
+
+async function studyAttempt(receipt,keyFor) {
+  const root=keyFor(receipt.paperId,receipt.attemptId);
+  const [report,progress]=await Promise.all([read(root),read(root+':study-checks')]);
+  const uncovered=new Set((report?.rows??[]).filter(row=>row.cause==='not-yet-covered').map(row=>row.number));
+  const rows=receipt.rows.map(row=>{
+    const tag=tags[receipt.paperId][row.number-1];
+    return {...row,subject:tag.subject,topic:tag.skill,
+      coverage:uncovered.has(row.number)?'not-yet-covered':'unknown'};
+  });
+  return {...receipt,rows,plan:buildRepairPlan(rows,report),checks:progress?.checks??{}};
+}
+
+export async function mockStudyAction(input,{keyFor,now}) {
+  const receipts=await mockStudyReceipts(input.paperId);
+  if(input.action==='study') {
+    return {attempts:await Promise.all(receipts.map(receipt=>studyAttempt(receipt,keyFor)))};
+  }
+  if(input.adminToken) throw fail('Practice checks must be recorded in the learner’s connected browser.',403);
+  const receipt=receipts.find(receipt=>receipt.attemptId===input.attempt);
+  if(!receipt) throw fail('This mock submission has not synced to Aleph.',404);
+  const {plan}=await studyAttempt(receipt,keyFor);
+  const task=[...plan.priorities,...plan.retest].find(task=>task.id===input.task);
+  if(!task ||
+    !Object.hasOwn(checkResults,input.result) || typeof input.note!=='string' || input.note.length>600) {
+    throw fail('Choose a result for a task in this mock’s plan.');
+  }
+  const root=keyFor(input.paperId,input.attempt)+':study-checks';
+  const check={result:input.result,note:input.note.trim(),updatedAt:new Date(now).toISOString(),
+    subject:task.subject,topic:task.topic};
+  for(let tries=0;tries<8;tries++) {
+    const {revision,checks}=await read(root)??{revision:0,checks:{}};
+    if(checks[input.task]?.result===check.result && checks[input.task].note===check.note) {
+      return {check:checks[input.task]};
+    }
+    const next={revision:revision+1,checks:{...checks,[input.task]:check}};
+    if(Number(await kvCommand(['EVAL',cas,1,root,String(revision),JSON.stringify(next)]))===1) return {check};
+  }
+  throw fail('This check could not be saved yet. Try again.',503);
+}

@@ -60,4 +60,13 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .working-form button{justify-self:start}
 .working-files{list-style:none;padding:0}
 .working-files li{margin:.6rem 0;padding:.6rem;border:1px solid var(--line);border-radius:5px;overflow-wrap:anywhere}
+
+.repair-card{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.repair-card:target{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.repair-form{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.85rem}
+.repair-form input{flex:1 1 14rem}
+.repair-form p{flex-basis:100%;margin:0}
+.repair-form p:empty,.repair-card [role=status]:empty{display:none}
+.subject-repairs{border-top:1px solid var(--line);padding-top:.75rem}
+.subject-repairs .level{display:inline-block;margin:0}
 .working-files li button{margin:.2rem .35rem .1rem 0}

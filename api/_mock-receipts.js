@@ -37,21 +37,19 @@ function scoreMock(paperKey,answers) {
     const number = Number(question);
     const row = paperKey[number - 1];
     if (String(number) !== question || !Number.isInteger(number) || !row) throw fail('Unknown question in submission.');
-    const [type, marks, key] = row;
-    let correct;
+    const [type, marks] = row;
     if (type === 'NAT') {
       if (typeof response !== 'string' || response.length > 34 ||
           !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(response) || !Number.isFinite(Number(response))) {
         throw fail('Invalid numerical answer.');
       }
-      correct = Number(response) >= key[0] && Number(response) <= key[1];
     } else {
       if (!Array.isArray(response) || !response.length || response.length > (type === 'MCQ' ? 1 : 4) ||
           new Set(response).size !== response.length || response.some(x=>!['A','B','C','D'].includes(x))) {
         throw fail('Invalid choice answer.');
       }
-      correct = response.length === key.length && response.every(x=>key.includes(x));
     }
+    const correct = earnedThirds(row,response) === marks*3;
     totals.answered++;
     totals.blank--;
     if (correct) {
@@ -63,6 +61,25 @@ function scoreMock(paperKey,answers) {
     }
   }
   return totals;
+}
+
+function earnedThirds([type, marks, key], response) {
+  if (response===undefined) return 0;
+  const correct=type==='NAT' ? Number(response)>=key[0] && Number(response)<=key[1] :
+    response.length===key.length && response.every(value=>key.includes(value));
+  return correct?marks*3:type==='MCQ'?-marks:0;
+}
+
+export async function mockStudyReceipts(paperId) {
+  const record=await read(receiptKey(paperId));
+  return (record?.receipts??[]).filter(receipt=>receipt.answered>0).map(receipt=>{
+    const {attemptId,submittedAt,scoreThirds,maxMarks,submission,source}=receipt;
+    const rows=submission?papers[paperId].key.map((key,index)=>{
+      const response=submission.answers[index+1];
+      return {number:index+1,possible:key[1],earned:earnedThirds(key,response)/3,answered:response!==undefined};
+    }):[];
+    return {attemptId,paperId,submittedAt,scoreThirds,maxMarks,source:source??'timed',rows};
+  }).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
 }
 
 export async function requireMockLink(input, now=Date.now(), browserSession=null) {

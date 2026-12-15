@@ -75,7 +75,7 @@ function mockCard(mock, progress) {
     paperLabel = gateSubmitted ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
     if (gateLog) {
       actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Open whole-mock reflection", gateLog.snapshot?logLink(gateLog.id):upload));
-      if (gateLog.snapshot) actions.append(link("Open remedial material", "/#mock-tests/remedial"));
+      if (gateLog.snapshot) actions.append(link("Open remedial material", "/mock-prep/remedial.html?mock="+encodeURIComponent(gateLog.id)));
       else after.append(element("p", "Finish and lock your reflection to open the solutions and generate your review."));
     } else if (gateSubmitted) {
       actions.append(link("Open whole-mock reflection",upload));
@@ -98,6 +98,13 @@ function remedialSection(entries, progress, learner) {
   title.id="mock-remedial";
   title.tabIndex=-1;
   section.append(title);
+  if(learner===mockProgressLearner||learner==="user-reviewer") {
+    const mentor=learner==="user-reviewer"?"?mentor=1":"";
+    const actions=element("div","","mock-actions");
+    actions.append(link("Open remedial practice","/mock-prep/remedial.html"+mentor),
+      link("Open GATE DA preparedness","/mock-prep/preparedness.html"+mentor));
+    section.append(element("p","Get targeted repairs from your synced mocks and record your practice and retest results."),actions);
+  }
   if (learner===mockProgressLearner) {
     for (const mock of entries) {
       const {gateLog,gateSubmitted}=progress.papers?.[mock.id] ?? {};
@@ -192,7 +199,6 @@ export function createMockTests(root) {
     if (learner === mockProgressLearner || learner === "user-reviewer") {
       actions.append(link("Import completed mock or review bundle", gateReflectionLink + "&external=1"));
     }
-    actions.append(link("Open GATE DA preparedness", "/mock-prep/preparedness.html"));
     archive.append(actions);
     const currentLogs = new Set(Object.values(progress.papers ?? {}).map(paper=>paper.gateLog?.id));
     const otherLogs = progress.logs?.filter(log => !currentLogs.has(log.id)) ?? [];

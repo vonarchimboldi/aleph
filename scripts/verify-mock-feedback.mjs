@@ -6,6 +6,7 @@ import {mintStudyAdminToken} from './study-admin.mjs';
 import {tilesFor} from '../mock-prep/feedback-images.mjs';
 import {repairPriorities} from '../mock-prep/feedback.mjs';
 import {createWorkingFile,exportWorkingFiles,importWorkingFiles} from '../mock-prep/working.mjs';
+import {mergeMockEvidence,preparedness} from '../mock-prep/preparedness-model.mjs';
 
 for(const key of ['KV_REST_API_URL','UPSTASH_REDIS_REST_URL','aleph_KV_REST_API_URL']) assert(!process.env[key]);
 process.env.ALEPH_DIAGNOSTIC_MEMORY='1';
@@ -61,6 +62,40 @@ assert.equal((await call('save',{rows},{now:now+4000})).report.generatedAt,repor
 assert.equal((await call('get',{attempt:randomUUID()})).report,null);
 assert(!JSON.stringify(report).includes(tile.image));
 
+await mockReceiptAction({action:'submit',paperId,token,attemptId:attempt,started:now-60000,finished:now,
+  answers:{1:['B'],2:['A'],3:['B']}},now,publicKey);
+const study=payload=>call('study',payload);
+await assert.rejects(study({token:undefined}),{status:401});
+const [first]= (await study()).attempts;
+assert.equal(first.rows.length,65);
+assert.equal(first.rows[1].earned,-1/3);
+assert.equal(first.rows[1].answered,true);
+assert.equal(first.rows[3].answered,false);
+assert.equal(first.rows[1].topic,'Ratios and percentages');
+assert(Math.abs(first.scoreThirds/3-first.rows.reduce((sum,row)=>sum+row.earned,0))<1e-8);
+assert(!Object.hasOwn(first.rows[1],'answer'));
+assert.equal(first.plan.priorities[0].cause,'calculation');
+assert.equal(first.plan.priorities[0].repair,'Check the subtraction with addition.');
+assert.deepEqual(first.plan.priorities[0].practice,{year:2024,questions:[5,8],related:false});
+assert(first.plan.priorities.every(task=>task.questions.every(number=>number===2||number===3)));
+assert.deepEqual(first.plan.retest.map(task=>task.number),[2,3]);
+assert.equal(first.plan.feedbackAt,report.generatedAt);
+const check=(task,result,note='',options={})=>call('save-check',{task,result,note,...options});
+await assert.rejects(check('practice-65','correct'),/task in this mock/);
+await assert.rejects(check('retest-2','correct','',{adminToken}),{status:403});
+await Promise.all([
+  check('practice-2','correct','Checked with addition.'),
+  check('retest-2','retry')
+]);
+const [savedStudy]=(await study({token:undefined,adminToken})).attempts;
+assert.equal(savedStudy.checks['practice-2'].result,'correct');
+assert.equal(savedStudy.checks['retest-2'].result,'retry');
+const [only]=mergeMockEvidence([{id:attempt}], [{...savedStudy,title:'Synthetic Mock 2'}]);
+const subject=preparedness([only]).result.find(group=>group.subject==='General Aptitude');
+assert.equal(subject.baseline.count,10);
+assert(subject.repairs.some(task=>task.check?.result==='correct'));
+assert.equal(subject.overall.earned,first.rows.slice(0,10).reduce((sum,row)=>sum+row.earned,0));
+
 const pieces=[...tilesFor(2400,5000)];
 assert(pieces.length>10);
 assert(pieces.every(piece=>piece.width<=1152&&piece.height<=1152));
@@ -74,3 +109,4 @@ assert.equal(file.blob.size,large.size);
 const [restored]=await importWorkingFiles(await exportWorkingFiles([file]),[mock]);
 assert.equal(restored.blob.size,large.size);
 console.log('Verified uncapped image intake and bundle, tiled reading, access checks, locked reflection plus image diagnosis, idempotent report and prioritized repair.');
+console.log('Verified synced subject marks, generated practice and retest, private access, and concurrent checks feeding preparedness.');

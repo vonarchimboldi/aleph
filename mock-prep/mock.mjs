@@ -1,4 +1,4 @@
-import {mockFeedbackPanel} from "./feedback.mjs?v=3";
+import {mockFeedbackPanel} from "./feedback.mjs?v=4";
 import {wholeSheetPanel} from "./whole-sheet.mjs";
 import {legacyToken,mockRequest,syncAnswerSheet} from "./capture.mjs";
 import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";

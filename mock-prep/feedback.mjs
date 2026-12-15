@@ -14,7 +14,7 @@ const labels={
 };
 const questioned=new Set();
 
-function transport(paper,attempt,preferAdmin=false) {
+export function mockFeedbackRequest(paper,attempt,preferAdmin=false) {
   let token,adminToken,reviewer=false;
   try {
     token=localStorage.getItem("aleph.mock-sitting."+paper+".mentor-link");
@@ -27,7 +27,8 @@ function transport(paper,attempt,preferAdmin=false) {
       body:JSON.stringify({action,paperId:paper,attempt,...(adminToken&&(preferAdmin||reviewer)?{adminToken}:{token}),...payload})
     });
     const result=await response.json().catch(()=>null);
-    if(!response.ok) throw Error(result?.error??"Aleph could not finish this step. Retry to continue.");
+    if(!response.ok) throw Object.assign(Error(result?.error??"Aleph could not finish this step. Retry to continue."),
+      {status:response.status});
     return result;
   };
 }
@@ -70,7 +71,7 @@ async function* readExamFiles(mock,files,request,onProgress) {
 }
 
 export async function readWholeSheet(mock,questions,onProgress) {
-  const request=transport(mock.paper,mock.id);
+  const request=mockFeedbackRequest(mock.paper,mock.id);
   const {ready}=await request("check");
   if(!ready) throw Error("The AI reader is unavailable. Your file remains attached.");
   const files=(await workingForMock(mock.id)).filter(file=>file.wholeSheet);
@@ -94,7 +95,7 @@ function rowsToReview(mock,files,observed) {
 }
 
 async function generateFeedback(mock,questions,key,onProgress) {
-  const request=transport(mock.paper,mock.id);
+  const request=mockFeedbackRequest(mock.paper,mock.id);
   const {ready}=await request("check");
   if(!ready) throw Error("The AI tutor is unavailable. Your answer sheets and reflection are saved.");
   const files=await workingForMock(mock.id);
@@ -225,7 +226,7 @@ export function renderFeedback(report) {
 }
 
 export async function sharedFeedback(paper,attempt,preferAdmin=false) {
-  const {report}=await transport(paper,attempt,preferAdmin)("get");
+  const {report}=await mockFeedbackRequest(paper,attempt,preferAdmin)("get");
   return report;
 }
 
@@ -240,7 +241,9 @@ export function mockFeedbackPanel(mock,questions,key) {
     generate,load,status,output);
   const show=report=>{
     if(report) {
-      output.replaceChildren(renderFeedback(report));
+      const practice=node("a","Open your Day 2 and Day 3 practice",
+        {class:"button",href:"/mock-prep/remedial.html?mock="+encodeURIComponent(mock.id)});
+      output.replaceChildren(practice,renderFeedback(report));
       generate.textContent="Update remedial feedback";
     }
   };

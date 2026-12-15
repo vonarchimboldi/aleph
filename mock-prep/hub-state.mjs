@@ -102,8 +102,9 @@ export function mockAttemptNotices(learner, storage) {
       add(mockId,title,log.id,"repair",log.repairReadyAt ?? log.scoredAt ?? frozen,"Remedial plan ready","See up to three repairs ranked by marks lost on covered topics.");
     }
     const generated=feedbackReady(storage,log.id);
-    if(generated) add(mockId,title,log.id,"ai-feedback",generated,"Screenshot feedback ready",
-      "Open your diagnoses and recommended repairs.",logLink(log.id)+"&feedback=1");
+    if(generated) add(mockId,title,log.id,"ai-feedback",generated,"Remedial practice updated",
+      "Open the repairs and retest based on your answer sheet.",
+      log.paper?"/mock-prep/remedial.html?mock="+encodeURIComponent(log.id):logLink(log.id)+"&feedback=1");
   }
   const shown = new Set();
   for (const [id,{gate, gateLog, gateSubmitted}] of Object.entries(papers)) {

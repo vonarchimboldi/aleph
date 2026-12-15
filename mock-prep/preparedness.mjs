@@ -1,11 +1,14 @@
 import {readBackup, storageKey, kinds} from "./model.mjs";
-import {preparedness} from "./preparedness-model.mjs";
+import {mergeMockEvidence,preparedness} from "./preparedness-model.mjs";
+import {checkResults} from "./repair-plan.mjs";
+import {connectionHint,loadMockStudy,mentorView,studyLink} from "./study.mjs";
 
 const $=id=>document.getElementById(id);
 const marks=n=>Number(n.toFixed(3)).toString();
 const percent=rate=>rate===null?"—":Number((rate*100).toFixed(1))+"%";
 const displayScore=score=>marks(score.earned)+" / "+marks(score.possible);
 const count=(n,word)=>n+" "+word+(n===1?"":"s");
+let shared={attempts:[],errors:[]};
 
 function element(tag,text,attributes={}) {
   const e=document.createElement(tag);
@@ -14,6 +17,9 @@ function element(tag,text,attributes={}) {
   return e;
 }
 function mockLink(label,id,number) {
+  if(shared.attempts.some(attempt=>attempt.attemptId===id)) {
+    return element("a",label,{href:studyLink("remedial.html",id)});
+  }
   const url=new URL("./index.html",location.href);
   url.searchParams.set("mock",id);
   if(number!==undefined) url.searchParams.set("question",number);
@@ -41,8 +47,32 @@ function disclosure(title,content) {
 function questionLink(row) {
   return mockLink(row.mockTitle+" · Q"+row.number,row.mockId,row.number);
 }
+function repairEvidence(repairs) {
+  const current=repairs.filter(item=>!item.earlier);
+  const practices=current.filter(item=>item.kind==="practice");
+  const retests=current.filter(item=>item.kind==="retest");
+  const stat=(items,label)=>items.length
+    ? `${items.filter(item=>item.check?.result==="correct").length}/${items.length} ${label} cleared`
+    : "";
+  const evidence=element("div","",{class:"subject-repairs"});
+  evidence.append(element("h3","Repair progress"));
+  if(current.length) evidence.append(element("p",[stat(practices,"practice checks"),stat(retests,"mock redos")].filter(Boolean).join(" · ")));
+  const title=!current.length?"Earlier checks recorded":
+    current.some(item=>item.check?.result==="retry")?"Practice again":
+    practices.some(item=>!item.check)?"Repair due":
+    retests.some(item=>!item.check)?"Retest due":"Check on a later mock";
+  evidence.append(element("p",title,{class:"level neutral"}));
+  const items=repairs.map(item=>{
+    const name=`${item.mockTitle} · ${item.kind==="retest"?"Redo Q"+item.number:item.topic}`;
+    const target=item.earlier?element("span",name+" · Earlier plan"):element("a",name,
+      {href:studyLink("remedial.html",item.mockId)+"#"+item.id});
+    return line(target," · "+(item.check?checkResults[item.check.result]:"Awaiting check"));
+  });
+  evidence.append(disclosure("View repairs and retests",list(items)));
+  return evidence;
+}
 function subjectCard(subject) {
-  const {overall,covered,uncovered,unknown,level}=subject;
+  const {overall,baseline,uncovered,unknown,level}=subject;
   const card=element("section","",{"aria-label":subject.subject});
   const head=element("div","",{class:"subject-head"});
   head.append(element("h2",subject.subject),element("span",level.label,{class:"level "+level.tone}));
@@ -51,16 +81,16 @@ function subjectCard(subject) {
     card.append(element("p","No questions in the selected mocks.",{class:"muted"}));
     return card;
   }
-  if(covered.count){
-    const score=element("div",percent(covered.rate)+" · "+displayScore(covered)+" covered marks",{class:"signal"});
-    const meter=element("meter","",{min:"0",max:"1",value:Math.max(0,covered.rate),
-      "aria-label":"Net marks on covered material, displayed from zero to one hundred percent"});
+  if(baseline.count){
+    const score=element("div",percent(baseline.rate)+" · "+displayScore(baseline)+" marks in this rating",{class:"signal"});
+    const meter=element("meter","",{min:"0",max:"1",value:Math.max(0,baseline.rate),
+      "aria-label":"Net marks included in this rating"});
     score.append(meter);
     card.append(score,
-      element("p",count(covered.count,"covered question")+" across "+count(covered.askedIn,"mock")+
-        " · "+count(covered.topics,"named topic")+(subject.limited?" · Limited sample":"")));
-    card.append(element("p",covered.fullMarks+" earned full marks · "+covered.skips+" skipped · "+
-      covered.sureLosses+" confident answers lost marks.",{class:"muted"}));
+      element("p",count(baseline.count,"question")+" across "+count(baseline.askedIn,"mock")+
+        " · "+count(baseline.topics,"named topic")+(subject.limited?" · Limited sample":"")));
+    card.append(element("p",baseline.fullMarks+" earned full marks · "+baseline.skips+" skipped"+
+      (baseline.sureLosses?" · "+baseline.sureLosses+" confident answers lost marks":"")+".",{class:"muted"}));
   }
   const coverage=[
     "Paper marks "+displayScore(overall),
@@ -68,6 +98,7 @@ function subjectCard(subject) {
     unknown.count?"Coverage unknown on "+count(unknown.count,"question"):""
   ].filter(Boolean);
   card.append(element("p",coverage.join(" · ")));
+  if(subject.repairs.length) card.append(repairEvidence(subject.repairs));
   if(subject.repeated.length){
     card.append(element("p","Repeat losses: "+subject.repeated.map(item=>item.topic).join(", ")+"."));
   }
@@ -84,23 +115,26 @@ function subjectCard(subject) {
   return card;
 }
 function render(){
-  $("dashboard-status").textContent="";
+  $("dashboard-status").textContent=connectionHint(shared.errors);
+  $("dashboard-status").className="";
   let mocks=[];
   try {
-    const raw=localStorage.getItem(storageKey);
+    const raw=mentorView?null:localStorage.getItem(storageKey);
     if(raw) mocks=readBackup(JSON.parse(raw));
   } catch(error) {
     $("dashboard-status").textContent="Could not read the logs in this browser. You can restore a backup from the mock log.";
     $("dashboard-status").className="error";
   }
-  const data=preparedness(mocks,$("window").value);
+  const data=preparedness(mergeMockEvidence(mocks,shared.attempts),$("window").value);
   const scope=$("scope");
   scope.replaceChildren(element("p",data.selected.length
-    ? count(data.selected.length,"mock")+" shown out of "+data.completed.length+" fully marked."
-    : "No fully marked mock with scored questions in this browser yet."));
+    ? count(data.selected.length,"mock")+" shown out of "+data.completed.length+" scored."
+    : "No scored mocks are available yet."));
   if(data.selected.length){
     scope.append(disclosure("View included mocks",list(data.selected.map(mock=>
-      line(mockLink(mock.title,mock.id)," · "+mock.date)),"scope-list")));
+      line(mockLink(mock.title,mock.id)," · "+mock.date,
+        mock.syncedRows?` · ${marks(mock.score)} / ${mock.maxMarks} · ${mock.source==="answer-sheet"?"Confirmed sheet":"Timed mock"}`+
+          (mock.syncedRows.length?"":" · Subject marks unavailable"):"")),"scope-list")));
   }
   if(data.awaiting.length || data.drafts.length){
     scope.append(element("p",[data.drafts.length?count(data.drafts.length,"draft"):"",
@@ -120,7 +154,15 @@ function render(){
   )));
   $("subjects").replaceChildren(...data.result.map(subjectCard));
 }
+$("remedial-link").href=studyLink("remedial.html");
+let load;
+async function refresh(){
+  if(load) return;
+  load=loadMockStudy();
+  try {shared=await load;render();}
+  finally {load=null;}
+}
 $("window").addEventListener("change",render);
 window.addEventListener("storage",event=>{if(event.key===storageKey||event.key===null) render();});
-window.addEventListener("pageshow",render);
-render();
+window.addEventListener("pageshow",event=>{if(event.persisted) void refresh();});
+void refresh();
