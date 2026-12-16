@@ -1,0 +1,11 @@
+h1 { max-width: 20ch; }
+caption { text-align: left; font-weight: 650; margin-bottom: .35rem; }
+.compare-table th:first-child { min-width: 8rem; }
+#margin-prediction, #update-prediction, #kernel-prediction, #exit-prediction { margin: .85rem 0; }
+#margin .lab-grid, #kernels .lab-grid { margin-top: .6rem; }
+#visit, #line-model, #move-point, #kernel-model { max-width: 100%; margin-left: 0; }
+#kernels input { margin-bottom: .65rem; }
+#updates figure, #kernels figure { margin-top: .2rem; }
+@media (max-width: 520px) {
+  .compare-table { min-width: 35rem; }
+}
