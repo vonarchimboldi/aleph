@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock 2 repair session · Aleph</title>
+  <link rel="stylesheet" href="/mock-prep/mock.css">
+  <style>
+    main { max-width: 58rem; }
+    nav.tools { gap: 1rem; }
+    h3 { margin-top: 1.35rem; }
+    h4 { margin: .9rem 0 .35rem; }
+    .exercise { border-top: 1px solid var(--line); margin-top: 1.3rem; }
+    .step { padding-left: .8rem; border-left: 2px solid var(--line); margin: .85rem 0; }
+    table { border-collapse: collapse; width: 100%; max-width: 32rem; }
+    th, td { padding: .3rem .5rem; border-bottom: 1px solid var(--line); text-align: left; }
+    pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .prompt { padding: .8rem 1rem; background: var(--wash); border-radius: 6px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <nav class="tools" aria-label="Lesson sections">
+      <a href="/#mock-tests">Mock Tests</a>
+      <a href="#linear-algebra">Linear algebra</a>
+      <a href="#classification">Classification</a>
+      <a href="#retest">Retest</a>
+    </nav>
+    <h1>Mock 2 repair session</h1>
+    <p>Allow 90 minutes. Spend 35 minutes on each repair and 20 minutes on the three-question retest. Write each answer on paper before opening its check.</p>
+    <p>For a multiple-select question, mark each option <strong>supported</strong>, <strong>ruled out</strong>, or <strong>still open</strong>. Write the quickest piece of evidence you can find. A legal counterexample settles a “must” claim. An example that works settles a “can” claim.</p>
+  </header>
+
+  <section id="linear-algebra" aria-labelledby="la-title">
+    <h2 id="la-title">Linear algebra · Read the map through its outputs</h2>
+
+    <h3>Mock 2 Q44 · Three known inputs</h3>
+    <p>A linear map T on ℝ³ fixes e₁ + e₂, sends e₁ − e₂ to zero, and sends e₃ to e₁ + e₂. Here e₁, e₂ and e₃ are the standard basis vectors. Which claims hold?</p>
+    <ol type="A">
+      <li>T has rank 1.</li><li>T² = T.</li>
+      <li>The kernel is spanned by e₁ − e₂ and e₃ − e₁ − e₂.</li>
+      <li>The standard matrix of T is symmetric.</li>
+    </ol>
+    <div class="step">
+      <p><strong>1. Find where every output lands.</strong> The three inputs form a basis. What line contains all three outputs? What does T do to that line?</p>
+      <details><summary>Check the image</summary><p>All outputs lie on the line spanned by e₁ + e₂, and T fixes that line. The image has dimension one, so A holds. Every output stays fixed on a second application, so B holds.</p></details>
+    </div>
+    <div class="step">
+      <p><strong>2. Test the proposed kernel.</strong> Apply T to both candidate vectors. How many independent vectors should the kernel contain?</p>
+      <details><summary>Check the kernel</summary><p>Both vectors map to zero, and they are independent because only the second has a nonzero third coordinate. Rank–nullity gives a two-dimensional kernel. The two vectors span it, so C holds.</p></details>
+    </div>
+    <div class="step">
+      <p><strong>3. Try to break symmetry.</strong> Compare the first coordinate of T(e₃) with the third coordinate of T(e₁). Can you do this without assembling the whole matrix?</p>
+      <details><summary>Check the symmetry claim</summary><p>The first coordinate of T(e₃) is 1. Every output has third coordinate zero, so the third coordinate of T(e₁) is 0. The entries at (1, 3) and (3, 1) disagree. Rule out D.</p></details>
+    </div>
+
+    <div class="exercise">
+      <h3>Mock 2 Q45 · What a zero product tells you</h3>
+      <p>A and B are real n × n matrices, n ≥ 2, and AB = 0. Which claims hold?</p>
+      <ol type="A">
+        <li>rank(A) + rank(B) ≤ n.</li><li>If the ranks add to n, the image of B equals the kernel of A.</li>
+        <li>BA must be zero.</li><li>A + B can be invertible.</li>
+      </ol>
+      <div class="step">
+        <p><strong>1. Follow a vector.</strong> If v = Bx, where must v lie? What does that tell you about the two dimensions?</p>
+        <details><summary>Check the dimension argument</summary><p>A kills every Bx, so the image of B lies inside the kernel of A. Rank–nullity gives dim ker(A) = n − rank(A), which proves A. If the two spaces have the same dimension, the inclusion is equality. This proves B.</p></details>
+      </div>
+      <div class="step">
+        <p><strong>2. Look for one small example.</strong> Let A keep x and erase y. Can you choose B so that its outputs have first coordinate zero, while B sends (1, 0) somewhere other than zero? Can the same pair make A + B invertible?</p>
+        <details><summary>Check the counterexample and construction</summary><p>Take A(x, y) = (x, 0) and B(x, y) = (0, x + y). Every B output is killed by A, so AB = 0. But BA(1, 0) = (0, 1), ruling out C. The sum sends (x, y) to (x, x + y), which you can undo by subtraction. This supports D. In higher dimensions, let A act as the identity and B as zero on the extra coordinates.</p></details>
+      </div>
+    </div>
+
+    <h3>Why these two problems belong together</h3>
+    <p>The <strong>image</strong> is where a map can send a vector. The <strong>kernel</strong> is what the map erases. In Q44, following outputs tells you what a second application will do. In Q45, reading AB as “B first, then A” gives a relationship between the two spaces before you calculate any matrix entries.</p>
+
+    <div class="exercise">
+      <h3>Near variation · Fix the image</h3>
+      <p>Let P(x, y, z) = (x + 2y, 0, z). Which statements hold? A. P² = P. B. The rank is 2. C. The kernel is spanned by e₂. D. The matrix is symmetric.</p>
+      <details><summary>Hint</summary><p>Describe all outputs, then apply P again. Use e₂ to test both C and D.</p></details>
+      <details><summary>Check each option</summary><p>A holds because any output has y = 0 and is fixed by P. B holds because the image is the xz-plane. C fails since P(e₂) = 2e₁, while the kernel is the line through (−2, 1, 0). D fails because entries (1, 2) and (2, 1) are 2 and 0. The supported options are A and B.</p></details>
+    </div>
+    <div class="exercise">
+      <h3>Transfer variation · Add a stronger hypothesis</h3>
+      <p>Now let AB = 0 and A + B = I. Which statements must hold? A. BA = 0. B. The ranks add to n. C. Both A and B are singular. D. A² = A.</p>
+      <details><summary>Hint</summary><p>Write B as I − A. For the dimension claim, ask how B acts on every vector that A kills.</p></details>
+      <details><summary>Check each option</summary><p>A holds because both products equal A − A². D follows by setting that expression to zero. For B, the image of B lies in the kernel of A, and Bx = x for every x in that kernel, so the spaces are equal. Rank–nullity gives the rank sum. C fails for A = I and B = 0. The supported options are A, B and D.</p></details>
+    </div>
+
+    <h3>Official GATE DA 2025 Q50</h3>
+    <p>This question describes a matrix using five orthonormal vectors in a ten-dimensional space. Work out what it does to one of those vectors and to anything perpendicular to all five. Use those two cases to check every option. <a href="/gate-da-papers/gate-da-2025-question-paper.pdf#page=27" target="_blank" rel="noopener">Open Q50 on page 27</a></p>
+    <details><summary>Check the exam reasoning</summary><p>Each of the five vectors is fixed, and every vector perpendicular to them maps to zero. The matrix is a symmetric orthogonal projection. Its eigenvalues and singular values are both 0 or 1, and the nonzero kernel makes it singular with determinant zero. The official key accepts A and B. <a href="/gate-da-papers/gate-da-2025-answer-key.pdf#page=2" target="_blank" rel="noopener">Open the official key</a></p></details>
+  </section>
+
+  <section id="classification" aria-labelledby="ml-title">
+    <h2 id="ml-title">Classification · From a score to a decision</h2>
+
+    <h3>Mock 2 Q29 · Square every score</h3>
+    <p>Scores u lie strictly between 0 and 1. Replace each score by u². AUC averages over positive–negative pairs. A pair earns one point when the positive has the higher score and half a point for a tie. A prediction is positive when its score is at least the threshold. Which claims hold?</p>
+    <ol type="A">
+      <li>ROC AUC stays the same.</li><li>The same numerical cutoff of 0.5 always gives the same decisions.</li>
+      <li>A cutoff of 0.36 on u² gives the same decisions as a cutoff of 0.6 on u.</li><li>The order of negative examples reverses.</li>
+    </ol>
+    <div class="step">
+      <p><strong>1. Try one score and one pair.</strong> Does u = 0.6 pass a cutoff of 0.5 before and after squaring? Then pick two distinct scores and ask whether squaring changes their order.</p>
+      <details><summary>Check the cutoff and ranking</summary><p>0.6 passes 0.5, while 0.36 does not. That rules out B. For 0 &lt; a &lt; b &lt; 1, a² &lt; b². Ties are preserved. All pair comparisons stay the same, so A holds and D fails.</p></details>
+    </div>
+    <div class="step">
+      <p><strong>2. Carry the cutoff through the same change.</strong> Write the inequality u ≥ 0.6 after squaring both sides. What happens at exactly 0.6?</p>
+      <details><summary>Check the transformed cutoff</summary><p>On these scores, u ≥ 0.6 is equivalent to u² ≥ 0.36. The boundary is included in both rules, so C holds. The supported options are A and C.</p></details>
+    </div>
+
+    <div class="exercise">
+      <h3>Mock 2 Q64 · Choose a rule by counting mistakes</h3>
+      <p>A classifier emits High or Low. In deployment, 20% of examples are positive. High is emitted for 60% of positive examples and 20% of negative examples. A false negative costs 3 and a false positive costs 1. Correct decisions cost zero.</p>
+      <div class="step">
+        <p><strong>1. Draw a table for 1,000 examples.</strong> How many actual positives are High? How many actual negatives are High? Fill the Low counts too.</p>
+        <details><summary>Check the counts</summary>
+          <table>
+            <caption>Expected counts out of 1,000</caption>
+            <thead><tr><th scope="col">True class</th><th scope="col">High</th><th scope="col">Low</th></tr></thead>
+            <tbody><tr><th scope="row">Positive</th><td>120</td><td>80</td></tr><tr><th scope="row">Negative</th><td>160</td><td>640</td></tr></tbody>
+          </table>
+          <p>The rate for positives uses 200 as its denominator. The rate for negatives uses 800.</p>
+        </details>
+      </div>
+      <div class="step">
+        <p><strong>2. Choose the cheapest rule.</strong> Find the false negatives and false positives under each rule. Compare High only, Low only, always positive and always negative.</p>
+        <details><summary>Check the costs</summary><p>Per 1,000 cases, High only costs 3 × 80 + 160 = 400. Low only costs 3 × 120 + 640 = 1,000. Always positive costs 800, and always negative costs 3 × 200 = 600. High only is cheapest, at 0.40 per case.</p></details>
+      </div>
+    </div>
+
+    <h3>Why these two problems belong together</h3>
+    <p>AUC asks how well scores <strong>rank</strong> positives above negatives. A threshold turns scores into actions. Choose the action using the deployment mix of cases and the costs of the two errors. Q29 changes the number written on each score. Q64 changes what it costs to act on that score.</p>
+
+    <div class="exercise">
+      <h3>Near variation · Reverse the scores</h3>
+      <p>Two positives have scores 0.8 and 0.4. Two negatives have scores 0.6 and 0.1. Compare the AUC before and after replacing each score u with v = 1 − u, treating larger scores as stronger predictions. Then write a decision rule on v that preserves the original rule u ≥ 0.6.</p>
+      <details><summary>Hint</summary><p>List the four positive–negative comparisons. Check what happens to the direction of the cutoff inequality when you subtract from 1.</p></details>
+      <details><summary>Check the result</summary><p>Originally, a positive wins three of the four comparisons, so AUC is 0.75. Reversing the scores reverses all four comparisons, so AUC becomes 0.25. The equivalent decision rule is v ≤ 0.4, including equality.</p></details>
+    </div>
+    <div class="exercise">
+      <h3>Transfer variation · Change the deployment mix</h3>
+      <p>Return to Q64. The class-conditional High rates and both costs stay the same, but now only 10% of cases are positive. Which rules tie for best? What happens just below 10%?</p>
+      <details><summary>Hint</summary><p>There are now 100 positives and 900 negatives per 1,000 cases. Rebuild both rows before using the costs.</p></details>
+      <details><summary>Check the result</summary><p>High only and always negative both cost 300 per 1,000. Low only costs 900 and always positive also costs 900. For prevalence p as a fraction, High only costs 0.2 + p per case and always negative costs 3p. Just below 0.1, always negative is cheaper, and the other two rules still cost more.</p></details>
+    </div>
+
+    <h3>Official GATE DA 2025 Q35</h3>
+    <p>This question gives class priors and likelihoods for one feature value, then asks about the probability of a classification error. Compare the two prior-weighted likelihoods. Work out what you must divide by to turn them into probabilities after seeing the feature. <a href="/gate-da-papers/gate-da-2025-question-paper.pdf#page=18" target="_blank" rel="noopener">Open Q35 on page 18</a></p>
+    <details><summary>Check the exam reasoning</summary><p>The class weights are (1/3)(3/4) = 1/4 and (2/3)(1/4) = 1/6. Their normalized probabilities are 0.60 and 0.40. Predict the first class. The probability it is actually the second class is 0.40, within the official accepted range. <a href="/gate-da-papers/gate-da-2025-answer-key.pdf#page=2" target="_blank" rel="noopener">Open the official key</a></p></details>
+  </section>
+
+  <section id="retest" aria-labelledby="retest-title">
+    <h2 id="retest-title">Retest · Three questions without notes</h2>
+    <p>Open <a href="/mock-prep/remedial.html">Remedial practice</a>, choose Mock 2, and redo Q39, Q52 and Q65 before checking the original solutions. Save a check for each redo in Aleph.</p>
+    <details>
+      <summary>Hints if you get stuck after a first pass</summary>
+      <ul>
+        <li><strong>Q39.</strong> Write down the event that the minimum exceeds a value.</li>
+        <li><strong>Q52.</strong> Trace when each node is first discovered in each traversal.</li>
+        <li><strong>Q65.</strong> List the outcomes that count as agreement before you calculate.</li>
+      </ul>
+    </details>
+    <p>Afterward, write one sentence about the quickest way you ruled out a claim, and one sentence about the denominator you used to choose a classification rule.</p>
+  </section>
+
+  <section aria-labelledby="prompt-title">
+    <h2 id="prompt-title">Prompt for more practice</h2>
+    <pre class="prompt">Tutor me for GATE DA. Give me five original questions, one at a time. Use linear maps and matrix products for the first two, score rankings and cost-based classification rules for the next two, and choose the last topic based on my reasoning. My sticking point, if any, is [optional].
+
+Include multiple-select questions. Ask me to mark each option supported, ruled out, or still open and give one reason before I select my answers. Vary the assumptions or what I have to find. For the classifier questions, ask me to identify the denominator I used and which quantities change. Solve and verify each question first. Wait for my response, then give the smallest useful hint if I need one. After my attempt, show the reasoning and tell me which step to practise again.</pre>
+  </section>
+</main>
+</body>
+</html>
