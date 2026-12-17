@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Decision Trees · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="tree-lab/lesson.css">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="logistic-lab.html">Logistic regression</a> · <a href="svm-lab.html">Support vector machines</a>
+    <h1>Decision Trees</h1>
+    <p class="intro">How can a classifier build a boundary around an island of positive points if each question it asks can only cut horizontally or vertically?</p>
+    <p class="muted">Guided lab · About 55 minutes</p>
+    <nav aria-label="Lesson sections"><a href="#split">Pick a split</a><a href="#boundary">Build a boundary</a><a href="#tune">Tune on unseen rows</a><a href="#compare">Compare classifiers</a></nav>
+  </header>
+
+  <section class="lab" id="split">
+    <h2>Which question makes better groups?</h2>
+    <p>Start on a number line. A split of the form <strong>x ≤ t</strong> sends points at or below the threshold t left and the rest right. You have eight labeled points. You can cut at 0 or at 2.5.</p>
+    <figure>
+      <canvas id="split-plot" width="728" height="180" role="img" aria-label="Eight points on a number line with two candidate split thresholds"></canvas>
+      <figcaption>Diamonds are positive at −1, 0.5, 1, and 2. Circles are negative at −3, −2, −0.5, and 3.</figcaption>
+    </figure>
+    <div id="split-question"></div>
+    <div id="split-result" hidden>
+      <div class="table-wrap"><table>
+        <caption>What lands on each side</caption>
+        <thead><tr><th scope="col">Threshold</th><th scope="col">Left + / −</th><th scope="col">Right + / −</th><th scope="col">Weighted Gini</th><th scope="col">Gini decrease</th></tr></thead>
+        <tbody id="split-table"></tbody>
+      </table></div>
+      <p>Gini impurity measures how mixed a group is. If the positive fraction is p, Gini is <strong>2p(1 − p)</strong>. It is 0 for a pure group and 0.5 for a half-and-half group.</p>
+      <p>Before either cut the Gini was 0.5. At t = 0 both groups have Gini 0.375. At t = 2.5 the one-point group is pure, but the other seven contribute (7/8) × 2 × (4/7) × (3/7) ≈ 0.429. Weight each group's impurity by how many points it contains.</p>
+      <p>A tree checks the midpoints between neighboring distinct values. Points stay in the same groups anywhere within one gap.</p>
+      <button type="button" id="scan-splits">Search all thresholds</button>
+      <p class="formula" id="scan-result" role="status" hidden></p>
+      <div id="leaf-question" hidden>
+        <div id="leaf-guess"></div>
+        <p id="leaf-result" class="formula" hidden></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab" id="boundary">
+    <h2>How can straight cuts surround a region?</h2>
+    <p>Now each point has two coordinates. The positive class mostly forms a round island. A few points have flipped labels, so you have a reason to leave some training mistakes alone.</p>
+    <div class="lab-grid">
+      <figure>
+        <canvas id="region-plot" width="640" height="548" role="img" aria-label="Two-dimensional training data and the fitted tree's prediction regions"></canvas>
+        <figcaption id="region-caption">Dots show the labeled training data. Fit a tree to see its predicted regions.</figcaption>
+      </figure>
+      <div>
+        <div id="boundary-question"></div>
+        <div id="boundary-controls" hidden>
+          <label class="select-label" for="depth">Maximum depth <select id="depth"><option>1</option><option>3</option><option>6</option><option>12</option></select></label>
+          <label class="select-label" for="min-leaf">Minimum points per leaf <select id="min-leaf"><option>1</option><option>4</option><option>10</option></select></label>
+          <label class="select-label" for="criterion">Split rule <select id="criterion"><option value="gini">Gini impurity</option><option value="entropy">Shannon entropy</option></select></label>
+          <button type="button" id="refit">Apply settings and refit</button>
+          <p class="formula" id="region-summary" role="status"></p>
+          <p class="path-guide">Click the chart or change the coordinates to follow one prediction from root to leaf.</p>
+          <div class="probe-controls">
+            <label for="probe-x">x₁ <input type="number" step="0.01" min="-2" max="2" value="1.3" id="probe-x"></label>
+            <label for="probe-y">x₂ <input type="number" step="0.01" min="-2" max="2" value="-1.3" id="probe-y"></label>
+          </div>
+          <ol id="path"></ol>
+          <p id="probe-result" class="formula" role="status"></p>
+        </div>
+      </div>
+    </div>
+    <div id="boundary-explanation" hidden>
+      <p>Each cut applies only inside the region that reached that node. A path combines tests with <strong>AND</strong>. A positive prediction can come from any positive leaf, so the positive region is the <strong>union</strong> of those rectangles. A deeper tree can trace a curved shape with steps, and it can also carve out tiny rectangles around noisy labels.</p>
+      <details><summary>What the settings control</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Setting</th><th scope="col">What it changes</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">max_depth</th><td>Maximum number of splits along a path. Depth 1 is a single cut.</td></tr>
+            <tr><th scope="row">min_samples_leaf</th><td>Reject a candidate cut if either child would contain too few points.</td></tr>
+            <tr><th scope="row">criterion</th><td>Gini and entropy both favor purer groups. They can rank cuts differently. Entropy is −p log₂ p − (1 − p) log₂ (1 − p), with zero terms at the endpoints.</td></tr>
+            <tr><th scope="row">min_samples_split</th><td>How many points a node needs before the learner even considers splitting it.</td></tr>
+            <tr><th scope="row">ccp_alpha</th><td>A pruning setting in scikit-learn. Larger values penalize extra leaves more, which can remove branches from a grown tree.</td></tr>
+          </tbody>
+        </table></div>
+        <p>This lab implements depth, leaf size and the split criterion. The last two settings are available in scikit-learn.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="lab" id="xor">
+    <h2>Will the tree find the XOR boundary on its own?</h2>
+    <p>Same XOR as in the SVM lesson. The diagonally opposite positive points have different coordinate signs. Imagine a first cut at x₁ = 0. Count the labels on each side before you run the fit.</p>
+    <div id="xor-question"></div>
+    <div id="xor-experiment" hidden>
+      <div class="lab-grid">
+        <figure>
+          <canvas id="xor-plot" width="510" height="426" role="img" aria-label="XOR points and regions predicted by the tree"></canvas>
+          <figcaption id="xor-caption"></figcaption>
+        </figure>
+        <div>
+          <button type="button" id="xor-toggle" aria-pressed="false">Allow a zero-gain first cut</button>
+          <p class="formula" id="xor-result" role="status"></p>
+          <p>Either axis split puts one positive and one negative on both sides. The immediate gain is zero. The lab's default learner stops there. Allow that first cut and splitting each child on the other coordinate gives four pure leaves.</p>
+          <p>A depth-two tree <em>can represent</em> XOR. Whether a greedy training rule finds it depends on which steps that rule permits.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab" id="tune">
+    <h2>Which tree should you keep?</h2>
+    <p>Take a fresh sample of 300 points from the same noisy-island setup. Put 60 examples aside for a final test before fitting anything. Use the other 240 to choose depth and minimum leaf size. Each setting gets the same five stratified folds, which have similar class proportions. The score is accuracy.</p>
+    <div id="cv-question"></div>
+    <div id="cv-results" hidden>
+      <p id="cv-winner" class="formula" role="status"></p>
+      <div class="lab-grid">
+        <figure>
+          <canvas id="cv-plot" width="640" height="340" role="img" aria-label="Mean training and validation accuracy plotted by maximum depth"></canvas>
+          <figcaption>Each curve averages five fits. The solid line shows validation accuracy. The dashed line shows training accuracy. The table lists both for every setting.</figcaption>
+        </figure>
+        <div>
+          <label class="select-label" for="cv-leaf">Minimum leaf size on graph <select id="cv-leaf"><option>1</option><option>4</option><option>10</option></select></label>
+          <label class="select-label" for="cv-fold">Show which rows train in fold <select id="cv-fold"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+          <ul class="folds" id="folds" aria-label="Development folds and held-out test"></ul>
+          <p id="fold-result" role="status"></p>
+        </div>
+      </div>
+      <div class="table-wrap"><table>
+        <caption>Grid search on the development set</caption>
+        <thead><tr><th scope="col">Max depth</th><th scope="col">Min leaf</th><th scope="col">Mean train</th><th scope="col">Mean validation</th></tr></thead>
+        <tbody id="cv-table"></tbody>
+      </table></div>
+      <p id="cv-explanation"></p>
+      <div id="test-question"></div>
+      <p class="formula" id="test-result" role="status" hidden></p>
+      <details><summary>Use this workflow on your own dataset</summary>
+        <ol>
+          <li>Reserve a final test set. For independent rows in classification, stratification keeps the class proportions similar. For dates or repeated people, use time-aware or group-aware splits when the prediction task requires them.</li>
+          <li>Choose a metric that matches the cost of your mistakes. This nearly balanced example uses accuracy. If one class is rare or false negatives cost more, consider the metrics from the classifier lesson.</li>
+          <li>Choose a small grid and fit each setting separately on each fold's training rows. Any preprocessing that learns from data must also be fitted inside those training folds.</li>
+          <li>Select on mean validation score, refit on the entire development set, and evaluate that final fit once on the untouched test. If you use the result to choose another setting, you need fresh data for a final evaluation.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <section class="lab" id="compare">
+    <h2>Describe each classifier in three ways</h2>
+    <p>Think about the shape it can draw, the value it assigns to a point, and what changes when it learns. A fixed cutoff turns the value into a label.</p>
+    <div id="compare-question"></div>
+    <div id="compare-result" hidden>
+      <div class="table-wrap"><table class="comparison">
+        <thead><tr><th scope="col">Classifier</th><th scope="col">Boundary</th><th scope="col">Value and class rule</th><th scope="col">What changes during fitting?</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Perceptron</th><td>Hyperplane in the supplied features.</td><td>Score w·x + b. Its sign chooses the class.</td><td>On a mistake or a tie in our lesson, add a label-directed step to the weights and bias.</td></tr>
+          <tr><th scope="row">Logistic regression</th><td>Hyperplane at a fixed cutoff in the supplied features. Feature transformations can bend it in the original coordinates.</td><td>Sigmoid turns w·x + b into a positive-class probability. Compare it to the chosen cutoff.</td><td>Adjust weights and bias to reduce log loss. A gradient step is driven by the probability error.</td></tr>
+          <tr><th scope="row">SVM</th><td>Hyperplane in its feature space. A kernel can produce nonlinear boundaries in the input space.</td><td>Use the sign of the signed score. The score has no direct probability interpretation.</td><td>Optimize the margin in the hard-margin case. A soft-margin fit balances hinge loss with the size of the weights.</td></tr>
+          <tr><th scope="row">Decision tree</th><td>Sections of axis-aligned cuts. Their rectangles combine into step-shaped regions.</td><td>Follow the rules to one leaf. Its positive training fraction is the score. The default label is the majority class.</td><td>Choose feature and threshold by impurity decrease, recurse, and store counts where growth stops.</td></tr>
+          <tr><th scope="row">k-nearest neighbors</th><td>Changes where the set or vote of nearest examples changes. Can be nonlinear.</td><td>Use the local vote or the fraction of positive neighbors.</td><td>Store the examples. Tune k and the distance rule using validation.</td></tr>
+        </tbody>
+      </table></div>
+      <p>For both the tree and logistic regression, you can change the classification cutoff after fitting. The tree then flips whole leaves at a time. A single leaf may have a rate of 1 from very few training rows, so check calibration if you need trustworthy probabilities.</p>
+    </div>
+  </section>
+
+  <section class="lab" id="practice">
+    <h2>Check it on a new example</h2>
+    <div id="check-split"></div>
+    <div id="check-depth"></div>
+    <div id="check-test"></div>
+    <p><strong>Explain aloud.</strong> How does a tree draw a nonlinear boundary? Which operation picks a threshold inside one tree, and which picks its maximum depth across many trees?</p>
+    <details><summary>Check your explanation</summary>
+      <p>Individual cuts are straight and local. Combining several rectangles gives a boundary that needn't be one straight line. Inside a tree, a split is selected by impurity on its training rows. Across trees, a depth setting is selected by predictions on validation rows that did not fit those trees.</p>
+    </details>
+  </section>
+
+  <p class="muted">Further reading. <a href="https://scikit-learn.org/stable/modules/tree.html">scikit-learn decision tree guide</a> · <a href="https://scikit-learn.org/stable/modules/grid_search.html">Cross-validation and hyperparameter tuning</a></p>
+  <noscript>Enable JavaScript to run the experiments.</noscript>
+</main>
+<script type="module" src="tree-lab/lesson.mjs"></script>
+</body>
+</html>

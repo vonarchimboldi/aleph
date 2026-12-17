@@ -1,0 +1,13 @@
+caption { text-align: left; font-weight: 650; padding: .4rem 0; }
+.lab-grid figure { margin-top: 0; }
+.path-guide { font-size: .92rem; }
+.probe-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+.probe-controls input { width: 5.4rem; padding: .25rem .38rem; border: 1px solid var(--line); border-radius: .4rem; font: inherit; }
+#path { padding-left: 1.5rem; margin: .55rem 0; font-variant-numeric: tabular-nums; }
+.folds { list-style: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0; }
+.folds li { padding: .25rem .45rem; border-radius: 6px; background: #e4f1e7; border: 1px solid transparent; font-size: .84rem; }
+.folds .validation { background: #fee9c5; border-color: #c4862c; }
+.folds .test { background: #f2eff8; border: 1px dashed #6a5d89; }
+.experiment-winner { background: #e4f1e7; font-weight: 650; }
+.comparison td, .comparison th { min-width: 12ch; vertical-align: top; }
+.question-feedback { margin-top: .5rem; }
