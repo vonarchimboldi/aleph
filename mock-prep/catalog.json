@@ -20,5 +20,16 @@
       "publishedAt": "2026-12-13T22:14:45.642Z"
     },
     "flow": "gate-log"
+  },
+  {
+    "id": "gate-da-mock-03",
+    "title": "GATE DA Mock 3",
+    "kind": "Full GATE DA mock",
+    "details": "65 questions · 100 marks · 180 minutes",
+    "paper": {
+      "href": "/mock-prep/mock-03/index.html?v=8",
+      "publishedAt": "2026-12-17T05:06:13.838Z"
+    },
+    "flow": "gate-log"
   }
 ]

@@ -5,6 +5,7 @@ import {requireStudyAdmin} from './_study-admin-auth.js';
 import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
 import {mockOneKey} from './_mock-one-key.js';
 import {mockTwoKey} from './_mock-two-key.js';
+import {mockThreeKey} from './_mock-three-key.js';
 import {browserConnected,connectBrowser,createBrowserInvite,disconnectBrowser} from './_mock-browser.js';
 
 export const mockReceiptLearner = 'user-priyanka';
@@ -12,7 +13,9 @@ const mockOne = 'gate-da-mock-01';
 const papers = {
   [mockOne]:{url:'/mock-prep/mock-01/index.html', key:mockOneKey},
   'gate-da-mock-02':{url:'/mock-prep/mock-02/index.html',
-    key:mockTwoKey}
+    key:mockTwoKey},
+  'gate-da-mock-03':{url:'/mock-prep/mock-03/index.html',
+    key:mockThreeKey}
 };
 const duration = 180 * 60 * 1000;
 const syncLifetime = 30 * 86400000;

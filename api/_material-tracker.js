@@ -27,7 +27,7 @@ function text(value,max){if(typeof value!=='string'||!value.trim()||value.length
 export function localMaterialUrl(value){
  if(typeof value!=='string'||value.length>600)throw fail('Choose a valid Aleph material link.');
  let url;try{url=new URL(value,'https://aleph-alpha.io/');}catch{throw fail('Choose a valid Aleph material link.');}const isReviewPage=/^\/(?:linear-algebra-review|review-round2|ai-review|calculus-review|dsa-review|dbms-review|math-remedial|math-diagnostic|psets|gate-da-dbms|DSA%20For%20GATE%20practice)\//.test(url.pathname);
- const isMockLog=['/mock-prep/index.html','/mock-prep/','/mock-prep/mock-01/index.html','/mock-prep/mock-02/index.html'].includes(url.pathname);
+ const isMockLog=['/mock-prep/index.html','/mock-prep/','/mock-prep/mock-01/index.html','/mock-prep/mock-02/index.html','/mock-prep/mock-03/index.html'].includes(url.pathname);
  if(url.origin!=='https://aleph-alpha.io'||!(isReviewPage||isMockLog))throw fail('Choose a published Aleph material.');
  return url.pathname+url.search+url.hash;
 }

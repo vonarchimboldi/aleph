@@ -4,6 +4,7 @@ import {legacyToken,mockRequest,syncAnswerSheet} from "./capture.mjs";
 import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";
+import {paper as mockThreeQuestions} from "./mock-03/paper.mjs";
 import {gradeQuestion,validNumeric} from "./mock-01/scoring.mjs";
 import {readMockProgress, repairPlan} from "./hub-state.mjs";
 import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorkingFiles,
@@ -13,7 +14,16 @@ const $=id=>document.getElementById(id);
 const documentState={version,mocks:[]};
 let selectedId="", question=1;
 const expandedQuestions=new Set();
-const timedQuestions = {"gate-da-mock-01":mockOneQuestions,"gate-da-mock-02":mockTwoQuestions};
+const timedQuestions = {
+  "gate-da-mock-01":mockOneQuestions,
+  "gate-da-mock-02":mockTwoQuestions,
+  "gate-da-mock-03":mockThreeQuestions
+};
+const timedMaterials = {
+  "gate-da-mock-01":{key:()=>import("./mock-01/key.mjs"),tags:()=>import("./mock-01/tags.mjs")},
+  "gate-da-mock-02":{key:()=>import("./mock-02/key.mjs"),tags:()=>import("./mock-02/tags.mjs")},
+  "gate-da-mock-03":{key:()=>import("./mock-03/key.mjs"),tags:()=>import("./mock-03/tags.js")}
+};
 const answerKeys = new Map();
 const reviewsInProgress = new Set();
 const autoFeedback = new Set();
@@ -425,9 +435,7 @@ async function scoreTimedReview(mock) {
   reviewErrors.delete(mock.id);
   try {
     if (!answerKeys.has(mock.paper)) {
-      const {key}=mock.paper==="gate-da-mock-01"
-        ? await import("./mock-01/key.mjs")
-        : await import("./mock-02/key.mjs");
+      const {key}=await timedMaterials[mock.paper].key();
       answerKeys.set(mock.paper,key);
     }
     const key=answerKeys.get(mock.paper);
@@ -666,7 +674,7 @@ async function openSheet() {
         ({attempt:sitting}=await mockRequest("restore",{paperId:requestedPaper,token:legacyToken(requestedPaper)}));
       } catch {}
     }
-    const {tags}=requestedPaper==="gate-da-mock-01"?await import("./mock-01/tags.mjs"):await import("./mock-02/tags.mjs");
+    const {tags}=await timedMaterials[requestedPaper].tags();
     const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"})
       .format(sitting?.started??Date.now());
     local=documentState.mocks.find(mock=>mock.id===sitting?.id);

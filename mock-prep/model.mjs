@@ -1,6 +1,7 @@
 export const timedMocks = {
   "gate-da-mock-01": {title:"GATE DA Mock 1",url:"/mock-prep/mock-01/index.html?v=8"},
-  "gate-da-mock-02": {title:"GATE DA Mock 2",url:"/mock-prep/mock-02/index.html?v=8"}
+  "gate-da-mock-02": {title:"GATE DA Mock 2",url:"/mock-prep/mock-02/index.html?v=8"},
+  "gate-da-mock-03": {title:"GATE DA Mock 3",url:"/mock-prep/mock-03/index.html?v=8"}
 };
 
 export const version = 1;
