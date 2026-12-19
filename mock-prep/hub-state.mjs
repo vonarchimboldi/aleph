@@ -1,5 +1,5 @@
 import {feedbackNoticeKey,feedbackReady} from "./feedback.mjs";
-import {kinds, readBackup, storageKey, timedMocks, validateMark} from "./model.mjs";
+import {kinds, readBackup, storageKey, timedMocks, tutorLink, validateMark} from "./model.mjs";
 import {mockTabLink} from "./catalog.mjs";
 
 const attemptKey = id => "aleph.mock-sitting." + id;
@@ -93,7 +93,7 @@ export function mockAttemptNotices(learner, storage) {
     const plan = repairPlan(log);
     const frozen = log.snapshot?.savedAt;
     if (log.paper && frozen && !plan) {
-      add(mockId,title,log.id,"solutions",frozen,"Solutions ready","Your reflection is locked. Open the answer key and score the attempt.");
+      add(mockId,title,log.id,"diagnostic",frozen,"Diagnostic ready","Reconstruct your missed answers with the tutor.",tutorLink(log.paper,log.id));
     }
     if (plan) {
       add(mockId,title,log.id,"review",log.scoredAt ?? frozen,"Review ready","See your marks and suggested retest questions.");
@@ -115,8 +115,9 @@ export function mockAttemptNotices(learner, storage) {
     }
     if (!gateLog?.snapshot && (gateSubmitted || gateLog)) {
       const at = gateLog?.createdAt ?? new Date(gate.finished).toISOString();
-      add(id,title,gateLog?.id ?? gate.id,"reflection",at,
-        "Reflection log ready","Your mock was submitted. Add your reflection before opening the solutions.");
+      if(gateSubmitted) add(id,title,gate.id,"diagnostic",at,"Diagnostic ready",
+        "Your mock was submitted. Reconstruct your answers before opening the worked solutions.",tutorLink(id,gate.id));
+      else add(id,title,gateLog.id,"reflection",at,"Answer sheet ready","Confirm the original answers to open the diagnostic tutor.");
     }
   }
   for (const log of logs) {

@@ -2,7 +2,7 @@
   "functions": {
     "api/mock-feedback.js": {
       "maxDuration": 90,
-      "includeFiles": "mock-prep/**/*.js"
+      "includeFiles": "mock-prep/**/*.{js,mjs}"
     },
     "api/math-diagnostic-feedback-review.js": {
       "maxDuration": 60,

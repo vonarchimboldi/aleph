@@ -1,5 +1,5 @@
 import {durationMs,validNumeric} from "./mock-01/scoring.mjs";
-import {newMock,readBackup,storageKey,version} from "./model.mjs";
+import {newMock,readBackup,storageKey,tutorLink,version} from "./model.mjs";
 import {attemptKey as keyFor,legacyToken,mockRequest,syncAttempt} from "./capture.mjs";
 
 export function startSitting({paper,paperId,title,loadTags}) {
@@ -209,6 +209,9 @@ export function startSitting({paper,paperId,title,loadTags}) {
       $("receipt-text").textContent=(count===0?"No answers were saved.":count+" answers saved.")+" "+(paper.length-count)+
         " questions unanswered. Unfinished numeric entries count as unanswered.";
       $("blank-restart").hidden=!canRestartBlank();
+      const diagnostic=$("diagnostic-link");
+      diagnostic.href=tutorLink(paperId,attempt.id);
+      diagnostic.hidden=count===0;
       return;
     }
     if(!$("numbers").children.length){

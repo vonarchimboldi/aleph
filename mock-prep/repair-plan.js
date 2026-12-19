@@ -27,6 +27,7 @@ export function buildRepairPlan(rows,report) {
       day:index<2?2:3,
       cause:diagnosis?.cause??"unclear",
       firstIssue:diagnosis?.firstIssue??"",
+      diagnosticQuestion:diagnosis?.completedAt?diagnosis.number:null,
       repair:diagnosis?.repair??"Redo the missed question. Write the rule you used and the first step you would check.",
       successCheck:diagnosis?.successCheck??"Explain why your corrected approach works.",
       practice:practiceFor(group.subject,group.topic)

@@ -70,3 +70,6 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .subject-repairs{border-top:1px solid var(--line);padding-top:.75rem}
 .subject-repairs .level{display:inline-block;margin:0}
 .working-files li button{margin:.2rem .35rem .1rem 0}
+.tutor-session { padding: .7rem 0; border-top: 1px solid var(--line); }
+.tutor-answer { display: grid; gap: .7rem; margin: .75rem 0; max-width: 45rem; }
+.tutor-answer button { justify-self: start; }

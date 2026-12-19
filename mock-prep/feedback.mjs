@@ -70,6 +70,19 @@ async function* readExamFiles(mock,files,request,onProgress) {
   }
 }
 
+export async function readTutorWorking(mock,onProgress) {
+  const files=await workingForMock(mock.id);
+  if(!files.length) return null;
+  const request=mockFeedbackRequest(mock.paper,mock.id);
+  const notes={};
+  for await (const {observation,source} of readExamFiles(mock,files,request,onProgress)) {
+    if(!observation.question||!observation.working) continue;
+    const number=observation.question;
+    notes[number]=[notes[number],source+" · "+observation.working].filter(Boolean).join("\n").slice(0,3900);
+  }
+  return notes;
+}
+
 export async function readWholeSheet(mock,questions,onProgress) {
   const request=mockFeedbackRequest(mock.paper,mock.id);
   const {ready}=await request("check");

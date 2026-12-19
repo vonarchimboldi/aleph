@@ -97,6 +97,10 @@ export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.
     return mockStudyAction(input,{keyFor,now});
   }
   const root=keyFor(input.paperId,input.attempt);
+  if(typeof input.action==='string' && input.action.startsWith('tutor-')) {
+    const {mockTutorAction}=await import('./_mock-tutor.js');
+    return mockTutorAction(input,{root,keyFor,now,generate});
+  }
   if(input.action==='check') return {ready:Boolean(process.env.OPENAI_API_KEY)||generate!==feedbackModel};
   if(input.action==='get') {
     const value=await kvCommand(['GET',root]);

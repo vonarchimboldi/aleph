@@ -4,6 +4,12 @@ export const timedMocks = {
   "gate-da-mock-03": {title:"GATE DA Mock 3",url:"/mock-prep/mock-03/index.html?v=8"}
 };
 
+export function tutorLink(paper,mock,question) {
+  const query=new URLSearchParams({paper,mock});
+  if(question) query.set("question",question);
+  return "/mock-prep/tutor.html?"+query;
+}
+
 export const version = 1;
 export const storageKey = "aleph.mock-review.v1";
 export const subjects = ["General Aptitude", "Probability and Statistics", "Linear Algebra",

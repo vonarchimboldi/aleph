@@ -1,3 +1,4 @@
+import {tutorLink} from "./model.mjs";
 import {mockRequest,syncSavedMocks} from "./capture.mjs";
 import {feedbackReady} from "./feedback.mjs?v=3";
 import {officialPractice} from "./remedial.mjs";
@@ -36,7 +37,7 @@ function renderRepair(log, plan) {
     row.append(element("strong", item.topic), element("div",
       `${item.subject} · ${item.kind} · ${number.format(item.lost)} marks lost`), element("p", practice[item.kind]));
     const questions = element("div", "", "mock-actions");
-    questions.append(...item.questions.map(q => link(`Review Q${q}`, logLink(log.id, q))));
+    questions.append(...item.questions.map(q => link(`Review Q${q}`,log.paper?tutorLink(log.paper,log.id,q):logLink(log.id,q))));
     row.append(questions);
     priorities.append(row);
   }
@@ -46,7 +47,7 @@ function renderRepair(log, plan) {
     const candidates=element("ul");
     for (const item of plan.provisional) {
       const row=element("li",`${item.subject} · ${item.topic} · ${number.format(item.lost)} marks lost `);
-      row.append(link(`Review Q${item.number}`,logLink(log.id,item.number)));
+      row.append(link(`Review Q${item.number}`,log.paper?tutorLink(log.paper,log.id,item.number):logLink(log.id,item.number)));
       candidates.append(row);
     }
     section.append(candidates);
@@ -70,17 +71,18 @@ function mockCard(mock, progress) {
     const {gate, gateLog, gateSubmitted} = progress;
     const upload=gateReflectionLink+"&paper="+encodeURIComponent(mock.id)+"&sheet=1";
     actions.append(link("Upload whole answer sheet",upload));
+    if(gateSubmitted||gateLog?.sheetSynced) actions.append(link("Start diagnostic tutor",tutorLink(mock.id,gateSubmitted?gate.id:gateLog.id)));
     if(gateSubmitted) after.append(element("p",gate?.answersSynced
       ?"Submission saved in Aleph.":"Submission saved on this browser. Sync is pending."));
     paperLabel = gateSubmitted ? "Open sitting receipt" : gate?.started ? "Resume timed mock" : "Open timed mock";
     if (gateLog) {
       actions.append(link(gateLog.snapshot ? "Open solutions and review" : "Open whole-mock reflection", gateLog.snapshot?logLink(gateLog.id):upload));
       if (gateLog.snapshot) actions.append(link("Open remedial material", "/mock-prep/remedial.html?mock="+encodeURIComponent(gateLog.id)));
-      else after.append(element("p", "Finish and lock your reflection to open the solutions and generate your review."));
+      else after.append(element("p", "You can attach the whole answer sheet before reviewing your missed answers."));
     } else if (gateSubmitted) {
       actions.append(link("Open whole-mock reflection",upload));
     } else {
-      after.append(element("p", "After submitting, record your first attempt in the reflection log to unlock solutions."));
+      after.append(element("p", "After submitting, use the diagnostic tutor to reconstruct your missed answers."));
     }
   }
   actions.prepend(link(paperLabel, mock.paper.href, "small-btn mock-primary-link"));
@@ -121,9 +123,9 @@ function remedialSection(entries, progress, learner) {
       if (gateLog) {
         actions.append(link(gateLog.snapshot?"Open review":"Finish reflection",logLink(gateLog.id)));
         if (gateLog.snapshot) actions.append(link(feedbackReady(localStorage,gateLog.id)
-          ?"Open screenshot feedback":"Review screenshots with AI",logLink(gateLog.id)+"&feedback=1"));
+          ?"Open saved feedback":"Open answer sheet",logLink(gateLog.id)+"&feedback=1"));
       }
-      else if (gateSubmitted) actions.append(link("Open reflection",gateReflectionLink+"&paper="+encodeURIComponent(mock.id)));
+      else if (gateSubmitted) actions.append(link("Start diagnostic tutor",tutorLink(mock.id,gate.id)));
       else actions.append(link("Import review bundle",gateReflectionLink+"&external=1"));
       row.append(actions);
       section.append(row);

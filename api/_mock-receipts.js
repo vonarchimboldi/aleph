@@ -73,6 +73,19 @@ function earnedThirds([type, marks, key], response) {
   return correct?marks*3:type==='MCQ'?-marks:0;
 }
 
+export async function mockSubmittedQuestionRows(paperId, attemptId) {
+  const stored=await read(receiptKey(paperId));
+  const receipt=stored?.receipts?.find(row=>row.attemptId===attemptId && row.answered && row.submission);
+  if(!receipt) return null;
+  const {answers,times}=receipt.submission;
+  const rows=papers[paperId].key.map((key,i)=>{
+    const number=i+1,response=answers[number];
+    return {number,type:key[0],possible:key[1],earned:earnedThirds(key,response)/3,
+      answer:Array.isArray(response)?response.join(''):response??'',time:times?.[number]??null};
+  });
+  return {rows,submittedAt:receipt.submittedAt};
+}
+
 export async function mockStudyReceipts(paperId) {
   const record=await read(receiptKey(paperId));
   return (record?.receipts??[]).filter(receipt=>receipt.answered>0).map(receipt=>{
@@ -128,9 +141,11 @@ export async function mockReceiptAction(input, now=Date.now(), publicKey=REVIEW_
   if (input.action==='restore') {
     await requireMockLink(input,now,browserSession);
     const stored=await read(recordsKey);
-    const latest=(stored?.receipts??[]).filter(item=>item.answered&&item.submission&&item.source!=="answer-sheet")
-      .sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0];
-    return {attempt:latest?{...latest.submission,id:latest.attemptId,number:1,
+    const available=(stored?.receipts??[]).filter(item=>item.answered&&item.submission);
+    const latest=input.attemptId===undefined
+      ? available.filter(item=>item.source!=="answer-sheet").sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0]
+      : available.find(item=>item.attemptId===input.attemptId);
+    return {attempt:latest?{...latest.submission,id:latest.attemptId,number:1,source:latest.source,
       sharedReceipt:latest.receivedAt,answersSynced:true}:null};
   }
   const sheet=input.action==='sheet-submit';

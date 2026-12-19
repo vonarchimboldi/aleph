@@ -1,4 +1,5 @@
 import {mockFeedbackRequest} from "./feedback.mjs?v=4";
+import {tutorLink} from "./model.mjs";
 import {checkResults} from "./repair-plan.mjs";
 import {connectionHint,loadMockStudy,mentorView,studyLink} from "./study.mjs";
 
@@ -33,7 +34,7 @@ function uploadLink(attempt) {
 }
 function checkForm(task,attempt) {
   const prior=attempt.checks[task.id];
-  if(mentorView) return node("p",prior?[checkResults[prior.result],prior.note].filter(Boolean).join(" · "):"No result recorded.",{class:"muted"});
+  if(mentorView||prior?.source==="tutor") return node("p",prior?[checkResults[prior.result],prior.note].filter(Boolean).join(" · "):"No result recorded.",{class:"muted"});
   const form=node("form","",{class:"repair-form"});
   const result=node("select","",{required:"","aria-label":"Result for "+task.topic});
   result.append(new Option("Choose your result",""),...Object.entries(checkResults).map(([key,label])=>new Option(label,key)));
@@ -93,6 +94,10 @@ function priorityCard(task,attempt) {
     node("p",causeLabel[task.cause]??"Cause needs evidence"));
   if(task.firstIssue) card.append(node("p",task.firstIssue));
   card.append(node("p",task.repair),node("p",task.successCheck));
+  if(task.diagnosticQuestion&&!mentorView) {
+    card.append(link("Open guided explanation and variations",
+      tutorLink(attempt.paperId,attempt.attemptId)+"#concept-"+task.diagnosticQuestion));
+  }
   if(task.practice) {
     const {year,questions,related}=task.practice;
     const path="/gate-da-papers/gate-da-"+year;
@@ -118,7 +123,22 @@ async function render(attempt) {
   overview.append(node("p",plan.feedbackAt
     ? "This plan uses your mock answers and the saved feedback on your working."
     : "This plan uses marks lost on the mock. Your working and reflection can sharpen the diagnosis."));
-  if(!mentorView) overview.append(link(plan.feedbackAt?"Open answer sheet and feedback":"Upload answer sheet and reflection",uploadLink(attempt)));
+  const diagnostic=attempt.tutorProgress;
+  if(diagnostic?.total) overview.append(node("p",diagnostic.diagnosed+" of "+diagnostic.total+" missed questions reviewed by the diagnostic tutor."));
+  if(attempt.tutorLearning?.retests) {
+    const evidence=attempt.tutorLearning;
+    overview.append(node("p",evidence.independentRetests+" of "+evidence.retests+" original retests correct without notes."));
+  }
+  if(!mentorView) {
+    const href=tutorLink(attempt.paperId,attempt.attemptId);
+    overview.append(link("Open diagnostic sessions and concept practice",href),
+      node("p",""),link("Attach or open answer sheet",uploadLink(attempt)));
+    if(diagnostic && diagnostic.diagnosed<diagnostic.total) {
+      overview.append(node("p","Finish the diagnostic sessions to open concept review, practice variations, and the original retest."));
+      root.append(overview);
+      return;
+    }
+  }
   if(!attempt.rows.length) overview.append(node("p","This receipt has a total score. Question-level answers were not included in the sync."));
   root.append(overview);
   if(!attempt.rows.length) return;

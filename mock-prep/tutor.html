@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock diagnostic tutor · Aleph</title>
+<link rel="stylesheet" href="./mock.css?v=5">
+</head>
+<body>
+<main>
+<header>
+  <nav class="tools" aria-label="Mock workspace"><a href="/#mock-tests">Mock Tests</a><a id="practice-link" href="./remedial.html">Remedial practice</a><a href="./preparedness.html">GATE DA preparedness</a></nav>
+  <h1>Mock diagnostic tutor</h1>
+  <p id="attempt-name"></p>
+  <p class="intro">Reconstruct each missed answer before checking the solution. The tutor asks a follow-up, then suggests what went wrong if your work supports it. You can pause between questions.</p>
+  <div class="tools"><a id="sheet-link" href="./index.html">Attach answer sheet</a><button type="button" class="quiet" id="read-working" hidden>Read attached working</button></div>
+  <p class="muted">Your saved replies and any working you choose to read may be sent to the AI tutor. Priyanka and her connected mentor can review the diagnosis in Aleph.</p>
+</header>
+<p id="status" role="status"></p>
+<section id="sessions" aria-label="Three diagnostic sessions" hidden></section>
+<section id="conversation" aria-label="Current question" hidden></section>
+<section id="learning" aria-label="What the tutor learned" hidden></section>
+<section id="concepts" aria-label="Concept practice" hidden></section>
+<noscript>Enable JavaScript to open the diagnostic tutor.</noscript>
+</main>
+<script type="module" src="./tutor.mjs?v=2"></script>
+</body>
+</html>

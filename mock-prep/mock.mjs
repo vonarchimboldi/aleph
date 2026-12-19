@@ -1,7 +1,7 @@
-import {mockFeedbackPanel} from "./feedback.mjs?v=4";
+import {sharedFeedback,renderFeedback} from "./feedback.mjs?v=5";
 import {wholeSheetPanel} from "./whole-sheet.mjs";
 import {legacyToken,mockRequest,syncAnswerSheet} from "./capture.mjs";
-import {version, timedMocks, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
+import {version, timedMocks, tutorLink, storageKey, subjects, kinds, newMock, freeze, validateSnapshot, validateMark, summary, readBackup} from "./model.mjs";
 import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";
 import {paper as mockThreeQuestions} from "./mock-03/paper.mjs";
@@ -26,7 +26,6 @@ const timedMaterials = {
 };
 const answerKeys = new Map();
 const reviewsInProgress = new Set();
-const autoFeedback = new Set();
 const reviewErrors = new Map();
 let lastSaved=null;
 let storageAvailable=true;
@@ -332,7 +331,6 @@ function workingPanel(mock,row) {
 function scoringCard(mock,row) {
   const card=element("div");
   const previous=mock.marked[row.number];
-  const key=answerKeys.get(mock.paper);
   const current=previous ? {...previous} :
     {status:"scored",possible:"",earned:row.action==="skipped"?"0":"",coverage:"",kind:"",note:""};
   delete current.automatic;
@@ -342,21 +340,15 @@ function scoringCard(mock,row) {
       ["Time",row.timing==="unknown"?"Unknown":row.time+(row.timing==="recorded-in-aleph"?" s · active time in Aleph":row.timing==="exact"?" · recorded":" · estimated")],
       ["Confidence",row.confidence||"—"],["Your approach",row.note||"—"]
     ],"facts"));
-  if(mock.paper && (!key || !previous)) card.append(questionPreview(mock,row));
-  if (mock.paper && key && previous) {
-    const item=key[row.number-1];
-    const question=timedQuestions[mock.paper][row.number-1];
-    const explanation=element("details");
-    const answer=question.type==="NAT" ? (item.answer[0]===item.answer[1]?String(item.answer[0]):item.answer.join(" to ")) : item.answer.join(", ");
-    explanation.append(element("summary","Show question and worked answer"),...questionText(question));
-    explanation.append(element("p","Key: "+answer),element("p",item.why));
-    card.append(explanation);
+  if(mock.paper) {
+    card.append(questionPreview(mock,row));
+    if(previous) card.append(element("p","Scored "+previous.earned+" / "+previous.possible+"."));
+    card.append(element("a","Open diagnostic tutor",{href:tutorLink(mock.paper,mock.id,row.number)}));
+    return card;
   }
-  if(!mock.paper) card.append(workingPanel(mock,row));
-  if (mock.paper && !previous) return card;
+  card.append(workingPanel(mock,row));
   const form=element("form","",{class:"fields marking"});
-  form.append(element("p",mock.paper?"Review the marks from the mock key. Choose whether you’d covered this skill, then label the cause if you lost marks.":
-    "Compare with the official result. You can enter fractions such as −1/3 for negative marks.",{class:"wide"}));
+  form.append(element("p","Compare with the official result. You can enter fractions such as −1/3 for negative marks.",{class:"wide"}));
   form.append(element("p","Find the first step that went wrong. A wrong idea or rule points to a knowledge gap. A sound setup followed by an arithmetic error points to an execution slip. Choose Cause uncertain if the working does not show what happened.",{class:"wide"}));
   const configs=[
     ["Result","status",[["scored","Use official marks"],["void","Withdrawn or void"]]],
@@ -454,7 +446,7 @@ async function scoreTimedReview(mock) {
       const oldScoredAt=mock.scoredAt;
       mock.marked=next;
       mock.scoredAt=new Date().toISOString();
-      if (!save("Mock scored. Your scorecard and worked answers are ready.")) {
+      if (!save("Mock scored. Open the diagnostic tutor to review the missed questions.")) {
         mock.marked=previous;
         if (oldScoredAt) mock.scoredAt=oldScoredAt;
         else delete mock.scoredAt;
@@ -477,14 +469,19 @@ function timedReview(mock){
       render();
     },false));
   } else if (answerKeys.has(mock.paper) && Object.keys(mock.marked).length===mock.rows.length) {
-    card.append(element("p","Your scorecard and worked answers are ready. Review your working, then label the cause if you lost marks."));
-    card.append(element("a","Open remedial material",{href:"/#mock-tests/remedial"}));
-    const feedback=mockFeedbackPanel(mock,timedQuestions[mock.paper],answerKeys.get(mock.paper));
-    if(new URLSearchParams(location.search).get("feedback")==="1") {
-      requestAnimationFrame(()=>feedback.scrollIntoView({block:"start"}));
-    }
-    card.append(feedback);
-    if(autoFeedback.delete(mock.id)) queueMicrotask(()=>feedback.querySelector("[data-generate-feedback]")?.click());
+    card.append(element("p","Your scorecard is ready. Work through the missed questions with the diagnostic tutor before opening the solutions."));
+    card.append(element("a","Start diagnostic tutor",{href:tutorLink(mock.paper,mock.id),class:"button"}));
+    const archive=element("details");
+    archive.append(element("summary","Previously saved answer-sheet feedback"));
+    const output=element("div","",{role:"status"});
+    const load=button("Load archived feedback",async()=>{
+      try {
+        const report=await sharedFeedback(mock.paper,mock.id);
+        output.replaceChildren(report?renderFeedback(report):element("p","No earlier feedback was saved."));
+      } catch (error) {output.textContent=error.message;}
+    });
+    archive.append(load,output);
+    card.append(archive);
   } else {
     card.append(element("p","Scoring your locked reflection…",{role:"status"}));
     if (!reviewsInProgress.has(mock.id)) queueMicrotask(()=>scoreTimedReview(mock));
@@ -505,11 +502,10 @@ function saveWholeReflection(mock,{note,answers}) {
   const locked=freeze(patched);
   const previous=documentState.mocks;
   documentState.mocks=previous.map(item=>item===mock?locked:item);
-  if(!save("Whole-mock reflection saved. Aleph will score the answers and read your working.")) {
+  if(!save("Original answers saved. Aleph will score them and open the diagnostic tutor.")) {
     documentState.mocks=previous;
     return;
   }
-  autoFeedback.add(mock.id);
   render();
   if(locked.sheetOnly) void syncAnswerSheet(locked).then(({receivedAt})=>{
     locked.sheetSynced=receivedAt;
@@ -546,14 +542,14 @@ function render() {
     section.append(notice);
   }
   if(mock.snapshot) {
-    section.append(element("p",mock.paper?"Pre-solution log saved. Aleph opens the worked answers and scores your attempt automatically.":"Pre-solution log saved. Add official marks and any recollections below."));
+    section.append(element("p",mock.paper?"Original answers saved. Aleph scores the attempt automatically.":"Pre-solution log saved. Add official marks and any recollections below."));
     if(mock.paper) section.append(timedReview(mock));
   } else {
     section.append(element("p","",{id:"progress","aria-live":"polite"}));
   }
   const detail=mock.paper?element("details"):section;
   if(mock.paper) {
-    detail.append(element("summary","Optional question-by-question review"));
+    detail.append(element("summary","Original question records"));
     detail.open=expandedQuestions.has(mock.id)||new URLSearchParams(location.search).has("question");
     detail.addEventListener("toggle",()=>{
       if(!detail.isConnected) return;
@@ -661,27 +657,30 @@ try {progress=readMockProgress(localStorage);} catch {progress={};}
 const requestedPaper=Object.hasOwn(timedMocks,request.get("paper")) ? request.get("paper") : "gate-da-mock-01";
 const timedProgress=progress.papers?.[requestedPaper] ?? {};
 async function openSheet() {
-  let local=requestedMock || timedProgress.gateLog ||
+  const exact=request.get("mock");
+  let local=exact?requestedMock:timedProgress.gateLog ||
     [...documentState.mocks].reverse().find(mock=>mock.paper===requestedPaper);
-  if(!local || (!local.snapshot && local.sheetOnly && timedProgress.gateSubmitted)) {
+  if(!local || (!exact && !local.snapshot && local.sheetOnly && timedProgress.gateSubmitted)) {
     $("log-library").hidden=false;
     $("awaiting-submission").hidden=true;
     $("new-panel").open=false;
     status("Opening the answer sheet workspace…");
-    let sitting=timedProgress.gateSubmitted?timedProgress.gate:null;
+    let sitting=timedProgress.gateSubmitted&&(!exact||exact===timedProgress.gate.id)?timedProgress.gate:null;
     if(!sitting) {
       try {
-        ({attempt:sitting}=await mockRequest("restore",{paperId:requestedPaper,token:legacyToken(requestedPaper)}));
+        ({attempt:sitting}=await mockRequest("restore",{paperId:requestedPaper,token:legacyToken(requestedPaper),
+          ...(exact?{attemptId:exact}:{})}));
       } catch {}
     }
+    if(exact&&!sitting) throw Error("This attempt is not available in this browser. Open its synced receipt, then retry.");
     const {tags}=await timedMaterials[requestedPaper].tags();
     const date=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Toronto",year:"numeric",month:"2-digit",day:"2-digit"})
-      .format(sitting?.started??Date.now());
+      .format(sitting?.started??sitting?.finished??Date.now());
     local=documentState.mocks.find(mock=>mock.id===sitting?.id);
     if(!local) {
       local=newMock({title:timedMocks[requestedPaper].title,provider:"Aleph",date,count:65},sitting?.id);
       local.paper=requestedPaper;
-      local.sheetOnly=!sitting;
+      local.sheetOnly=!sitting||sitting.source==="answer-sheet";
       for(const row of local.rows) {
         const actual=sitting?.answers?.[row.number];
         const answer=Array.isArray(actual)?actual.join(""):validNumeric(actual)?actual:"";
@@ -689,6 +688,11 @@ async function openSheet() {
         Object.assign(row,{subject:tags[row.number-1].subject,topic:tags[row.number-1].skill,
           answer,action:answer?"answered":"skipped",timing:ms?"recorded-in-aleph":"unknown",
           time:ms?String(Math.floor(ms/1000)):""});
+      }
+      if(sitting?.source==="answer-sheet") {
+        local.sheetChoices=timedQuestions[requestedPaper].filter(q=>q.type!=="NAT").map(q=>q.number);
+        local=freeze(local,new Date(sitting.finished).toISOString());
+        local.sheetSynced=sitting.sharedReceipt;
       }
       if(documentState.mocks.length>=100) throw Error("The mock archive is full.");
       documentState.mocks.push(local);

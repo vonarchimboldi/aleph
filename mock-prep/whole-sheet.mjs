@@ -47,9 +47,9 @@ export function wholeSheetPanel(mock,questions,{saveNote,lock}) {
       read,node("label","Numbered answers",{for:"whole-answers"}),textBox,confirmLabel,sheetStatus);
     section.append(check);
   }
-  const finish=node("button","Save reflection and get feedback",{type:"button"});
+  const finish=node("button","Confirm answers for diagnostic review",{type:"button"});
   if(!mock.snapshot) {
-    if(hasTimedAnswers) section.append(node("p","Your submitted Aleph answers are already saved. Attach your working and save the whole reflection in one step."));
+    if(hasTimedAnswers) section.append(node("p","Your submitted Aleph answers are already saved. You can attach the working or go straight to the diagnostic tutor."));
     section.append(finish);
   }
 
@@ -119,7 +119,6 @@ export function wholeSheetPanel(mock,questions,{saveNote,lock}) {
   finish.onclick=()=>{
     try {
       if(add.disabled||read.disabled) throw Error("Wait for the attached pages to finish saving or reading.");
-      if(!currentFiles.length&&!note.value.trim()&&hasTimedAnswers) throw Error("Attach your working or add a short whole-mock reflection first.");
       let answers=null;
       if(!hasTimedAnswers) {
         answers=parseSheet(textBox.value,questions);

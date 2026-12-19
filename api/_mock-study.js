@@ -3,6 +3,8 @@ import {mockStudyReceipts} from './_mock-receipts.js';
 import {tags as firstTags} from '../mock-prep/mock-01/tags.js';
 import {tags as secondTags} from '../mock-prep/mock-02/tags.js';
 import {tags as thirdTags} from '../mock-prep/mock-03/tags.js';
+import {learningSummary} from './_mock-tutor-learning.js';
+import {readTutor,tutorReport} from './_mock-tutor.js';
 import {buildRepairPlan,checkResults} from '../mock-prep/repair-plan.js';
 
 const tags={'gate-da-mock-01':firstTags,'gate-da-mock-02':secondTags,'gate-da-mock-03':thirdTags};
@@ -16,14 +18,34 @@ async function read(key) {
 
 async function studyAttempt(receipt,keyFor) {
   const root=keyFor(receipt.paperId,receipt.attemptId);
-  const [report,progress]=await Promise.all([read(root),read(root+':study-checks')]);
+  const [prior,progress,tutor]=await Promise.all([read(root),read(root+':study-checks'),readTutor(root)]);
+  const report=tutorReport(prior,tutor);
   const uncovered=new Set((report?.rows??[]).filter(row=>row.cause==='not-yet-covered').map(row=>row.number));
   const rows=receipt.rows.map(row=>{
     const tag=tags[receipt.paperId][row.number-1];
     return {...row,subject:tag.subject,topic:tag.skill,
-      coverage:uncovered.has(row.number)?'not-yet-covered':'unknown'};
+      coverage:uncovered.has(row.number)?'not-yet-covered':tutor.items[row.number]?.coverage==='covered'?'covered':'unknown'};
   });
-  return {...receipt,rows,plan:buildRepairPlan(rows,report),checks:progress?.checks??{}};
+  const plan=buildRepairPlan(rows,report);
+  const checks={...(progress?.checks??{})};
+  for(const row of rows) {
+    const retest=tutor.items[row.number]?.retest;
+    if(!retest) continue;
+    const correct=retest.correct&&retest.independent;
+    const note=retest.correct?'Full marks on the original retest.':'The original retest still lost marks.';
+    checks['retest-'+row.number]={source:'tutor',result:correct?'correct':'retry',subject:row.subject,topic:row.topic,
+      note:note+(retest.independent?' Without notes.':' With help.'),updatedAt:retest.at};
+  }
+  for(const task of plan.priorities) {
+    const practice=Object.values(tutor.items[task.diagnosticQuestion]?.practiceChecks??{});
+    if(practice.length!==5) continue;
+    const independent=practice.filter(check=>check.result==='independent').length;
+    checks[task.id]={source:'tutor',result:independent===5?'correct':'retry',subject:task.subject,topic:task.topic,
+      note:independent+' of 5 variations solved independently.',updatedAt:practice.map(check=>check.at).sort().at(-1)};
+  }
+  const diagnosed=Object.values(tutor.items).filter(item=>item.diagnosis).length;
+  return {...receipt,rows,plan,checks,tutorLearning:learningSummary(tutor.items),
+    tutorProgress:{diagnosed,total:rows.filter(row=>row.earned<row.possible).length}};
 }
 
 export async function mockStudyAction(input,{keyFor,now}) {
