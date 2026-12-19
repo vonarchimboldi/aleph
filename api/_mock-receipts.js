@@ -39,6 +39,12 @@ export function correctMockResponse(paperId,number,response) {
   return scoreMock(papers[paperId].key,{[number]:response}).correct===1;
 }
 
+export function gradePracticeResponse({type,marks,answer},response) {
+  const totals=scoreMock([[type,marks,answer]],{1:response});
+  const thirds=totals.scoreThirds;
+  return {thirds,correct:totals.correct===1,earned:thirds<0?'-'+marks+'/3':String(thirds/3)};
+}
+
 function scoreMock(paperKey,answers) {
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) throw fail('An answer record is required.');
   const totals = {answered:0, correct:0, incorrect:0, blank:paperKey.length, scoreThirds:0,

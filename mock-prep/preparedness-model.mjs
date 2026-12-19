@@ -36,7 +36,7 @@ export function mergeMockEvidence(logs,attempts) {
     ...attempts.map(attempt=>({
       ...localById.get(attempt.attemptId),
       id:attempt.attemptId,title:attempt.title,paper:attempt.paperId,date:attempt.submittedAt.slice(0,10),
-      createdAt:attempt.submittedAt,syncedRows:attempt.rows,plan:attempt.plan,checks:attempt.checks,
+      createdAt:attempt.submittedAt,syncedRows:attempt.rows,plan:attempt.plan,checks:attempt.checks,curatedPractice:attempt.curatedPractice??[],
       source:attempt.source,score:attempt.scoreThirds/3,maxMarks:attempt.maxMarks
     }))];
 }
@@ -114,7 +114,8 @@ export function preparedness(mocks, display="recent") {
     });
     const live=selected.some(mock=>mock.syncedRows);
     const baseline=live?totals(questions.filter(row=>row.coverage!=="not-yet-covered")):covered;
-    return {subject,overall:totals(questions),baseline,covered,uncovered,unknown,perMock,questions,
+    const curated=selected.flatMap(mock=>(mock.curatedPractice??[]).filter(set=>set.subject===subject).map(set=>({...set,mockId:mock.id})));
+    return {subject,overall:totals(questions),baseline,covered,uncovered,unknown,perMock,questions,curated,
       level:rating(baseline,uncovered,unknown), repairs:repairEvidence(subject,selected),
       limited:baseline.count>0 && (baseline.askedIn<2 || baseline.count<5 || baseline.topics<2),
       repeated:repeatedTopics(questions.filter(row=>row.coverage==="covered" || live&&row.coverage==="unknown"))};

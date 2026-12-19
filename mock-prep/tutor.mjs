@@ -388,6 +388,10 @@ async function init() {
   $("attempt-name").textContent=timedMocks[paper].title;
   $("sheet-link").href="./index.html?"+query;
   $("practice-link").href="./remedial.html?mock="+encodeURIComponent(attempt);
+  if(paper==="gate-da-mock-03") {
+    $("priority-link").href="./targeted-repair.html?mock="+encodeURIComponent(attempt);
+    $("priority-link").hidden=false;
+  }
   const reader=$("read-working");
   reader.hidden=false;
   reader.onclick=async()=>{

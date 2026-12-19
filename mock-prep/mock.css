@@ -76,3 +76,6 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .forecast-table{overflow-x:auto}
 .forecast-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .forecast-table th,.forecast-table td{padding:.4rem .55rem;text-align:left;border-bottom:1px solid var(--line)}
+.repair-choice{display:flex;gap:.55rem;align-items:baseline;overflow-wrap:anywhere}
+.repair-choice input{inline-size:auto;flex:none}
+.targeted-block{margin-block:1rem 1.5rem}

@@ -6,7 +6,8 @@ import {requireStudyAdmin} from './_study-admin-auth.js';
 import {assertStore} from './_math-diagnostic-store.js';
 import {mockForecastAction} from './_mock-forecast.js';
 import {mockStudyAction} from './_mock-study.js';
-import {mockTutorAction} from './_mock-tutor.js';
+import {mockTutorAction,readTutor} from './_mock-tutor.js';
+import {curatedRepairAction} from './_mock-curated-repair.js';
 
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
@@ -104,6 +105,9 @@ export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.
   const root=keyFor(input.paperId,input.attempt);
   if(typeof input.action==='string' && input.action.startsWith('tutor-')) {
     return mockTutorAction(input,{root,keyFor,now,generate});
+  }
+  if(typeof input.action==='string'&&input.action.startsWith('curated-')) {
+    return curatedRepairAction(input,{root,now,readTutor});
   }
   if(input.action==='check') return {ready:Boolean(process.env.OPENAI_API_KEY)||generate!==feedbackModel};
   if(input.action==='get') {

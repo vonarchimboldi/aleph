@@ -1,0 +1,194 @@
+import {mockFeedbackRequest} from "./feedback.mjs?v=5";
+import {tutorLink} from "./model.mjs";
+import {connectionHint,mentorView,studyLink} from "./study.mjs";
+
+const paperId="gate-da-mock-03";
+const $=id=>document.getElementById(id);
+const params=new URLSearchParams(location.search);
+let request,attemptId;
+const format={
+  MCQ:"Choose one option. A wrong choice loses one third of the available marks.",
+  MSQ:"Decide whether each option is true. Full marks require the exact set.",
+  NAT:"Enter a number. A wrong answer earns zero."
+};
+function node(tag,text,attrs={}) {
+  const element=document.createElement(tag);
+  if(text!==undefined) element.textContent=text;
+  for(const [key,value] of Object.entries(attrs)) element.setAttribute(key,value);
+  return element;
+}
+function link(label,href) {return node("a",label,{href});}
+function details(label,text) {
+  const card=node("details");
+  card.append(node("summary",label),node("p",text,{class:"worked-prompt"}));
+  return card;
+}
+function answerLabel(question,value) {
+  return question.type==="NAT"?String(value[0]):value.join(", ");
+}
+
+function questionCard(set,initial,onSaved) {
+  const card=node("article","",{class:"repair-card"});
+  function render(q) {
+    const number=set.questions.findIndex(item=>item.id===q.id)+1;
+    card.replaceChildren(node("h4","Variation "+number+" · "+q.skill),
+      node("p",q.type+" · "+q.marks+(q.marks===1?" mark":" marks")+" · "+format[q.type],{class:"muted"}),
+      node("p",q.prompt,{class:"worked-prompt"}));
+    const form=node("form","",{class:"tutor-answer"});
+    if(q.options) {
+      const group=node("fieldset");
+      group.append(node("legend",q.type==="MCQ"?"Select one answer":"Check each option before selecting"));
+      q.options.forEach((option,i)=>{
+        const letter="ABCD"[i];
+        const label=node("label","",{class:"repair-choice"});
+        const box=node("input","",{type:q.type==="MCQ"?"radio":"checkbox",name:"response",value:letter});
+        if(q.type==="MCQ"&&i===0) box.required=true;
+        if(q.submission) box.checked=q.submission.response.includes(letter);
+        box.disabled=Boolean(q.submission||mentorView);
+        label.append(box,node("span",letter+". "+option));
+        group.append(label);
+      });
+      form.append(group);
+    } else if(!q.submission&&!mentorView) {
+      const label=node("label","Your numerical answer");
+      label.append(node("input","",{name:"numeric",required:"",maxlength:"34",inputmode:"decimal"}));
+      form.append(label);
+    }
+    if(q.submission) {
+      card.append(form);
+      const result=q.submission;
+      const chosen=Array.isArray(result.response)?result.response.join(", "):result.response;
+      card.append(node("p",(result.correct?"Correct":"Needs another pass")+" · "+result.earned+" / "+q.marks+
+        (result.assisted?" · With help":" · Without recorded help"),{role:"status"}),
+        node("p","Your answer "+chosen+". Correct answer "+answerLabel(q,q.answer)+"."),
+        details("Your saved approach",result.work),details("Read the worked explanation",q.why));
+      return;
+    }
+    if(mentorView) {
+      card.append(form);
+      if(q.mentorGuide) card.append(details("Mentor answer and explanation",
+        "Answer "+answerLabel(q,q.mentorGuide.answer)+".\n"+q.mentorGuide.why));
+      return;
+    }
+
+    const label=node("label","What is your first step, and why?");
+    const work=node("textarea","",{required:"",rows:"3",maxlength:"1600"});
+    label.append(work);
+    const note=node("label","",{class:"repair-choice"});
+    const helped=node("input","",{type:"checkbox"});
+    note.append(helped,node("span","I used notes, help, or the worked example for this variation."));
+    const status=node("p","",{role:"status"});
+    const hint=node("div","",{class:"log-prompt"});
+    hint.hidden=!q.usedHint;
+    const tools=node("div","",{class:"tools"});
+    const hintButton=node("button","Get one hint",{type:"button",class:"quiet"});
+    hintButton.hidden=Boolean(q.usedHint);
+    if(q.usedHint) hint.textContent=q.hint;
+    tools.append(node("button","Check my answer",{type:"submit"}),hintButton);
+    form.append(label,note,tools,hint,status);
+    card.append(form);
+    hintButton.onclick=async()=>{
+      hintButton.disabled=true;
+      try {
+        const {item}=await request("curated-hint",{set:set.id,question:q.id});
+        if(item.submission) {render(item);onSaved(item);return;}
+        hint.textContent=item.hint;
+        hint.hidden=false;
+        hintButton.hidden=true;
+      } catch(error) {status.textContent=error.message;hintButton.disabled=false;}
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      const data=new FormData(form);
+      const response=q.type==="NAT"?data.get("numeric").trim():data.getAll("response");
+      form.inert=true;
+      status.textContent="Saving your first attempt…";
+      try {
+        const {item}=await request("curated-answer",{set:set.id,question:q.id,response,work:work.value,withHelp:helped.checked});
+        render(item);
+        onSaved(item);
+        card.querySelector("details:last-of-type summary")?.focus();
+      } catch(error) {status.textContent=error.message;form.inert=false;}
+    };
+  }
+  render(initial);
+  return card;
+}
+
+function setCard(set) {
+  const card=node("article","",{class:"repair-card",id:set.id});
+  card.append(node("h3",set.title),node("p",set.launch));
+  if(set.anchors.length) {
+    const links=node("div","",{class:"tools"});
+    for(const q of set.anchors) {
+      if(mentorView) links.append(node("span","Q"+q.number+(q.done?" reviewed":" awaiting diagnosis")));
+      else links.append(link("Diagnose Q"+q.number+(q.blank?" · blank":"")+(q.done?" · done":""),tutorLink(paperId,attemptId,q.number)));
+    }
+    card.append(links);
+  }
+  if(!set.ready&&!mentorView) {
+    card.append(node("p",set.anchors.filter(q=>q.done).length+" of "+set.anchors.length+
+      " original diagnostics done. Complete these conversations to open the concept check and five variations.",{class:"muted"}));
+    return card;
+  }
+
+  const original=node("section");
+  original.append(node("h4","Recall the concept"),node("p",set.first),details("Check your first step",set.firstAnswer),
+    node("p",set.idea));
+  card.append(original);
+  const progress=node("p","",{role:"status"});
+  const questions=node("details");
+  questions.append(node("summary","Open five variations"));
+  if(params.get("set")===set.id) questions.open=true;
+  const completed=new Map(set.questions.filter(q=>q.submission).map(q=>[q.id,q.submission]));
+  function reflectProgress() {
+    const independent=[...completed.values()].filter(row=>row.correct&&!row.assisted).length;
+    progress.textContent=completed.size+" of "+set.count+" attempted · "+independent+" correct without recorded help.";
+  }
+  reflectProgress();
+  questions.append(progress,...set.questions.map(q=>questionCard(set,q,item=>{
+    completed.set(item.id,item.submission);
+    reflectProgress();
+  })));
+  card.append(questions);
+  if(set.references.length) {
+    const trail=node("div","",{class:"tools"});
+    for(const {year,number} of set.references) {
+      trail.append(link("Past-paper companion · "+year+" Q"+number,
+        "/gate-da-papers/gate-da-"+year+"-question-paper.pdf"));
+    }
+    card.append(trail);
+  }
+  if(!mentorView&&set.anchors.length) {
+    const retest=node("div","",{class:"tools"});
+    for(const q of set.anchors) retest.append(link("Return to Q"+q.number+" for the later redo",tutorLink(paperId,attemptId,q.number)));
+    card.append(retest);
+  }
+  return card;
+}
+async function main() {
+  $("repair-link").href=studyLink("remedial.html");
+  $("forecast-link").href=studyLink("forecast.html");
+  const {attempts}=await mockFeedbackRequest(paperId,undefined,mentorView)("study");
+  const selected=params.get("mock");
+  const attempt=selected?attempts.find(item=>item.attemptId===selected):attempts[0];
+  if(!attempt) throw Error("No matching synced Mock 3 submission.");
+  attemptId=attempt.attemptId;
+  request=mockFeedbackRequest(paperId,attemptId,mentorView);
+  const {sets}=await request("curated-view");
+  $("repair-link").href=studyLink("remedial.html",attemptId);
+  const root=$("target-set-list");
+  for(const day of [2,3]) {
+    const block=node("div","",{class:"targeted-block"});
+    block.append(node("h3","Repair Day "+day),...sets.filter(set=>set.day===day).map(setCard));
+    root.append(block);
+  }
+  $("target-status").textContent="";
+  $("target-sessions").hidden=false;
+  if(params.has("set")) $(params.get("set"))?.scrollIntoView();
+}
+try {await main();}
+catch (error) {
+  $("target-status").textContent=[401,403].includes(error.status)?connectionHint([error]):error.message;
+  if(!mentorView&&(error.status===401||error.status===403)) $("target-status").append(" ",link("Manage score sync","./connect.html"));
+}

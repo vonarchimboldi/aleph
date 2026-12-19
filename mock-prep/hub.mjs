@@ -105,7 +105,8 @@ function remedialSection(entries, progress, learner) {
     const actions=element("div","","mock-actions");
     actions.append(link("Open remedial practice","/mock-prep/remedial.html"+mentor),
       link("Open GATE DA preparedness","/mock-prep/preparedness.html"+mentor),
-      link("Open score forecast","/mock-prep/forecast.html"+mentor));
+      link("Open score forecast","/mock-prep/forecast.html"+mentor),
+      link("Mock 3 priority repairs","/mock-prep/targeted-repair.html"+mentor));
     section.append(element("p","Get targeted repairs from your synced mocks and record your practice and retest results."),actions);
   }
   if (learner===mockProgressLearner) {

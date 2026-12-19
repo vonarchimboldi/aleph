@@ -125,6 +125,9 @@ async function render(attempt) {
   overview.append(node("p",plan.feedbackAt
     ? "This plan uses your mock answers and the saved feedback on your working."
     : "This plan uses marks lost on the mock. Your working and reflection can sharpen the diagnosis."));
+  if(attempt.paperId==="gate-da-mock-03") {
+    overview.append(link("Open Mock 3 priority repairs and variations",studyLink("targeted-repair.html",attempt.attemptId),{class:"button"}));
+  }
   const diagnostic=attempt.tutorProgress;
   if(diagnostic?.total) overview.append(node("p",diagnostic.diagnosed+" of "+diagnostic.total+" missed questions reviewed by the diagnostic tutor."));
   if(attempt.tutorLearning?.retests) {
@@ -136,7 +139,7 @@ async function render(attempt) {
     overview.append(link("Open diagnostic sessions and concept practice",href),
       node("p",""),link("Attach or open answer sheet",uploadLink(attempt)));
     if(diagnostic && diagnostic.diagnosed<diagnostic.total) {
-      overview.append(node("p","Finish the diagnostic sessions to open concept review, practice variations, and the original retest."));
+      overview.append(node("p","The priority sets open as you finish their original diagnostics. The full concept plan and original retest open after all three diagnostic sessions."));
       root.append(overview);
       return;
     }
