@@ -1,0 +1,11 @@
+.paired { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.paired figure { margin-top: 0; }
+figcaption { font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 650; padding: .45rem 0; }
+#draws { letter-spacing: .035em; }
+#probe-x-label, #probe-y-label, #rho-label, #count-label { font-weight: 650; }
+#ensemble-map { cursor: crosshair; }
+.ensemble-cell { background: #e5efe6; }
+@media (max-width: 690px) {
+  .paired { grid-template-columns: minmax(0, 1fr); }
+}

@@ -23,10 +23,10 @@ function splitStats(feature, threshold, left, right, leftPositive, rightPositive
     gain: impurity(leftPositive + rightPositive, left + right, criterion) - weighted};
 }
 
-export function rankSplits(rows, minLeaf = 1, criterion = 'gini') {
+export function rankSplits(rows, minLeaf = 1, criterion = 'gini', features = rows[0].x.keys()) {
   const totalPositive = rows.reduce((sum, row) => sum + row.label, 0);
   const candidates = [];
-  for (let feature = 0; feature < rows[0].x.length; feature++) {
+  for (const feature of features) {
     const ordered = rows.toSorted((a, b) => a.x[feature] - b.x[feature]);
     let leftPositive = 0;
     for (let i = 1; i < ordered.length; i++) {
@@ -43,16 +43,17 @@ export function rankSplits(rows, minLeaf = 1, criterion = 'gini') {
     ? a.weighted - b.weighted : a.feature - b.feature || a.threshold - b.threshold);
 }
 
-export function fitTree(rows, {maxDepth = 6, minLeaf = 1, criterion = 'gini', allowZeroGain = false} = {}) {
+export function fitTree(rows, {maxDepth = 6, minLeaf = 1, criterion = 'gini', allowZeroGain = false, chooseFeatures} = {}) {
   function fit(group, depth) {
     const count = group.length;
     const positive = group.reduce((sum, row) => sum + row.label, 0);
     const node = {count, positive, probability: positive / count, depth};
     if (!positive || positive === count || depth >= maxDepth || count < 2 * minLeaf) return node;
-    const [split] = rankSplits(group, minLeaf, criterion);
+    const features = chooseFeatures?.(group[0].x.length);
+    const [split] = rankSplits(group, minLeaf, criterion, features);
     if (!split || (!allowZeroGain && split.gain <= 1e-12)) return node;
     const {feature, threshold} = split;
-    return {...node, feature, threshold, gain: split.gain,
+    return {...node, feature, threshold, gain: split.gain, ...(features ? {features} : {}),
       left: fit(group.filter(row => row.x[feature] <= threshold), depth + 1),
       right: fit(group.filter(row => row.x[feature] > threshold), depth + 1)};
   }

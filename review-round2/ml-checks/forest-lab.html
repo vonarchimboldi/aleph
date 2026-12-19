@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Overfitting, Bagging and Random Forests · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="forest-lab/lesson.css">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="tree-lab.html">Decision Trees</a>
+    <h1>Can many trees undo one tree’s mistakes?</h1>
+    <p class="intro">On Day 1, a more flexible model could fit the observed points better and predict new points worse. Today, see the same problem in a decision tree and build a random forest one idea at a time.</p>
+    <p class="muted">Guided lab · About 55 minutes</p>
+    <nav aria-label="Lesson sections"><a href="#overfit">Overfit a tree</a><a href="#bootstrap">Resample rows</a><a href="#bagging">Average trees</a><a href="#forest">Build a forest</a><a href="#why">Explain why</a></nav>
+  </header>
+
+  <section class="lab" id="overfit">
+    <h2>The tree that gets every training point right</h2>
+    <p>Return to yesterday’s island. Points inside the dashed circle are usually positive. Some labels flip at random, both inside and outside. Fit on 156 points, and set aside 1,000 independently generated points to check how the trees generalize. Both trees get the same six inputs, the two coordinates shown here and four readings derived from them.</p>
+    <div id="overfit-q"></div>
+    <div id="overfit-result" hidden>
+      <div class="paired">
+        <figure><canvas id="moderate" width="490" height="395" role="img" aria-label="Boundary of the depth-four decision tree"></canvas><figcaption id="moderate-caption"></figcaption></figure>
+        <figure><canvas id="deep" width="490" height="395" role="img" aria-label="Boundary of the deep decision tree, with a button to refit after one label changes"></canvas><figcaption id="deep-caption"></figcaption></figure>
+      </div>
+      <p>Background color shows the fitted score, green toward positive and orange toward negative. Diamonds are positive labels, circles are negative. The dashed line shows where the underlying rule changes.</p>
+      <p>The deep tree can cut around unusual points and get them right in the training set. Some of its small regions reflect this particular sample. This is the tree version of Day 1’s overfitting problem.</p>
+      <div id="flip-q"></div>
+      <p id="flip-result" class="formula" role="status" hidden></p>
+    </div>
+  </section>
+
+  <section class="lab" id="bootstrap">
+    <h2>Give each tree a different training sample</h2>
+    <p>We have one dataset. To make a new version of eight rows A–H, draw one row at random, write it down, and put it back. Repeat eight times, including the first draw. This is sampling <strong>with replacement</strong>.</p>
+    <div id="bootstrap-q"></div>
+    <div id="bootstrap-result" hidden>
+      <p id="draws" class="formula" role="status"></p>
+      <button type="button" id="redraw">Draw another sample</button>
+      <p>Each copy has the same number of rows as the original. Repeats give some original rows more influence. Other rows never get picked, so different copies can lead to different splits.</p>
+      <details><summary>Why a bootstrap sample has about 63% distinct rows for large datasets</summary>
+        <p>For n rows, a particular row has chance 1 − 1/n of being missed on one draw. After n draws, the chance it was never picked is (1 − 1/n)ⁿ, which approaches e⁻¹ ≈ 0.368. So the expected fraction of distinct rows is about 0.632 for large n. For any given tree, the original rows it missed are called <strong>out-of-bag</strong> rows.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="lab" id="bagging">
+    <h2>Can those different predictions cancel out?</h2>
+    <p>Fit a deep tree to each bootstrap sample. At a point, each tree reports the positive fraction in its leaf. Average those fractions and predict positive above 0.5. This version uses probability averaging. Another common version gives each tree a class vote.</p>
+    <div id="bag-q"></div>
+    <div id="bag-result" hidden>
+      <div class="lab-grid">
+        <figure><canvas id="ensemble-map" width="540" height="432" role="img" aria-label="Map of mean positive scores from the selected tree ensemble"></canvas><figcaption id="map-caption"></figcaption></figure>
+        <div>
+          <label class="select-label" for="members">Trees to average <select id="members"><option>1</option><option>3</option><option>7</option><option>15</option><option selected>31</option></select></label>
+          <div id="method-control" hidden><label class="select-label" for="method">Tree-building rule <select id="method"><option value="bag">Bagging · all six features</option><option value="forest">Random forest · two features per split</option></select></label></div>
+          <p class="formula" id="bag-metrics" role="status"></p>
+          <p>Click the plot or move the coordinates to inspect one point.</p>
+          <label for="probe-x">x₁ <output id="probe-x-label"></output></label>
+          <input id="probe-x" type="range" min="-2" max="2" step="0.05" value="1.15">
+          <label for="probe-y">x₂ <output id="probe-y-label"></output></label>
+          <input id="probe-y" type="range" min="-2" max="2" step="0.05" value="0.95">
+          <p class="formula" id="probe-result" role="status"></p>
+        </div>
+      </div>
+      <p>Training many models and combining their predictions is <strong>ensembling</strong>. Using bootstrap samples and aggregating the predictions is <strong>bootstrap aggregation</strong>, or <strong>bagging</strong>. Compare one bootstrap tree’s map with 31 trees on the same inputs.</p>
+    </div>
+  </section>
+
+  <section class="lab" id="forest">
+    <h2>What if most trees make the same mistake?</h2>
+    <p>If the same feature often wins at the root, many bagged trees start by sending roughly the same points down the same branch. Their errors can move together. A random forest gives each node a fresh random subset of features and finds the best split among those candidates.</p>
+    <div id="forest-q"></div>
+    <div id="forest-result" hidden>
+      <p id="forest-summary" class="formula" role="status"></p>
+      <p><a href="#bagging">Compare the forest and bagging maps</a> by switching the tree-building rule. Both use the same bootstrap samples, depth limit, and unseen points. Only the candidate feature rule changes.</p>
+      <div class="table-wrap"><table>
+        <caption>Accuracy on the same 1,000 unseen points</caption>
+        <thead><tr><th scope="col">Trees</th><th scope="col">Bagged trees</th><th scope="col">Random forest</th></tr></thead>
+        <tbody id="ensemble-table"></tbody>
+      </table></div>
+      <details><summary>Inspect the root of each of the first five trees</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th scope="col">Tree</th><th scope="col">Bagging chose</th><th scope="col">Forest considered</th><th scope="col">Forest chose</th></tr></thead>
+          <tbody id="root-table"></tbody>
+        </table></div>
+      </details>
+      <p>The trade-off is between strong individual trees and diversity. Considering fewer features may keep the best feature out of a particular split. That can weaken an individual tree, but avoiding the same choices over and over can help the ensemble. A forest needn't beat bagging on every dataset or at every tree count.</p>
+      <p>In practice, choose <code>max_features</code> and tree complexity settings on development folds. Use <code>n_estimators</code> to control how many trees you average, and check where validation performance levels off. Keep a final test set for the chosen model. The unseen scores here illustrate a fixed experiment.</p>
+    </div>
+  </section>
+
+  <section class="lab" id="why">
+    <h2>When does averaging actually help?</h2>
+    <p>At one fixed point, imagine training on different samples from the same population. Each fitted tree score can wiggle above and below its usual value. If the wiggles tend to move together, an average still wiggles. If they tend to cancel, the average is steadier.</p>
+    <div id="variance-q"></div>
+    <div id="variance-result" hidden>
+      <div class="lab-grid">
+        <figure><canvas id="variance-plot" width="545" height="334" role="img" aria-label="Variance of the average score relative to a single tree as the number of trees increases"></canvas><figcaption>Solid shows the chosen correlation. Dashed shows the independent case. The ring marks the chosen tree count.</figcaption></figure>
+        <div>
+          <label for="rho">Correlation between tree score fluctuations <output id="rho-label"></output></label>
+          <input id="rho" type="range" min="0" max="1" step=".05" value=".25">
+          <label for="tree-count">Number of trees <output id="count-label"></output></label>
+          <input id="tree-count" type="range" min="1" max="100" value="20">
+          <p id="variance-number" class="formula" role="status"></p>
+        </div>
+      </div>
+      <details><summary>Derive the curve from first principles</summary>
+        <p>Suppose each score at this point has variance σ² and each pair has correlation ρ, so each pair has covariance ρσ². If B scores are averaged, expanding the variance gives B variance terms and B(B − 1) ordered covariance terms. Dividing by B² gives <strong>σ²[ρ + (1 − ρ)/B]</strong>.</p>
+        <p>With ρ = 0, twenty scores reduce the variance to 1/20 of a single score’s variance. With ρ = 1, all scores fluctuate together, so twenty copies give the same variance. At ρ = 0.25, adding more trees brings the ratio toward 0.25. The slider uses a simplified model with equal variances and equal pairwise correlations. Bootstrap trees share the original data, so their score fluctuations need not be independent.</p>
+      </details>
+      <details><summary>Why less variance helps, and what it leaves behind</summary>
+        <p>For a fixed true target and squared loss, mean squared prediction error equals squared bias plus variance. Averaging equally distributed scores leaves their mean unchanged. It can reduce the sample-to-sample wiggle, while a systematic error in that mean remains. Feature randomization changes how trees are fitted, so it can also change the bias.</p>
+        <p>At a single labeled point there’s also a useful identity. Average squared loss of the members equals squared loss of their average plus the average squared disagreement around that average. For scores 0.2 and 0.8 at a positive example, member losses average to 0.34, the average score 0.5 has loss 0.25, and disagreement accounts for 0.09. This compares the ensemble with the average member under squared loss. Accuracy uses a threshold and can rise or fall as you add a tree.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="lab">
+    <h2>Check the idea on fresh examples</h2>
+    <div id="check-duplicates"></div>
+    <div id="check-rho"></div>
+    <div id="check-bias"></div>
+    <p><strong>Explain in your own words.</strong> If a deep tree is nearly perfect on training data, why might you keep deep trees inside a forest anyway? Explain which two decisions make its members less alike.</p>
+    <details><summary>Check your explanation</summary>
+      <p>A deep tree can pick up useful structure and is also sensitive to sample-specific noise. Each tree sees a different bootstrap sample. In a forest each split also considers a fresh subset of features. If the trees make different errors, their average can retain useful patterns while reducing the influence of any single unstable fit.</p>
+    </details>
+  </section>
+
+  <p class="muted">Further reading. <a href="https://www.stat.yale.edu/~lc436/08Spring665/Breiman96bagging.pdf">Breiman’s Bagging Predictors</a> · <a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf">Breiman’s Random Forests</a> · <a href="https://scikit-learn.org/stable/modules/ensemble.html">scikit-learn’s ensemble guide</a></p>
+  <noscript>Enable JavaScript to run the experiments.</noscript>
+</main>
+<script type="module" src="forest-lab/lesson.mjs"></script>
+</body>
+</html>
