@@ -32,6 +32,10 @@ async function read(key) {
 
 export const scoreMockOne = answers => scoreMock(papers[mockOne].key,answers);
 
+export function correctMockResponse(paperId,number,response) {
+  return scoreMock(papers[paperId].key,{[number]:response}).correct===1;
+}
+
 function scoreMock(paperKey,answers) {
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) throw fail('An answer record is required.');
   const totals = {answered:0, correct:0, incorrect:0, blank:paperKey.length, scoreThirds:0,

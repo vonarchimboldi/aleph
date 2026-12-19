@@ -1,6 +1,5 @@
 import {kvCommand} from './_platinum-progress-store.js';
-import {mockKeyRow,mockStudyReceipts,mockSubmittedQuestionRows} from './_mock-receipts.js';
-import {gradeQuestion,validNumeric} from '../mock-prep/mock-01/scoring.mjs';
+import {correctMockResponse,mockKeyRow,mockStudyReceipts,mockSubmittedQuestionRows} from './_mock-receipts.js';
 import {activeDiagnosis,historyForQuestion,learningSummary,observedCauses,practiceResults,validReaction} from './_mock-tutor-learning.js';
 import {tags as firstTags} from '../mock-prep/mock-01/tags.js';
 import {tags as secondTags} from '../mock-prep/mock-02/tags.js';
@@ -197,13 +196,9 @@ export async function mockTutorAction(input,{root,keyFor,now,generate}) {
     if(item.retest) return displayQuestion(question,row,item);
     const answer=trim(input.answer,40);
     const response=row.type==='NAT'?answer:[...answer.toUpperCase().replace(/[ ,]/g,'')];
-    if(typeof input.independent!=='boolean'||(row.type==='NAT'?!validNumeric(response):
-      !response.length||response.length>(row.type==='MCQ'?1:4)||new Set(response).size!==response.length||response.some(c=>!'ABCD'.includes(c)))) {
-      throw fail('Enter a valid response for the original question.');
-    }
-    const grade=gradeQuestion(question,mockKeyRow(input.paperId,row.number)[2],response);
-    return persist({...item,retest:{answer,independent:input.independent,correct:grade.thirds===row.possible*3,
-      at:new Date(now).toISOString()}});
+    if(typeof input.independent!=='boolean') throw fail('Record whether you used help.');
+    const correct=correctMockResponse(input.paperId,row.number,response);
+    return persist({...item,retest:{answer,independent:input.independent,correct,at:new Date(now).toISOString()}});
   }
   if(input.action==='tutor-advance' || input.action==='tutor-reconsider') {
     const reconsider=input.action==='tutor-reconsider';
