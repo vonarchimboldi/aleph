@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {fitTree} from '../review-round2/ml-checks/tree-lab/model.mjs';
-import {bootstrap, ensembleScore, featureSubset, features, fitEnsemble, meanVarianceRatio, metrics,
+import {bootstrap, ensembleScore, featureSubset, features, fitEnsemble, fitEnsembleMembers, meanVarianceRatio, metrics,
   random, sampleIsland, score, squaredLossParts} from '../review-round2/ml-checks/forest-lab/model.mjs';
 
 const train = sampleIsland(156,663), test = sampleIsland(1000,7437);
@@ -49,4 +49,18 @@ assert(Math.abs(averageLoss-ensembleLoss-disagreement) < 1e-12);
 for (const path of ['../index.html','../review-round2/ml-checks/index.html']) {
   assert((await readFile(new URL(path,import.meta.url),'utf8')).includes('forest-lab.html'),path);
 }
-console.log('Verified overfit, perturbation, bootstrap samples, per-node feature subsets, unseen results, variance and lesson links.');
+const worked=[[-3,0,2,0],[-2,1,0,0],[-1,2,3,0],[0,3,1,1],[1,1,2,0],[2,2,0,1],[3,0,3,1],[4,3,1,1]]
+  .map(([a,b,c,label],i)=>({id:"ABCDEFGH"[i],x:[a,b,c],label}));
+const rules={maxDepth:2,minLeaf:2,bootstrapSeed:103,featureSeed:34};
+const bag=fitEnsembleMembers(worked,3,3,rules);
+const woods=fitEnsembleMembers(worked,3,2,rules);
+assert.deepEqual(bag.map(({sample})=>sample.map(row=>row.id).join('')),['CECDAFFA','HDECBHEE','DHBHFEDF']);
+assert.deepEqual(bag.map(({sample})=>sample),woods.map(({sample})=>sample));
+assert.deepEqual([bag[0].tree.feature,bag[0].tree.threshold],[2,1.5]);
+assert.deepEqual(woods[0].tree.features,[0,1]);
+assert.deepEqual(woods[0].tree.right.features,[0,2]);
+assert.deepEqual(woods[0].tree.right.left.probability,.5);
+const point=[1.5,2,1.5];
+assert.deepEqual(bag.map(({tree})=>score(tree,point)),[1,0,1]);
+assert.deepEqual(woods.map(({tree})=>score(tree,point)),[.5,0,1]);
+console.log('Verified overfit, bootstrap samples, the complete worked forest construction, unseen results, variance and lesson links.');

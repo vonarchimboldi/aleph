@@ -1,5 +1,5 @@
-import {fitTree, shape} from '../tree-lab/model.mjs';
-import {bootstrap, ensembleScore, ensembleSizes, featureNames, features, fitEnsemble, meanVarianceRatio,
+import {fitTree, impurity, rankSplits, shape, trace} from '../tree-lab/model.mjs';
+import {bootstrap, ensembleScore, ensembleSizes, featureNames, features, fitEnsemble, fitEnsembleMembers, meanVarianceRatio,
   metrics, random, sampleIsland, score, squaredLossParts} from './model.mjs';
 
 const $ = id => document.getElementById(id);
@@ -299,3 +299,86 @@ ask('check-bias', 'At a genuinely positive point, every one of thirty trees assi
   ['The mean rises above 0.5', 'The mean stays at 0.2 and the class stays wrong'], 1,
   'Check the shared error', 'The ensemble is as wrong as its members here. Their common squared error is ' +
   squaredLossParts([.2,.2],1).ensembleLoss.toFixed(2) + '. Repeating the same mistake cannot cancel it.');
+
+const procedureRows = [
+  [-3,0,2,0], [-2,1,0,0], [-1,2,3,0], [0,3,1,1],
+  [1,1,2,0], [2,2,0,1], [3,0,3,1], [4,3,1,1]
+].map(([a,b,c,label],i)=>({id:'ABCDEFGH'[i],x:[a,b,c],label}));
+const procedureNames=['x₁','x₂','x₃'];
+const procedureOptions={maxDepth:2,minLeaf:2,bootstrapSeed:103,featureSeed:34};
+const examplePoint=[1.5,2,1.5];
+const procedureModels={
+  bagging:fitEnsembleMembers(procedureRows,3,3,procedureOptions),
+  forest:fitEnsembleMembers(procedureRows,3,2,procedureOptions)
+};
+const ids=rows=>rows.map(row=>row.id).join(' · ');
+const threshold=(feature,value)=>procedureNames[feature]+' ≤ '+value;
+let procedureNodes=[];
+table('small-rows',procedureRows.map(row=>[row.id,...row.x,row.label]));
+table('procedure-bags',procedureModels.bagging.map(({sample},i)=>[i+1,ids(sample),
+  ids(procedureRows.filter(row=>!sample.includes(row)))]));
+
+function showProcedureNode() {
+  const {node,rows}=procedureNodes[Number($('procedure-node').value)];
+  const prepared=$('procedure-candidates');
+  if(!node.left) {
+    const pure=node.positive===0||node.positive===node.count;
+    const reason=pure?'All drawn rows here have the same label.':
+      node.depth===2?'This node has reached the depth limit.':
+      node.count<4?'This node cannot give both children at least two draws.':
+      'No legal considered cut improves this node.';
+    text('procedure-node-result','Leaf rows '+ids(rows)+'. '+reason+
+      ' Positive fraction '+node.positive+'/'+node.count+'.');
+    prepared.hidden=true;
+    return;
+  }
+  const candidates=node.features??[0,1,2];
+  const cuts=rankSplits(rows,2,'gini',candidates);
+  text('procedure-node-result','Rows '+ids(rows)+'. Candidate features '+candidates.map(i=>procedureNames[i]).join(', ')+
+    '. Parent Gini '+impurity(node.positive,node.count).toFixed(3)+'. Winning cut '+threshold(node.feature,node.threshold)+
+    '. Weighted child Gini '+cuts[0].weighted.toFixed(3)+'.');
+  table('procedure-cut-table',cuts.map(cut=>[threshold(cut.feature,cut.threshold),
+    ids(rows.filter(row=>row.x[cut.feature]<=cut.threshold)),
+    ids(rows.filter(row=>row.x[cut.feature]>cut.threshold)),cut.weighted.toFixed(3)]));
+  prepared.hidden=false;
+}
+
+function updateProcedureTree() {
+  const practice=procedureModels[$('procedure-method').value][Number($('procedure-tree').value)];
+  procedureNodes=[];
+  function collect(node,rows,label) {
+    procedureNodes.push({node,rows,label});
+    if(!node.left) return;
+    collect(node.left,rows.filter(row=>row.x[node.feature]<=node.threshold),label+' → left');
+    collect(node.right,rows.filter(row=>row.x[node.feature]>node.threshold),label+' → right');
+  }
+  collect(practice.tree,practice.sample,'Root');
+  $('procedure-node').replaceChildren(...procedureNodes.map(({label},i)=>new Option(label,i)));
+  showProcedureNode();
+  if(!$('procedure-vote').hidden) showProcedurePrediction();
+}
+
+function showProcedurePrediction() {
+  const members=procedureModels[$('procedure-method').value];
+  const routes=members.map(({tree})=>trace(tree,examplePoint));
+  table('procedure-predictions',routes.map(({leaf,steps},i)=>[i+1,
+    steps.map(({feature,threshold:value,left})=>threshold(feature,value)+(left?' → left':' → right')).join(' · ')||'Root leaf',
+    leaf.positive+' / '+leaf.count,leaf.probability.toFixed(3)]));
+  const average=ensembleScore(members.map(({tree})=>tree),examplePoint);
+  const votes=routes.filter(({leaf})=>leaf.probability>.5).length;
+  text('procedure-result','Mean of leaf scores '+routes.map(({leaf})=>leaf.probability.toFixed(2)).join(', ')+
+    ' is '+average.toFixed(3)+', so the predicted class is '+(average>.5?'positive':'negative')+
+    '. A hard vote gets '+votes+' positive and '+(members.length-votes)+' negative votes.');
+  show('procedure-vote');
+}
+
+ask('procedure-question','Tree 1 draws row A twice. How should the tree use those two draws?',
+  ['Count both when finding the split and computing the leaf score','Keep only one copy before fitting','Use the second copy as validation data'],0,
+  'Show the samples and split search','Repeated draws give a row extra weight in the tree that drew it.',()=>{
+    show('procedure-builder');
+    updateProcedureTree();
+  });
+$('procedure-method').onchange=updateProcedureTree;
+$('procedure-tree').onchange=updateProcedureTree;
+$('procedure-node').onchange=showProcedureNode;
+$('procedure-predict').onclick=showProcedurePrediction;

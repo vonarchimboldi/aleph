@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Overfitting, Bagging and Random Forests · Aleph</title>
   <link rel="stylesheet" href="logistic-lab/lab.css">
-  <link rel="stylesheet" href="forest-lab/lesson.css">
+  <link rel="stylesheet" href="forest-lab/lesson.css?v=2">
 </head>
 <body>
 <main>
@@ -14,7 +14,7 @@
     <h1>Can many trees undo one tree’s mistakes?</h1>
     <p class="intro">On Day 1, a more flexible model could fit the observed points better and predict new points worse. Today, see the same problem in a decision tree and build a random forest one idea at a time.</p>
     <p class="muted">Guided lab · About 55 minutes</p>
-    <nav aria-label="Lesson sections"><a href="#overfit">Overfit a tree</a><a href="#bootstrap">Resample rows</a><a href="#bagging">Average trees</a><a href="#forest">Build a forest</a><a href="#why">Explain why</a></nav>
+    <nav aria-label="Lesson sections"><a href="#overfit">Overfit a tree</a><a href="#bootstrap">Resample rows</a><a href="#procedure">Build three trees</a><a href="#bagging">Average trees</a><a href="#forest">Build a forest</a><a href="#why">Explain why</a></nav>
   </header>
 
   <section class="lab" id="overfit">
@@ -42,7 +42,98 @@
       <button type="button" id="redraw">Draw another sample</button>
       <p>Each copy has the same number of rows as the original. Repeats give some original rows more influence. Other rows never get picked, so different copies can lead to different splits.</p>
       <details><summary>Why a bootstrap sample has about 63% distinct rows for large datasets</summary>
-        <p>For n rows, a particular row has chance 1 − 1/n of being missed on one draw. After n draws, the chance it was never picked is (1 − 1/n)ⁿ, which approaches e⁻¹ ≈ 0.368. So the expected fraction of distinct rows is about 0.632 for large n. For any given tree, the original rows it missed are called <strong>out-of-bag</strong> rows.</p>
+        <p>For n rows, a particular row has chance 1 − 1/n of being missed on one draw. After n draws, the chance it was never picked is (1 − 1/n)ⁿ, which approaches e⁻¹ ≈ 0.368. So the expected fraction of distinct rows is about 0.632 for large n. For any given tree, the original rows it missed are called <strong>out-of-bag</strong> rows. To get an out-of-bag prediction for a training row, combine only trees whose samples left that row out.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="lab" id="procedure">
+    <h2>Build bagging and a random forest by hand</h2>
+    <div class="paired">
+      <article class="algorithm">
+        <h3>Bootstrap aggregation</h3>
+        <ol>
+          <li>Choose the number of trees B. For each tree, draw n rows with replacement from the original n training rows. Keep the draws in that tree’s training sample. Repeated rows count repeatedly in the split calculation.</li>
+          <li>Grow a separate tree on each sample. At each node, find the best legal cut among all features using weighted child impurity. Repeat inside each child with its own rows. Stop at a pure node, a depth limit, or when no allowed cut improves the node.</li>
+          <li>For a new input, route it through each tree. Combine the B outputs. In this lab, a leaf gives the fraction of its drawn rows that are positive. Average those fractions and apply the class cutoff.</li>
+        </ol>
+      </article>
+      <article class="algorithm">
+        <h3>Random forest</h3>
+        <ol>
+          <li>Give each tree its own bootstrap sample of rows, just as in bagging.</li>
+          <li>At every eligible node, randomly choose m distinct candidate features from the full feature list. Search for the best legal threshold among those features. Send rows to the two children and draw a fresh feature subset when either child searches for its own cut.</li>
+          <li>Use the same prediction procedure. Each tree routes the input using its own fitted cuts. The forest combines their outputs.</li>
+        </ol>
+      </article>
+    </div>
+    <p>In this example, both methods grow three trees with depth at most two and at least two drawn rows per child. The forest considers two of the three features at every node where it searches for a split.</p>
+    <div class="table-wrap"><table>
+      <caption>Original training data</caption>
+      <thead><tr><th scope="col">Row</th><th scope="col">x₁</th><th scope="col">x₂</th><th scope="col">x₃</th><th scope="col">Class</th></tr></thead>
+      <tbody id="small-rows"></tbody>
+    </table></div>
+    <div id="procedure-question"></div>
+    <div id="procedure-builder" hidden>
+      <h3>Step 1. Draw one sample for each tree</h3>
+      <div class="table-wrap"><table>
+        <caption>Draws used by both algorithms</caption>
+        <thead><tr><th scope="col">Tree</th><th scope="col">Eight draws in order</th><th scope="col">Rows left out</th></tr></thead>
+        <tbody id="procedure-bags"></tbody>
+      </table></div>
+      <p>Tree 1 draws A twice. Both copies go wherever A goes in this tree, and both count toward its child sizes and class fractions. Each tree draws from the original eight rows.</p>
+      <h3>Step 2. Inspect one node before choosing a split</h3>
+      <div class="trace-controls">
+        <label class="select-label" for="procedure-method">Training rule</label>
+        <select id="procedure-method"><option value="bagging">Bagging</option><option value="forest">Random forest</option></select>
+        <label class="select-label" for="procedure-tree">Which tree?</label>
+        <select id="procedure-tree"><option value="0">Tree 1</option><option value="1">Tree 2</option><option value="2">Tree 3</option></select>
+        <label class="select-label" for="procedure-node">Which node?</label>
+        <select id="procedure-node"></select>
+      </div>
+      <p class="formula" id="procedure-node-result" role="status"></p>
+      <div id="procedure-candidates" hidden class="table-wrap"><table>
+        <caption>All legal cuts among this node’s candidate features</caption>
+        <thead><tr><th scope="col">Cut</th><th scope="col">Left rows</th><th scope="col">Right rows</th><th scope="col">Weighted Gini</th></tr></thead>
+        <tbody id="procedure-cut-table"></tbody>
+      </table></div>
+      <p>Start with Tree 1. Compare the root in both methods. Then choose the forest root’s right child and see which features enter that split search. The best cut minimizes the child Ginis weighted by their drawn row counts.</p>
+      <details><summary>Work through Tree 1’s root by hand</summary>
+        <p>The parent has 3 positives out of 8 draws, giving Gini 2×(3/8)×(5/8) = 0.469 to three decimal places.</p>
+        <p>Bagging can use x₃. Its winning cut x₃ ≤ 1.5 sends all three positives left and all five negatives right. Both children are pure. Their weighted Gini is zero.</p>
+        <p>The forest’s root considers x₁ and x₂. Its winning cut x₁ ≤ −0.5 gives four negatives on the left and a 3-to-1 split on the right. Weighted child Gini is (4/8)×0 + (4/8)×2×(3/4)×(1/4) = 0.1875. The right child draws x₁ and x₃ for its own split search.</p>
+      </details>
+      <h3>Step 3. Route a new point and combine the predictions</h3>
+      <p>The new point is (x₁, x₂, x₃) = (1.5, 2, 1.5). Predict which branches it takes before tracing it.</p>
+      <button type="button" id="procedure-predict">Trace the point through all three trees</button>
+      <div id="procedure-vote" hidden>
+        <div class="table-wrap"><table>
+          <caption>Each tree’s prediction for the same point</caption>
+          <thead><tr><th scope="col">Tree</th><th scope="col">Path taken</th><th scope="col">Positive draws / leaf size</th><th scope="col">Leaf score</th></tr></thead>
+          <tbody id="procedure-predictions"></tbody>
+        </table></div>
+        <p class="formula" id="procedure-result" role="status"></p>
+        <p>A class vote thresholds each leaf score before counting votes. A probability average keeps the leaf fractions until the end. This lab predicts positive for a score above 0.5 and chooses negative on a tie.</p>
+      </div>
+      <details><summary>Translate the procedure into pseudocode</summary>
+        <pre><code>for tree_number in 1, …, B:
+    sample = n draws from the original rows with replacement
+    trees[tree_number] = grow(sample)
+
+grow(rows):
+    if stopping_rule_applies(rows):
+        return leaf(positive_fraction(rows))
+    features = candidate_features_for_this_node()
+    cut = lowest_weighted_Gini_legal_cut(rows, features)
+    if no cut improves the node:
+        return leaf(positive_fraction(rows))
+    left, right = partition(rows, cut)
+    return node(cut, grow(left), grow(right))
+
+predict(new_point):
+    scores = [route_to_leaf(tree, new_point).score for tree in trees]
+    return mean(scores) &gt; 0.5</code></pre>
+        <p>In bagging, <code>candidate_features_for_this_node</code> returns the full list. In the forest it samples m distinct features afresh. The bootstrap happens once per tree. The split search repeats within the tree.</p>
       </details>
     </div>
   </section>
@@ -133,6 +224,6 @@
   <p class="muted">Further reading. <a href="https://www.stat.yale.edu/~lc436/08Spring665/Breiman96bagging.pdf">Breiman’s Bagging Predictors</a> · <a href="https://www.stat.berkeley.edu/~breiman/randomforest2001.pdf">Breiman’s Random Forests</a> · <a href="https://scikit-learn.org/stable/modules/ensemble.html">scikit-learn’s ensemble guide</a></p>
   <noscript>Enable JavaScript to run the experiments.</noscript>
 </main>
-<script type="module" src="forest-lab/lesson.mjs"></script>
+<script type="module" src="forest-lab/lesson.mjs?v=2"></script>
 </body>
 </html>

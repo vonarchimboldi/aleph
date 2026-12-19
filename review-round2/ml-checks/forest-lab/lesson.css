@@ -9,3 +9,9 @@ caption { text-align: left; font-weight: 650; padding: .45rem 0; }
 @media (max-width: 690px) {
   .paired { grid-template-columns: minmax(0, 1fr); }
 }
+.algorithm { padding: .8rem; border: 1px solid var(--line); border-radius: 8px; }
+.algorithm ol { padding-inline-start: 1.3rem; }
+.algorithm li { margin-bottom: .55rem; }
+.trace-controls { display: grid; grid-template-columns: max-content minmax(0, 16rem); gap: .35rem .75rem; align-items: center; }
+.trace-controls select { margin: 0; }
+#procedure pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: .75rem; background: var(--soft); }

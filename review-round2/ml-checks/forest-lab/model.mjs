@@ -40,15 +40,20 @@ export function featureSubset(total, count, draw) {
   return options.slice(0, count);
 }
 
-export function fitEnsemble(rows, count, maxFeatures = rows[0].x.length) {
-  const bagDraw = random(916);
+export function fitEnsembleMembers(rows, count, maxFeatures = rows[0].x.length,
+  {maxDepth = 16, minLeaf = 1, bootstrapSeed = 916, featureSeed = 1703} = {}) {
+  const bagDraw = random(bootstrapSeed);
   return Array.from({length: count}, (_, i) => {
     const sample = bootstrap(rows, bagDraw);
-    const featureDraw = random(1703 + 997 * i);
+    const featureDraw = random(featureSeed + 997 * i);
     const chooseFeatures = maxFeatures < rows[0].x.length
       ? total => featureSubset(total, maxFeatures, featureDraw) : undefined;
-    return fitTree(sample, {maxDepth: 16, chooseFeatures});
+    return {sample, tree: fitTree(sample, {maxDepth, minLeaf, chooseFeatures})};
   });
+}
+
+export function fitEnsemble(rows, count, maxFeatures = rows[0].x.length) {
+  return fitEnsembleMembers(rows, count, maxFeatures).map(({tree}) => tree);
 }
 
 export function score(tree, x) {
