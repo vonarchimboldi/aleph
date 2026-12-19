@@ -56,6 +56,18 @@ Chapter 1 includes:
 - Conceptual Review
 - Chapter Summary
 
+
+## Release a GATE DA mock
+
+Once the paper, worked key and tags are final, add the candidate to the Mock Tests catalog and register its sitting and scoring as usual. Freeze Priyanka’s forecast before publishing.
+
+```sh
+node scripts/prepare-mock-release.mjs gate-da-mock-04
+node scripts/prepare-mock-release.mjs gate-da-mock-04 --check
+```
+
+The prepare command records a private forecast against the candidate fingerprint and stamps the public catalog with the fingerprint and timestamp. Run the check on the exact files being published. If the candidate changes before release, prepare and check the revised form again. The timed sitting checks that its forecast exists before starting and records the revision with its receipt.
+
 ## Local Development
 
 From the project directory:

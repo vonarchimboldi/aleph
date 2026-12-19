@@ -1,3 +1,5 @@
+import {forecastPrepared} from "./forecast-release.js";
+
 export const releaseKinds = {
   solutions: "Solutions",
   review: "Review",
@@ -13,5 +15,5 @@ export async function loadMockTests() {
   if (!response.ok) throw new Error("Cannot load the mock catalog.");
   const entries = await response.json();
   if (!Array.isArray(entries)) throw new Error("Invalid mock catalog.");
-  return entries.filter(mock => released(mock.paper));
+  return entries.filter(mock => released(mock.paper)&&forecastPrepared(mock));
 }

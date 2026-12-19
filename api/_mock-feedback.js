@@ -4,6 +4,7 @@ import {mockKeyRow,mockReceiptLearner,requireMockLink} from './_mock-receipts.js
 import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
 import {requireStudyAdmin} from './_study-admin-auth.js';
 import {assertStore} from './_math-diagnostic-store.js';
+import {mockForecastAction} from './_mock-forecast.js';
 import {mockStudyAction} from './_mock-study.js';
 import {mockTutorAction} from './_mock-tutor.js';
 
@@ -88,6 +89,9 @@ function summarizeReflection(r) {
 
 export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.now(),publicKey=REVIEW_PUBLIC_KEY,browserSession=null}={}) {
   assertStore();
+  if(['forecast-freeze','forecast-overview','forecast-available'].includes(input.action)) {
+    return mockForecastAction(input,{now,publicKey,browserSession});
+  }
   if(!mockKeyRow(input.paperId,1) || (input.action!=='study' &&
     (typeof input.attempt!=='string' || !/^[a-zA-Z0-9-]{1,80}$/.test(input.attempt)))) {
     throw fail('Choose a saved timed mock.');

@@ -155,6 +155,7 @@ function render(){
   $("subjects").replaceChildren(...data.result.map(subjectCard));
 }
 $("remedial-link").href=studyLink("remedial.html");
+$("forecast-link").href=studyLink("forecast.html");
 let load;
 async function refresh(){
   if(load) return;

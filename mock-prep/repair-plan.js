@@ -1,9 +1,10 @@
+import {repairHeadroom} from "./forecast-model.js";
 import {practiceFor} from "./remedial.js";
 
 const diagnosedCauses=new Set(["concept","calculation","attempt"]);
 export const checkResults={correct:"Correct on my own", retry:"Still need practice"};
 
-export function buildRepairPlan(rows,report) {
+export function buildRepairPlan(rows,report,projection=null) {
   const diagnoses=new Map((report?.rows??[]).map(row=>[row.number,row]));
   const groups=new Map(), retest=[];
   for(const row of rows) {
@@ -18,8 +19,10 @@ export function buildRepairPlan(rows,report) {
     group.lost+=row.possible-row.earned;
     if(!group.diagnosis && diagnosedCauses.has(diagnosis?.cause)) group.diagnosis=diagnosis;
   }
-  const priorities=[...groups.values()]
-    .sort((a,b)=>Number(Boolean(b.diagnosis))-Number(Boolean(a.diagnosis)) || b.lost-a.lost || a.questions[0]-b.questions[0])
+  const priorities=[...groups.values()].map(group=>({...group,
+    headroom:projection?repairHeadroom(projection,group.subject,group.topic):null}))
+    .sort((a,b)=>Number(Boolean(b.diagnosis))-Number(Boolean(a.diagnosis)) ||
+      (b.headroom?.marks??0)-(a.headroom?.marks??0) || b.lost-a.lost || a.questions[0]-b.questions[0])
     .slice(0,3)
     .map(({diagnosis,...group},index)=>({
       ...group,
@@ -34,5 +37,5 @@ export function buildRepairPlan(rows,report) {
     }));
   return {priorities,retest,rules:[...new Set((report?.rows??[])
     .filter(row=>row.cause==="attempt"&&row.attemptRule).map(row=>row.attemptRule))].slice(0,2),
-    feedbackAt:report?.generatedAt??null};
+    feedbackAt:report?.generatedAt??null,scoreTarget:projection?.target??null};
 }

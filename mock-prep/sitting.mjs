@@ -1,3 +1,5 @@
+import {loadMockTests} from "./catalog.mjs";
+import {requiresForecast} from "./forecast-release.js";
 import {durationMs,validNumeric} from "./mock-01/scoring.mjs";
 import {newMock,readBackup,storageKey,tutorLink,version} from "./model.mjs";
 import {attemptKey as keyFor,legacyToken,mockRequest,syncAttempt} from "./capture.mjs";
@@ -272,10 +274,11 @@ export function startSitting({paper,paperId,title,loadTags}) {
     captureSyncLink();
     syncReceipt();
   });
-  function startAttempt() {
+  function startAttempt(forecastRevision) {
     const previous=attempt;
     const now=Date.now();
-    attempt={id:crypto.randomUUID(),started:now,number:1,answers:{},flags:{},times:{},finished:null};
+    attempt={id:crypto.randomUUID(),started:now,number:1,answers:{},flags:{},times:{},finished:null,
+      ...(forecastRevision?{forecastRevision}:{})};
     if(!save()) {attempt=previous; return;}
     tick=now;
     lastShown="";
@@ -284,11 +287,28 @@ export function startSitting({paper,paperId,title,loadTags}) {
     render();
     $("question-title").focus();
   }
-  $("start").addEventListener("click",()=>{
-    if(!attempt && !fault) startAttempt();
+  $("start").addEventListener("click",async()=>{
+    if(attempt||fault) return;
+    const button=$("start");
+    let forecastRevision;
+    if(requiresForecast(paperId)) {
+      button.disabled=true;
+      try {
+        const published=await loadMockTests();
+        forecastRevision=published.find(mock=>mock.id===paperId)?.paper.forecastRevision;
+        if(!forecastRevision) throw Error("This mock is awaiting its pre-sitting forecast and release.");
+        const response=await fetch("/api/mock-feedback",{method:"POST",headers:{"Content-Type":"application/json"},
+          signal:AbortSignal.timeout(15000),body:JSON.stringify({action:"forecast-available",paperId,revisionId:forecastRevision})});
+        if(!response.ok||!(await response.json()).ready) throw Error("Aleph could not confirm this mock’s saved pre-sitting forecast.");
+      } catch(error) {
+        report(error.message,true);
+        return;
+      } finally {button.disabled=false;}
+    }
+    if(!attempt&&!fault) startAttempt(forecastRevision);
   });
   $("restart").addEventListener("click",()=>{
-    if(canRestartBlank()) startAttempt();
+    if(canRestartBlank()) startAttempt(attempt.forecastRevision);
     else report("The saved attempt or log changed. Reload this page to see its current status.",true);
   });
   $("previous").onclick=()=>navigate(attempt.number-1);

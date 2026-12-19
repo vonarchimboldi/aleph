@@ -29,7 +29,7 @@ export function syncAttempt(paper,attempt,storage=localStorage) {
   if(pending.has(id)) return pending.get(id);
   const data={paperId:paper,token:legacyToken(paper,storage),attemptId:attempt.id,
     started:attempt.started,finished:attempt.finished,answers:cleanAnswers(attempt.answers),
-    times:attempt.times,flags:attempt.flags};
+    times:attempt.times,flags:attempt.flags,forecastRevision:attempt.forecastRevision};
   const promise=mockRequest("submit",data,true).finally(()=>pending.delete(id));
   pending.set(id,promise);
   return promise;

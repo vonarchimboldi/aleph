@@ -92,6 +92,8 @@ function priorityCard(task,attempt) {
   card.append(node("h3",task.topic),
     node("p",`${task.subject} · ${task.questions.map(number=>"Q"+number).join(", ")} · ${score(task.lost)} marks lost`,{class:"muted"}),
     node("p",causeLabel[task.cause]??"Cause needs evidence"));
+  if(task.headroom?.marks>0) card.append(node("p",Number(task.headroom.marks.toFixed(1))+
+    " marks of headroom on the planning blueprint · "+task.headroom.scope,{class:"muted"}));
   if(task.firstIssue) card.append(node("p",task.firstIssue));
   card.append(node("p",task.repair),node("p",task.successCheck));
   if(task.diagnosticQuestion&&!mentorView) {
@@ -143,7 +145,9 @@ async function render(attempt) {
   root.append(overview);
   if(!attempt.rows.length) return;
   const day2=node("section"), day3=node("section");
-  day2.append(node("h2","Day 2 · Repair"),node("p","Work on these priorities in your two-hour repair block."));
+  day2.append(node("h2","Day 2 · Repair"),node("p",plan.scoreTarget?
+    "Work on these priorities in your two-hour repair block. The ranking uses diagnosed issues and room to improve toward "+plan.scoreTarget+"/100.":
+    "Work on these priorities in your two-hour repair block."));
   day3.append(node("h2","Day 3 · Repair and retest"));
   for(const task of plan.priorities) (task.day===2?day2:day3).append(priorityCard(task,attempt));
   if(!plan.priorities.length) day2.append(node("p","No repair priority was identified for this attempt."));

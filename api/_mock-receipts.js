@@ -6,6 +6,7 @@ import {REVIEW_PUBLIC_KEY} from './_feedback-review-key.js';
 import {mockOneKey} from './_mock-one-key.js';
 import {mockTwoKey} from './_mock-two-key.js';
 import {mockThreeKey} from './_mock-three-key.js';
+import {validForecastRevision} from '../mock-prep/forecast-release.js';
 import {browserConnected,connectBrowser,createBrowserInvite,disconnectBrowser} from './_mock-browser.js';
 
 export const mockReceiptLearner = 'user-priyanka';
@@ -29,6 +30,8 @@ async function read(key) {
   const raw = await kvCommand(['GET',key]);
   return typeof raw === 'string' ? JSON.parse(raw) : raw;
 }
+
+export const mockPaperIds=()=>Object.keys(papers);
 
 export const scoreMockOne = answers => scoreMock(papers[mockOne].key,answers);
 
@@ -87,7 +90,8 @@ export async function mockSubmittedQuestionRows(paperId, attemptId) {
     return {number,type:key[0],possible:key[1],earned:earnedThirds(key,response)/3,
       answer:Array.isArray(response)?response.join(''):response??'',time:times?.[number]??null};
   });
-  return {rows,submittedAt:receipt.submittedAt};
+  return {rows,submittedAt:receipt.submittedAt,started:receipt.submission.started??null,
+    forecastRevision:receipt.submission.forecastRevision??null};
 }
 
 export async function mockStudyReceipts(paperId) {
@@ -98,7 +102,7 @@ export async function mockStudyReceipts(paperId) {
       const response=submission.answers[index+1];
       return {number:index+1,possible:key[1],earned:earnedThirds(key,response)/3,answered:response!==undefined};
     }):[];
-    return {attemptId,paperId,submittedAt,scoreThirds,maxMarks,source:source??'timed',rows};
+    return {attemptId,paperId,submittedAt,started:submission?.started??null,forecastRevision:submission?.forecastRevision??null,scoreThirds,maxMarks,source:source??'timed',rows};
   }).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
 }
 
@@ -161,6 +165,7 @@ export async function mockReceiptAction(input, now=Date.now(), publicKey=REVIEW_
       (!sheet&&(!Number.isSafeInteger(started)||started<=0||finished<started||finished-started>duration))) {
     throw fail('A completed timed sitting is required.');
   }
+  if(input.forecastRevision!==undefined&&!validForecastRevision(input.forecastRevision)) throw fail('Invalid pre-sitting forecast reference.');
   const totals=scoreMock(papers[paperId].key,input.answers);
   if(sheet&&!totals.answered) throw fail('Confirm original answers before saving this sheet.');
   const questionMap=(value,valid)=>{
@@ -175,7 +180,7 @@ export async function mockReceiptAction(input, now=Date.now(), publicKey=REVIEW_
   const flags=questionMap(input.flags,value=>typeof value==='boolean');
   const receipt={attemptId,submittedAt:new Date(finished).toISOString(),receivedAt:new Date(now).toISOString(),
     ...totals, ...(sheet?{source:'answer-sheet'}:{}),
-    submission:{...(sheet?{}:{started}),finished,answers:input.answers,times,flags}};
+    submission:{...(sheet?{}:{started,...(input.forecastRevision?{forecastRevision:input.forecastRevision}:{})}),finished,answers:input.answers,times,flags}};
   // The learner response deliberately omits the score and the key.
   const acknowledge = ({attemptId,receivedAt}) => ({attemptId,receivedAt});
   for (let tries = 0; tries < 8; tries++) {

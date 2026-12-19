@@ -73,3 +73,6 @@ label[for=restore]:has(+input:focus-visible){outline:3px solid #a75916;outline-o
 .tutor-session { padding: .7rem 0; border-top: 1px solid var(--line); }
 .tutor-answer { display: grid; gap: .7rem; margin: .75rem 0; max-width: 45rem; }
 .tutor-answer button { justify-self: start; }
+.forecast-table{overflow-x:auto}
+.forecast-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.forecast-table th,.forecast-table td{padding:.4rem .55rem;text-align:left;border-bottom:1px solid var(--line)}

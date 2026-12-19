@@ -1,5 +1,5 @@
 import {paper} from "./paper.mjs";
-import {startSitting} from "../sitting.mjs?v=9";
+import {startSitting} from "../sitting.mjs?v=10";
 
 startSitting({
   paper,

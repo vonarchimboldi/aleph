@@ -1,5 +1,6 @@
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
+import {forecastPrepared} from '../mock-prep/forecast-release.js';
 
 const learners = ['user-priyanka','user-reviewer','user-platinum-demo'];
 const labels = {solutions:'Solutions',review:'Review',repair:'Remedial plan'};
@@ -17,7 +18,7 @@ export async function mockReleaseNotices(learner, now = Date.now()) {
     }
   }
   const ready = release => release?.href && Date.parse(release.publishedAt) <= now;
-  return entries.filter(mock => ready(mock.paper)).flatMap(mock => {
+  return entries.filter(mock => ready(mock.paper)&&forecastPrepared(mock)).flatMap(mock => {
     const makeNotice = (kind, release, title, description) => ({
       id:`mock-${mock.id}-${kind}`,version:release.publishedAt,type:'mock-release',title,description,
       href:'/#mock-tests/'+encodeURIComponent(mock.id),generatedAt:release.publishedAt

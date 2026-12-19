@@ -1,4 +1,5 @@
 import {kvCommand} from './_platinum-progress-store.js';
+import {currentRepairProjection} from './_mock-forecast.js';
 import {mockStudyReceipts} from './_mock-receipts.js';
 import {tags as firstTags} from '../mock-prep/mock-01/tags.js';
 import {tags as secondTags} from '../mock-prep/mock-02/tags.js';
@@ -16,7 +17,7 @@ async function read(key) {
   return typeof value==='string'?JSON.parse(value):value;
 }
 
-async function studyAttempt(receipt,keyFor) {
+async function studyAttempt(receipt,keyFor,projection) {
   const root=keyFor(receipt.paperId,receipt.attemptId);
   const [prior,progress,tutor]=await Promise.all([read(root),read(root+':study-checks'),readTutor(root)]);
   const report=tutorReport(prior,tutor);
@@ -26,7 +27,7 @@ async function studyAttempt(receipt,keyFor) {
     return {...row,subject:tag.subject,topic:tag.skill,
       coverage:uncovered.has(row.number)?'not-yet-covered':tutor.items[row.number]?.coverage==='covered'?'covered':'unknown'};
   });
-  const plan=buildRepairPlan(rows,report);
+  const plan=buildRepairPlan(rows,report,projection);
   const checks={...(progress?.checks??{})};
   for(const row of rows) {
     const retest=tutor.items[row.number]?.retest;
@@ -49,14 +50,15 @@ async function studyAttempt(receipt,keyFor) {
 }
 
 export async function mockStudyAction(input,{keyFor,now}) {
-  const receipts=await mockStudyReceipts(input.paperId);
+  const [receipts,projection]=await Promise.all([mockStudyReceipts(input.paperId),
+    currentRepairProjection(now).catch(()=>null)]);
   if(input.action==='study') {
-    return {attempts:await Promise.all(receipts.map(receipt=>studyAttempt(receipt,keyFor)))};
+    return {attempts:await Promise.all(receipts.map(receipt=>studyAttempt(receipt,keyFor,projection)))};
   }
   if(input.adminToken) throw fail('Practice checks must be recorded in the learner’s connected browser.',403);
   const receipt=receipts.find(receipt=>receipt.attemptId===input.attempt);
   if(!receipt) throw fail('This mock submission has not synced to Aleph.',404);
-  const {plan}=await studyAttempt(receipt,keyFor);
+  const {plan}=await studyAttempt(receipt,keyFor,projection);
   const task=[...plan.priorities,...plan.retest].find(task=>task.id===input.task);
   if(!task ||
     !Object.hasOwn(checkResults,input.result) || typeof input.note!=='string' || input.note.length>600) {
