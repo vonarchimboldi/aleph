@@ -1,5 +1,5 @@
-const q = (skill, prompt, choices, answer, explanation) => ({skill,prompt,choices,answer,explanation});
-const step = (id, result, button, item, followUp) => ({id,result,button,item,followUp});
+export const q = (skill, prompt, choices, answer, explanation) => ({skill,prompt,choices,answer,explanation});
+export const step = (id, result, button, item, followUp) => ({id,result,button,item,followUp});
 
 export const sessions = {
   1: {
@@ -36,7 +36,17 @@ export const sessions = {
         q('Operator and form','For x=(1,−1)/√2, the shear gives xᵀAx=0. Must Ax=0?', ['Yes','No'],1,
           'Multiplication gives (−1,−1)/√2. It is perpendicular to x and has length one.'),
         q('Check the output','What is the second coordinate of A(1,−1) when A=[1,2;0,1]?', ['−1','0','1'],0,
-          'The second row simply copies the second input.'))
+          'The second row simply copies the second input.')),
+      step('gram-prompt','gram-result','Measure the output length',
+        q('Gram matrix','Which matrix belongs in xᵀMx to make this expression equal ‖Ax‖²?', ['S','AᵀA','AAᵀ'],1,
+          'Multiplying (Ax)ᵀ by Ax puts AᵀA between xᵀ and x.'),
+        q('Transpose','Which is the row vector (Ax)ᵀ?', ['xᵀAᵀ','xᵀA','Ax'],0,
+          'Transpose reverses the order and transposes both factors.')),
+      step('invariance-prompt','invariance-result','Compare changes of basis',
+        q('Invariance','Which property lets P⁻¹AP and PᵀAP agree for every A?', ['P is invertible','P has determinant one','P has orthonormal columns'],2,
+          'Orthonormal columns imply PᵀP=I and P⁻¹=Pᵀ.'),
+        q('Test the identity','If A=I, what is PᵀIP?', ['I for every invertible P','PᵀP','P⁻¹P'],1,
+          'Agreement with P⁻¹IP then requires PᵀP=I.'))
     ],
     assessment: [
       q('Transpose and split','For B=[2,5;−1,0], what is the entry in row 1, column 2 of its skew part?', ['2','3','5'],1,
@@ -46,7 +56,11 @@ export const sessions = {
       q('Rayleigh quotient','For B=[1,3;−1,1], what are the minimum and maximum of xᵀBx over unit x?', ['1 and 1','0 and 2','−2 and 2'],1,
         'The symmetric part is [1,1;1,1]. Its difference and sum directions give 0 and 2.'),
       q('Operator and form','A nonzero matrix satisfies xᵀBx=0 for all real x. Which statement follows?', ['B has rank 0','B must be skew-symmetric','B preserves every length'],1,
-        'Testing e₁, e₂ and e₁+e₂ shows its symmetric part vanishes. For example, 2J satisfies the hypothesis and doubles lengths.')
+        'Testing e₁, e₂ and e₁+e₂ shows its symmetric part vanishes. For example, 2J satisfies the hypothesis and doubles lengths.'),
+      q('Gram matrix','For B=[0,3;0,0], what are the eigenvalues of BᵀB?', ['3,0','9,0','0,0'],1,
+        'The vertical input maps to length 3 and the horizontal input is killed. The eigenvalues of the Gram matrix are the squared gains.'),
+      q('Invariance','Set S=I and P=diag(2,1). Under congruence, which property stays fixed?', ['Both numerical eigenvalues','The largest singular value','The counts of positive, negative and zero directions'],2,
+        'Congruence gives diag(4,1), which still has two positive eigenvalues.')
     ]
   },
   2: {
@@ -74,11 +88,16 @@ export const sessions = {
           'Subtract the off-diagonal product from (λ−1)(λ−5).'),
         q('Check the determinant','What is det([1,2;2,5])?', ['0','1','5'],1,
           'Multiply 1·5 and subtract 2·2.')),
-      step('invariance-prompt','invariance-result','Compare changes of basis',
-        q('Invariance','Which property lets P⁻¹AP and PᵀAP agree for every A?', ['P is invertible','P has determinant one','P has orthonormal columns'],2,
-          'Orthonormal columns imply PᵀP=I and P⁻¹=Pᵀ.'),
-        q('Test the identity','If A=I, what is PᵀIP?', ['I for every invertible P','PᵀP','P⁻¹P'],1,
-          'Agreement with P⁻¹IP then requires PᵀP=I.'))
+      step('rectangular-prompt','rectangular-result','Find the rectangular singular vectors',
+        q('Rectangular SVD','What is BᵀB for B=[2,2;1,−1;2,2]?', ['[9,0;0,9]','[9,7;7,9]','[4,2;2,4]'],1,
+          'Each column has squared norm 9 and their dot product is 4−1+4=7.'),
+        q('One dot product','What is (2,1,2)ᵀ(2,−1,2)?', ['0','7','9'],1,
+          'The squared end coordinates contribute four each and the middle product is negative.')),
+      step('condition-prompt','condition-result','Test the weak direction',
+        q('Conditioning','If an output error 0.1 is along a singular direction with gain 0.01, what error does exact inversion produce?', ['0.001','1','10'],2,
+          'The inverse multiplies by 1/0.01, which is 100.'),
+        q('Find the inverse gain','What is the inverse of the scale factor 0.01?', ['0.01','10','100'],2,
+          'The product of the forward and inverse gains must equal one.'))
     ],
     assessment:[
       q('Three spectra','Take B=[0,2;0,0]. Which statement holds?', ['Rank 0 and singular values 0,0','Rank 1 and singular values 2,0','Rank 2 and eigenvalues 2,0'],1,
@@ -90,7 +109,11 @@ export const sessions = {
       q('Least squares and adaptation','A weight update is baᵀ for nonzero a and b. Which statement is guaranteed?', ['Exactly one independent direction is written by the update','Its nonzero singular value equals bᵀa','The updated base matrix has rank one'],0,
         'The update always writes a scalar multiple of b. Its singular value is ‖b‖‖a‖. The full updated matrix also includes the base matrix.'),
       q('Integrative check','Two matrices have the same AᵀA. Which property must they share?', ['All eigenvalues','All signed readings xᵀAx','Output lengths for every input'],2,
-        'Any orthogonal turn after the map leaves AᵀA and all output lengths fixed, while changing operator eigenvalues or signed readings can be possible.')
+        'Any orthogonal turn after the map leaves AᵀA and all output lengths fixed, while changing operator eigenvalues or signed readings can be possible.'),
+      q('Pseudoinverse','For D=diag(2,0) and target (6,4), which coefficients give the minimum-norm least-squares fit?', ['(3,0)','(3,4)','(6,0)'],0,
+        'Divide the visible coordinate by 2. A coefficient in the kernel adds norm while leaving the fit fixed.'),
+      q('Numerical conditioning','Two singular values are 5 and 0.05. What is the 2-norm condition number?', ['5','10','100'],2,
+        'Compare the largest and smallest positive gains, 5/0.05=100.')
     ]
   }
 };

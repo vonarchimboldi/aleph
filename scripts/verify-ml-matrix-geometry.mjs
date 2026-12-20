@@ -76,8 +76,6 @@ for(const [idx,file] of ['matrix-quadratic-forms.html','matrix-svd-polar.html'].
     assert(item.choices[item.answer] && item.explanation);
     assert.equal(new Set(item.choices).size,item.choices.length);
   }
-  for (const nav of ['index.html','../../index.html','../../reports/index.html']) {
-    assert((await readFile(new URL(nav,base),'utf8')).includes(file));
-  }
+  assert((await readFile(new URL('matrix-geometry-week.html',base),'utf8')).includes(file));
 }
 console.log('Verified the shear, polar factors, singular axes, rank-one case, rotation, invariance counterexamples and tutor wiring.');

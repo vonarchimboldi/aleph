@@ -17,3 +17,8 @@ legend { overflow-wrap:anywhere; }
 .plot-b { color:#914219; }
 .plot-c { color:#4d3a78; }
 @media(max-width:700px) { .grid-two {grid-template-columns:1fr;} }
+.week-list { padding-left:1.55rem; }
+.week-list li { padding:.55rem 0 .3rem .27rem; border-bottom:1px solid var(--line); }
+.week-list li:last-child { border-bottom:0; }
+.week-list a { font-weight:650; }
+.week-list p { color:var(--muted); margin:.15rem 0 .32rem; }

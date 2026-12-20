@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matrix Geometry 3 · Gaussian Covariance · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="matrix-lab/lesson.css">
+</head>
+<body data-week-session="3">
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="matrix-geometry-week.html">All six sessions</a>
+    <h1>What does the tilt of a Gaussian cloud tell you?</h1>
+    <p class="intro">Two sensors fluctuate around a steady reading. Their ranges stay the same, but their clouds can lean in different directions. Read the marginals, then use the tilt to predict one sensor from the other.</p>
+    <p class="muted">Matrix Geometry · Session 3 of 6 · About 65 minutes</p>
+  </header>
+  <section class="lab">
+    <h2>Warm-up · Three short predictions</h2>
+    <p>Try each without notes. Explanations appear after all three.</p>
+    <div id="diagnostic"></div>
+  </section>
+  <div id="teaching" hidden>
+    <section class="lab">
+      <h2>1. Two clouds with the same marginals</h2>
+      <p>Start with independent standard normals Z₁ and Z₂. Define X=1+2Z₁ and Y=−1+3(ρZ₁+√(1−ρ²)Z₂), for −1≤ρ≤1. Compare ρ=0, ρ=1/2 and ρ=−3/4. Which parameters of X and Y can change?</p>
+      <div id="marginal-q"></div>
+      <div id="marginal-a" hidden>
+        <p class="formula math">E[X]=1, Var(X)=4. E[Y]=−1, Var(Y)=9(ρ²+1−ρ²)=9.<br>Cov(X,Y)=6ρ, so Corr(X,Y)=6ρ/(2·3)=ρ.</p>
+        <p>The marginal distributions are N(1,4) and N(−1,9), where the second argument is variance. Adding a shared Z₁ term changes the joint distribution while preserving both marginals. At ρ=0 the two measurements depend on independent source coordinates. In any jointly Gaussian pair, zero covariance means independence. Outside the Gaussian case, zero covariance allows dependence. For example, Z and Z² are dependent and uncorrelated for standard normal Z.</p>
+        <label for="rho">Correlation ρ <output id="rho-value"></output></label>
+        <input id="rho" type="range" min="-1" max="1" step=".05" value=".5">
+        <label for="observation">Observe X=x <output id="observation-value"></output></label>
+        <input id="observation" type="range" min="-4" max="6" step=".25" value="3">
+        <figure class="plot"><canvas id="gaussian-plot" width="490" height="390" role="img" aria-label="Gaussian sample and principal contours with a vertical conditioning slice"></canvas>
+          <figcaption>Identical source draws generate each cloud. The dashed vertical line is the observed x. The orange dot is the conditional mean and its bar shows one conditional standard deviation on each side.</figcaption></figure>
+        <p class="formula readout" id="gaussian-readout" role="status"></p>
+        <p>Slide ρ through 0 to a negative value. The wide and narrow directions change while Var(X) and Var(Y) stay fixed. Set ρ=±1 to see the rank-one cloud on a line. At that endpoint it has no ordinary two-dimensional density.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>2. Derive the normal distribution after one reading</h2>
+      <p>Take ρ=1/2 and observe X=3. The equation X=1+2Z₁ tells you Z₁ exactly. Which part of Y still varies?</p>
+      <div id="condition-q"></div>
+      <div id="condition-a" hidden>
+        <p>Set Z₁=(x−1)/2 in Y. Since Z₂ is independent of Z₁, it remains standard normal. Therefore</p>
+        <p class="formula math">E[Y|X=x] = −1 + (3/2)ρ(x−1),<br>Var(Y|X=x) = 9(1−ρ²).</p>
+        <p>At x=3 and ρ=1/2, the conditional mean is 0.5 and the variance is 27/4=6.75. The conditional variance shrinks by the fraction ρ² of the original variance and is constant across slices. Reverse the conditioning and the corresponding slope is Cov(X,Y)/Var(Y), so it generally differs from the Y-on-X slope.</p>
+        <p>You can derive the same result directly from covariance. Subtract the fitted term (Cov(X,Y)/Var(X))(X−E[X]) from Y. The residual has zero covariance with X, so it is independent of X under joint normality. Expanding its variance gives Var(Y)−Cov(X,Y)²/Var(X). Use both formulas with ρ=−3/4 and x=3 to check the simulator.</p>
+        <details><summary>Check three clouds at the same observed X=3</summary>
+          <div class="table-wrap"><table>
+            <thead><tr><th scope="col">ρ</th><th scope="col">Cov(X,Y)</th><th scope="col">Mean of Y given X=3</th><th scope="col">Variance of Y given X=3</th></tr></thead>
+            <tbody><tr><th scope="row">0</th><td>0</td><td>−1</td><td>9</td></tr>
+              <tr><th scope="row">1/2</th><td>3</td><td>0.5</td><td>6.75</td></tr>
+              <tr><th scope="row">−3/4</th><td>−4.5</td><td>−3.25</td><td>63/16</td></tr></tbody>
+          </table></div>
+        </details>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>3. Build a covariance matrix one outer product at a time</h2>
+      <p>Put W=(X,Y)ᵀ, with mean μ. Each centered draw z=W−μ contributes zzᵀ. Suppose you sample equally from the centered points (1,2) and (−1,−2). What covariance matrix does that produce?</p>
+      <div id="outer-q"></div>
+      <div id="outer-a" hidden>
+        <p>Both signs give the same outer product [1,2;2,4]. Their average is that same matrix. It is symmetric and rank one because every centered observation lies on one line. Projecting onto (2,−1) produces exactly zero variance.</p>
+        <p class="formula math">Σ = E[(W−μ)(W−μ)ᵀ].<br>Var(vᵀW) = E[(vᵀ(W−μ))²] = vᵀΣv ≥ 0.<br>E[BW+d] = Bμ+d. Cov(BW+d) = BΣBᵀ.</p>
+        <p>For the correlated Gaussian example with ρ=1/2, Σ=[4,3;3,9]. Then E[X+Y]=0 and Var(X+Y)=4+2·3+9=19. For X−Y, the covariance term changes sign and the variance becomes 7. Variance along a unit vector depends on its direction. The eigenvectors of Σ indicate the principal axes and eigenvalues give the corresponding variances.</p>
+        <p>The trace is total variance across any orthonormal coordinate system. The determinant is the product of principal variances. Rank counts the positive-variance directions. In 2D the contour area at fixed squared Mahalanobis radius c is πc√det(Σ) for positive definite Σ. A singular covariance describes a cloud supported on a lower-dimensional affine subspace.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>4. Measure distance using the shape of the cloud</h2>
+      <p>Let μ=(0,0) and Σ=diag(4,1). Compare p=(2,0) and q=(0,2). Both are two Euclidean units from the mean. Which is farther in standard-deviation units?</p>
+      <div id="distance-q"></div>
+      <div id="distance-a" hidden>
+        <p>Σ⁻¹=diag(1/4,1), so the squared <strong>Mahalanobis distances</strong> are 1 and 4. A displacement of two in the first coordinate is only one standard deviation. Along the second coordinate it is two. The inverse covariance is called the <strong>precision matrix</strong>.</p>
+        <p class="formula math">For positive definite Σ, f(w)= exp(−d²/2)/(2π√det Σ), where d²=(w−μ)ᵀΣ⁻¹(w−μ).</p>
+        <p>A fixed density contour has constant d². Write Σ=QΛQᵀ. In rotated coordinates the contour equation divides squared coordinates by the corresponding variances. The semiaxis lengths for d²=c are √(cλᵢ). This explains why the higher-variance direction gets the longer radius, even though the corresponding precision eigenvalue is smaller.</p>
+        <p>To construct a cloud with that covariance, map independent standard normals by QΛ¹ᐟ² and add μ. To whiten a full-rank cloud, remove μ and apply Λ⁻¹ᐟ²Qᵀ. The result has identity covariance. For a Gaussian, these whitened coordinates are independent.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>Check the method on new examples</h2>
+      <div id="assessment"></div>
+      <label for="reflection">Why can the variance of Y stay the same while conditioning on X changes what you know about Y?</label>
+      <textarea id="reflection" rows="3"></textarea>
+      <p class="muted">Your attempts and notes stay in this browser.</p>
+      <button id="save-summary" class="secondary" type="button">Download my notes</button>
+      <p><a href="matrix-pca.html">Continue to Session 4 · Principal Component Analysis</a></p>
+      <p class="muted"><a href="https://cs229.stanford.edu/summer2022/cs229-notes2.pdf">Stanford notes on multivariate Gaussian densities</a> · <a href="https://cs229.stanford.edu/notes2019fall/cs229-notes9.pdf">Worked joint and conditional Gaussian formulas</a></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="matrix-lab/week.mjs"></script>
+</body>
+</html>

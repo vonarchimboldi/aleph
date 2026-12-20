@@ -7,7 +7,7 @@ const circle = count => Array.from({length:count+1}, (_,i) => {
 });
 const format = number => Math.abs(number) < .005 ? '0' : number.toFixed(2);
 
-function setup(canvas, radius) {
+export function setup(canvas, radius) {
   const ctx = canvas.getContext('2d');
   const [width, height] = [canvas.width, canvas.height];
   ctx.clearRect(0, 0, width, height);
@@ -47,9 +47,15 @@ function setup(canvas, radius) {
     ctx.fill();
     if (text) label(text, b[0] + .065 * radius, b[1] + .085 * radius, color);
   }
+  function point([x,y],color,size=3) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(px(x),py(y),size,0,2*Math.PI);
+    ctx.fill();
+  }
   line([[-radius,0],[radius,0]],'#c4d1c9',1);
   line([[0,-radius],[0,radius]],'#c4d1c9',1);
-  return {line, arrow, label};
+  return {line, arrow, label, point};
 }
 
 export function rotationPlot(canvas, t, x, step, turn, readout) {

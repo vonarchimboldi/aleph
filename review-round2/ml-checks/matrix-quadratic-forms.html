@@ -10,10 +10,10 @@
 <body data-matrix-session="1">
 <main>
   <header class="page-header">
-    <a href="/">Aleph</a> · <a href="matrix-svd-polar.html">Session 2</a>
+    <a href="/">Aleph</a> · <a href="matrix-geometry-week.html">All six sessions</a>
     <h1>What does a matrix do along an arrow?</h1>
     <p class="intro">A shear pushes an arrow sideways. An energy measurement asks how much the push points along the original arrow. Start with that difference and build up to quadratic forms.</p>
-    <p class="muted">Matrix Geometry · Session 1 of 2 · About 55 minutes</p>
+    <p class="muted">Matrix Geometry · Session 2 of 6 · About 65 minutes</p>
   </header>
 
   <section class="lab" aria-labelledby="diagnostic-title">
@@ -104,7 +104,52 @@
       <div id="spectrum-result" hidden>
         <p>S has eigenvalues 2 and 0. Its orthogonal axes extremize xᵀAx on unit inputs. This is separate from A’s invariant horizontal line. For example, x = (1,−1)/√2 has xᵀAx = 0 and Ax = (−1,−1)/√2, of length 1. The along-arrow reading vanished while the arrow survived.</p>
         <p>For a real symmetric map, its signed eigenvalues give the behavior on orthonormal axes. Magnitudes above one stretch, magnitudes below one compress, a zero kills the axis, and a negative flips the axis. In A = S + K the two effects add as vectors, so S’s eigenvalues alone do not give the finite stretching or the iterates of A.</p>
-        <p>A Hessian or covariance matrix is symmetric. Their quadratic forms answer along-direction questions such as curvature or variance. The next session asks the distinct question of how long the output arrow is.</p>
+        <p>A Hessian or covariance matrix is symmetric. Their quadratic forms answer along-direction questions such as curvature or variance. Next, ask how long the output arrow is.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="gram-preview">
+      <h2>6. Measure the length after the transformation</h2>
+      <p>For the shear A, xᵀAx can vanish for a unit vector even though ‖Ax‖=1. Which quadratic form directly measures ‖Ax‖²?</p>
+      <div id="gram-prompt"></div>
+      <div id="gram-result" hidden>
+        <p class="formula math">‖Ax‖²=(Ax)ᵀ(Ax)=xᵀ(AᵀA)x. For the shear AᵀA=[1,2;2,5].</p>
+        <p>The symmetric matrix AᵀA lists the dot products between columns of A. Its eigenvalues are 3±2√2. The Rayleigh quotient gives the maximum and minimum <em>squared</em> lengths over unit inputs, so the singular values are √2+1 and √2−1. A decides the output arrow. S decides its signed along-input component. AᵀA decides its squared output length.</p>
+        <p>For the quarter turn J, the operator eigenvalues are ±i, the symmetric part is zero, and the Gram matrix is I. Every arrow preserves its length, and no nonzero real arrow remains on its original line. These three spectra answer different questions.</p>
+        <p>In Session 3, the quadratic form vᵀΣv will measure variance along a direction. In Session 5, the eigenvectors of AᵀA will provide the input axes for a full decomposition.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="invariants">
+      <h2>7. Which numbers survive a coordinate change?</h2>
+      <p>Let x = Py describe an old vector using new coordinates y. A linear operator sends Py to APy, so its output in new coordinates is P⁻¹APy. A scalar quadratic form evaluates to (Py)ᵀA(Py), so it uses PᵀAP. When do those two rules agree for every A?</p>
+      <div id="invariance-prompt"></div>
+      <div id="invariance-result" hidden>
+        <p>When P is orthogonal, P⁻¹ = Pᵀ. Under arbitrary similarity, the same operator has the same eigenvalues because det(λI−P⁻¹AP) = det(P⁻¹(λI−A)P). Euclidean singular values use lengths on both sides. An orthonormal change of the input or output frame preserves those lengths. With a skew basis, use the metric PᵀP to measure the original Euclidean lengths.</p>
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <caption>Guarantees for real matrices under each rule. Signature means the counts of positive, negative and zero eigenvalues of the symmetric part.</caption>
+            <thead><tr><th scope="col">Rule</th><th scope="col">λ(A)</th><th scope="col">σ(A)</th><th scope="col">Rank</th><th scope="col">λ(S)</th><th scope="col">Signature</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">General similarity P⁻¹AP</th><td>Yes</td><td>Can change</td><td>Yes</td><td>Can change</td><td>Can change</td></tr>
+              <tr><th scope="row">Orthogonal similarity QᵀAQ</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Independent orthogonal UᵀAV</th><td>Can change</td><td>Yes</td><td>Yes</td><td>Can change</td><td>Can change</td></tr>
+              <tr><th scope="row">Congruence PᵀAP</th><td>Can change</td><td>Can change</td><td>Yes</td><td>Can change</td><td>Yes</td></tr>
+              <tr><th scope="row">Transpose Aᵀ</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Try these rules on the original shear. General similarity uses P = diag(1,2), so the new shear coefficient is 4. The operator spectrum stays (1,1), and the symmetric part changes from (2,0) to (3,−1). For an even simpler independent-frame counterexample, start with I and rotate only the output frame by 90°. The new matrix has eigenvalues ±i and a zero symmetric part, with both singular values still one.</p>
+        <label>Apply to the original shear
+          <select id="transform-rule">
+            <option value="similarity">General similarity</option><option value="orthogonal">Orthogonal similarity</option><option value="independent">Independent orthogonal frames</option><option value="congruence">Congruence</option><option value="transpose">Transpose</option>
+          </select>
+        </label>
+        <p class="formula readout" id="transform-result" role="status"></p>
+        <details><summary>Derive the other guarantees</summary>
+          <p>Multiplying by invertible factors preserves rank. If B = UᵀAV with U,V orthogonal, BᵀB = VᵀAᵀAV has the same eigenvalues as G. In the special case U=V=Q, sym(B) = QᵀSQ and its eigenvalues agree. Transposition preserves the characteristic polynomial, swaps U and V in the SVD, and leaves S unchanged.</p>
+          <p>Under congruence, sym(PᵀAP) = PᵀSP. The maximal dimension of a subspace where xᵀSx is strictly positive is the number of positive eigenvalues. To see why, take the span of positive eigenvectors. Any larger subspace must meet the span of zero and negative eigenvectors. The same argument applies to negative directions. An invertible P bijects these subspaces and preserves their dimensions. It also preserves nullity. This is <strong>Sylvester’s law of inertia</strong>. The signs survive even when the values change, as with S=I and P=diag(1,2), where the eigenvalues become 1 and 4.</p>
+        </details>
       </div>
     </section>
 
@@ -119,7 +164,7 @@
       <details><summary>Further reading</summary>
         <p><a href="https://math.mit.edu/classes/18.782/2013fa/LectureNotes9.pdf">MIT notes on quadratic forms and their symmetric matrices</a></p>
       </details>
-      <p><a href="matrix-svd-polar.html">Continue to Session 2 · Singular Values, SVD and Polar Decomposition</a></p>
+      <p><a href="matrix-gaussian-covariance.html">Continue to Session 3 · Gaussian Covariance</a></p>
     </section>
   </div>
 </main>

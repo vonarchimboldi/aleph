@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matrix Geometry 6 · Rank-One Maps and Compression · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="matrix-lab/lesson.css">
+</head>
+<body data-week-session="6">
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="matrix-geometry-week.html">All six sessions</a>
+    <h1>How many elementary maps do you need?</h1>
+    <p class="intro">You can read one scalar and write an arrow from it. Build a matrix from several such devices, then decide which devices you can remove without changing the map very much.</p>
+    <p class="muted">Matrix Geometry · Session 6 of 6 · About 65 minutes</p>
+  </header>
+  <section class="lab">
+    <h2>Warm-up · Three short predictions</h2>
+    <p>Try each without notes. Explanations appear after all three.</p>
+    <div id="diagnostic"></div>
+  </section>
+  <div id="teaching" hidden>
+    <section class="lab">
+      <h2>1. One measurement, one output direction</h2>
+      <p>Let u=(1,2), v=(3,−1) and x=(2,1). The number vᵀx reads x along v. What is the output if you use that reading to scale u?</p>
+      <div id="rank-one-q"></div>
+      <div id="rank-one-a" hidden>
+        <p class="formula math">vᵀx = 5. The output is u(vᵀx)=(5,10).<br>The outer product uvᵀ = [3,−1;6,−2]; the inner product vᵀu = 1.</p>
+        <p>The outer product acts on vectors. Its columns are multiples of u, and nonzero u and v give rank one. The inputs perpendicular to v are killed. The inner product is a scalar. For a unit u and v=u, the same outer product is an orthogonal line projection. For arbitrary nonzero u, use uuᵀ/(uᵀu) to project.</p>
+        <p>Put a second rank-one map abᵀ before uvᵀ. Their composition is u(vᵀa)bᵀ, so it vanishes whenever a is perpendicular to v. This connects the input and output spaces from Session 1.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>2. Reconstruct the whole map</h2>
+      <p>Consider the symmetric matrix [2,1;1,2]. It scales the unit sum direction by 3 and the unit difference direction by 1. How many rank-one maps are needed to reconstruct it exactly?</p>
+      <div id="decompose-q"></div>
+      <div id="decompose-a" hidden>
+        <p>Two are enough. Write S=3q₊q₊ᵀ+q₋q₋ᵀ. Each term projects the input and scales the retained coordinate. Symmetric spectral weights can also be negative. For a general rectangular matrix, the compact SVD uses σᵢuᵢvᵢᵀ with different unit reading and writing axes. The σᵢ are nonnegative and the signs or turns are carried by the directions.</p>
+        <p>Two are also necessary for this example because one rank-one term can write only one independent output direction. More generally, the sum of k rank-one maps has image contained in the span of its k output vectors, so its rank is at most k. The compact SVD supplies exactly r terms for rank r. That proves rank is the smallest number of rank-one summands needed for exact reconstruction.</p>
+        <p>The minimum-length expansion need not be unique. Even replacing u,v by 2u,v/2 preserves a single term. Orthogonality is the extra structure that makes the SVD terms useful for approximation.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>3. Remove terms and measure what you lost</h2>
+      <p>Let A=diag(5,2). Keep the strongest one of its two SVD terms. How large is the worst absolute error on a unit input, and how large is the summed squared error across all entries?</p>
+      <div id="approx-q"></div>
+      <div id="approx-a" hidden>
+        <p>The approximant is diag(5,0). Its error diag(0,2) has operator norm 2 and squared Frobenius norm 4. The <strong>operator norm</strong> measures the worst output error over unit inputs. The <strong>Frobenius norm</strong> squares every entry, adds those squares, and takes a square root.</p>
+        <p class="formula math">Aₖ = Σᵢ≤ₖ σᵢuᵢvᵢᵀ.<br>‖A−Aₖ‖₂ = σₖ₊₁. ‖A−Aₖ‖²_F = Σᵢ&gt;ₖ σᵢ².</p>
+        <details><summary>Why no rank-k map beats these errors</summary>
+          <p><strong>Worst-case error.</strong> If B has rank at most k, its restriction to span(v₁,…,vₖ₊₁) has a nonzero null vector. Choose a unit vector z there with Bz=0. Then ‖(A−B)z‖=‖Az‖≥σₖ₊₁. The SVD truncation meets this lower bound because the largest surviving error gain is σₖ₊₁.</p>
+          <p><strong>Summed squared error.</strong> Let W be the image of B and P the orthogonal projector onto W. Each column of B lies in W. The closest such column to the corresponding column of A is its projection, so ‖A−B‖²_F≥‖A−PA‖²_F. The energy captured by PA is Σ σᵢ²‖Puᵢ‖². By the PCA argument, the factors lie in [0,1] and across a full output basis sum to rank(P)≤k. Allocate these k units to the largest σᵢ². The leading output subspace gives PA=Aₖ, which attains the bound.</p>
+          <p>This proves the spectral and Frobenius cases of the <strong>Eckart–Young–Mirsky theorem</strong>. Ties at a cutoff can permit more than one optimal approximation. Mirsky's more general result extends the optimality of truncation to unitarily invariant norms.</p>
+        </details>
+        <div class="controls"><label>Spectrum <select id="decay"><option value="fast">Fast decay</option><option value="slow">Slow decay</option></select></label></div>
+        <label for="keep-rank">Number of terms kept <output id="keep-value"></output></label>
+        <input id="keep-rank" type="range" min="0" max="5" value="1" step="1">
+        <figure class="plot"><canvas id="decay-plot" width="490" height="280" role="img" aria-label="Singular values ordered by size and marked as retained or discarded"></canvas>
+          <figcaption>Green bars are retained and orange bars are discarded. The bars show σ, so the squared-error calculation uses their squares.</figcaption></figure>
+        <p class="formula readout" id="decay-readout" role="status"></p>
+        <p>Both spectra have exact rank five. Pick a 95% retained-energy threshold and move the slider. A useful approximation rank depends on the tolerance and on the task. One related measure, stable rank, is ‖A‖²_F/‖A‖²₂. It can be noninteger and reports how much energy exists relative to the strongest direction.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>4. A small update can change which component matters</h2>
+      <p>Start at A=diag(3,2.8). Add δe₂e₂ᵀ. This is a rank-one update when δ≠0. At what value of δ do the first two singular directions tie?</p>
+      <div id="update-q"></div>
+      <div id="update-a" hidden>
+        <p>They tie at δ=0.2. Beyond that, the second axis becomes the strongest. The change in the map has operator norm |δ|, yet it can swap the leading direction because the original gap was only 0.2.</p>
+        <label for="update-delta">Update δ <output id="delta-value"></output></label>
+        <input id="update-delta" type="range" min="0" max=".6" step=".02" value=".14">
+        <p class="formula readout" id="update-readout" role="status"></p>
+        <p>One centered observation adds an outer product to a scatter matrix, with centering and divisor handled separately. Matrix compression stores k singular components instead of all entries. LoRA learns a low-rank weight <em>update</em> BC while the original matrix stays fixed. For a square 128×128 layer and r=4, its two factors use 1024 parameters instead of 16384 for an unrestricted update, ignoring any other model parameters. The adapted matrix itself can still be full rank.</p>
+        <p>In a learned representation, dropping a small singular term reduces one output direction’s contribution. The right tolerance comes from what the system needs to predict or reconstruct. Recall the low-variance label direction from Session 4.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>Check the method on new examples</h2>
+      <div id="assessment"></div>
+      <label for="reflection">Use one example to explain the difference between exact rank, a good rank-one approximation, and learning a rank-one update.</label>
+      <textarea id="reflection" rows="3"></textarea>
+      <p class="muted">Your attempts and notes stay in this browser.</p>
+      <button id="save-summary" class="secondary" type="button">Download my notes</button>
+      <p class="muted"><a href="https://www2.math.upenn.edu/~ghrist/preprints/LAEF.pdf#page=239">Eckart–Young–Mirsky in Linear Algebra: Essence &amp; Form</a> · <a href="https://arxiv.org/abs/2106.09685">The original LoRA paper</a></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="matrix-lab/week.mjs"></script>
+</body>
+</html>

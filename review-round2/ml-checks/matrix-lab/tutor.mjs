@@ -1,4 +1,4 @@
-export function mountTutor(session, spec) {
+export function mountTutor(session, spec, displaySession = session) {
   const storageKey = 'aleph:matrix-geometry:v1:'+session;
   const $ = id => document.getElementById(id);
   const starter = {diagnostic:[],guided:{},assessment:[],notes:''};
@@ -157,7 +157,7 @@ export function mountTutor(session, spec) {
   reflection.value = state.notes;
   reflection.addEventListener('input',()=>{state.notes=reflection.value;save();});
   $('save-summary').addEventListener('click',()=>{
-    const lines = ['Matrix Geometry · Session '+session];
+    const lines = ['Matrix Geometry · Session '+displaySession];
     for (const group of ['diagnostic','assessment']) {
       lines.push('', group === 'diagnostic'?'Starting checks':'Independent checks');
       for (const [index,answer] of state[group].entries()) {
@@ -176,7 +176,7 @@ export function mountTutor(session, spec) {
     const url = URL.createObjectURL(new Blob([lines.join('\n')+'\n'],{type:'text/plain;charset=utf-8'}));
     const link = node('a');
     link.href = url;
-    link.download = 'matrix-geometry-session-'+session+'-notes.txt';
+    link.download = 'matrix-geometry-session-'+displaySession+'-notes.txt';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   });

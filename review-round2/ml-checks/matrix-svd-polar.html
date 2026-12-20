@@ -10,10 +10,10 @@
 <body data-matrix-session="2">
 <main>
   <header class="page-header">
-    <a href="/">Aleph</a> · <a href="matrix-quadratic-forms.html">Session 1</a>
+    <a href="/">Aleph</a> · <a href="matrix-geometry-week.html">All six sessions</a>
     <h1>Which directions survive the trip?</h1>
-    <p class="intro">Take the same shear and measure the length of its output. Follow that measurement to two sets of orthogonal axes, then decide what stays unchanged when you move the coordinate axes.</p>
-    <p class="muted">Matrix Geometry · Session 2 of 2 · About 65 minutes</p>
+    <p class="intro">Take the same shear and measure the length of its output. Follow that measurement to two sets of orthogonal axes, then use those axes to fit a target for a rectangular matrix.</p>
+    <p class="muted">Matrix Geometry · Session 5 of 6 · About 65 minutes</p>
   </header>
 
   <section class="lab" aria-labelledby="diagnostic-title">
@@ -47,7 +47,7 @@
 
     <section class="lab" id="svd">
       <h2>2. Derive two sets of axes from one</h2>
-      <p>G is symmetric and positive semidefinite because xᵀGx=‖Ax‖². Take an orthonormal eigenbasis vᵢ of G. If Gvᵢ = σᵢ²vᵢ with σᵢ ≥ 0, the length of Avᵢ is σᵢ. For σᵢ &gt; 0, define uᵢ = Avᵢ/σᵢ.</p>
+      <p>G is symmetric and positive semidefinite because xᵀGx=‖Ax‖². To find the longest image of any unit input, maximize vᵀGv. By the Rayleigh quotient, a leading unit eigenvector maximizes it. Repeat on orthogonal complements to get an orthonormal eigenbasis vᵢ of G. If Gvᵢ = σᵢ²vᵢ with σᵢ ≥ 0, the length of Avᵢ is σᵢ. For σᵢ &gt; 0, define uᵢ = Avᵢ/σᵢ.</p>
       <div id="svd-prompt"></div>
       <div id="svd-result" hidden>
         <p class="formula math">(Avᵢ)ᵀ(Avⱼ) = vᵢᵀGvⱼ = σⱼ² vᵢᵀvⱼ.<br>So for positive singular values, the uᵢ form orthonormal output directions.</p>
@@ -104,41 +104,38 @@
       </div>
     </section>
 
-    <section class="lab" id="invariants">
-      <h2>4. Which numbers survive a coordinate change?</h2>
-      <p>Let x = Py describe an old vector using new coordinates y. A linear operator sends Py to APy, so its output in new coordinates is P⁻¹APy. A scalar quadratic form evaluates to (Py)ᵀA(Py), so it uses PᵀAP. When do those two rules agree for every A?</p>
-      <div id="invariance-prompt"></div>
-      <div id="invariance-result" hidden>
-        <p>When P is orthogonal, P⁻¹ = Pᵀ. Under arbitrary similarity, the same operator has the same eigenvalues because det(λI−P⁻¹AP) = det(P⁻¹(λI−A)P). Euclidean singular values use lengths on both sides. An orthonormal change of the input or output frame preserves those lengths. With a skew basis, use the metric PᵀP to measure the original Euclidean lengths.</p>
-        <div class="table-wrap">
-          <table class="matrix-table">
-            <caption>Guarantees for real matrices under each rule. Signature means the counts of positive, negative and zero eigenvalues of the symmetric part.</caption>
-            <thead><tr><th scope="col">Rule</th><th scope="col">λ(A)</th><th scope="col">σ(A)</th><th scope="col">Rank</th><th scope="col">λ(S)</th><th scope="col">Signature</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">General similarity P⁻¹AP</th><td>Yes</td><td>Can change</td><td>Yes</td><td>Can change</td><td>Can change</td></tr>
-              <tr><th scope="row">Orthogonal similarity QᵀAQ</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-              <tr><th scope="row">Independent orthogonal UᵀAV</th><td>Can change</td><td>Yes</td><td>Yes</td><td>Can change</td><td>Can change</td></tr>
-              <tr><th scope="row">Congruence PᵀAP</th><td>Can change</td><td>Can change</td><td>Yes</td><td>Can change</td><td>Yes</td></tr>
-              <tr><th scope="row">Transpose Aᵀ</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Try these rules on the original shear. General similarity uses P = diag(1,2), so the new shear coefficient is 4. The operator spectrum stays (1,1), and the symmetric part changes from (2,0) to (3,−1). For an even simpler independent-frame counterexample, start with I and rotate only the output frame by 90°. The new matrix has eigenvalues ±i and a zero symmetric part, with both singular values still one.</p>
-        <label>Apply to the original shear
-          <select id="transform-rule">
-            <option value="similarity">General similarity</option><option value="orthogonal">Orthogonal similarity</option><option value="independent">Independent orthogonal frames</option><option value="congruence">Congruence</option><option value="transpose">Transpose</option>
-          </select>
-        </label>
-        <p class="formula readout" id="transform-result" role="status"></p>
-        <details><summary>Derive the other guarantees</summary>
-          <p>Multiplying by invertible factors preserves rank. If B = UᵀAV with U,V orthogonal, BᵀB = VᵀAᵀAV has the same eigenvalues as G. In the special case U=V=Q, sym(B) = QᵀSQ and its eigenvalues agree. Transposition preserves the characteristic polynomial, swaps U and V in the SVD, and leaves S unchanged.</p>
-          <p>Under congruence, sym(PᵀAP) = PᵀSP. The maximal dimension of a subspace where xᵀSx is strictly positive is the number of positive eigenvalues. To see why, take the span of positive eigenvectors. Any larger subspace must meet the span of zero and negative eigenvectors. The same argument applies to negative directions. An invertible P bijects these subspaces and preserves their dimensions. It also preserves nullity. This is <strong>Sylvester’s law of inertia</strong>. The signs survive even when the values change, as with S=I and P=diag(1,2), where the eigenvalues become 1 and 4.</p>
-        </details>
+    <section class="lab" id="rectangular">
+      <h2>4. Compute a rectangular SVD and solve a least-squares problem</h2>
+      <p>Use the three-by-two matrix B=[2,2;1,−1;2,2]. Its columns are (2,1,2)ᵀ and (2,−1,2)ᵀ. Dot them to form BᵀB. Which two input directions should you try first?</p>
+      <div id="rectangular-prompt"></div>
+      <div id="rectangular-result" hidden>
+        <p>Both columns have squared norm 9 and their dot product is 7. The Gram matrix [9,7;7,9] sends (1,1) to 16(1,1) and (1,−1) to 2(1,−1). Normalize these directions to get v₁=(1,1)/√2 and v₂=(1,−1)/√2. The two gains are σ₁=4, σ₂=√2.</p>
+        <p class="formula math">u₁=Bv₁/4=(1,0,1)/√2.<br>u₂=Bv₂/√2=(0,1,0).<br>u₀=(1,0,−1)/√2 completes the output basis.</p>
+        <p>Multiplying BᵀB by vᵢ and then by B shows that BBᵀuᵢ=σᵢ²uᵢ for each nonzero gain. BBᵀ has spectrum (16,2,0). The four fundamental subspaces can be read from the frames. The active right directions span the row space. Unused right directions span ker(B), which is zero here. The active left directions span col(B). The unused u₀ spans ker(Bᵀ) and is perpendicular to the image.</p>
+        <p>To fit a target y by Bx, take its coordinates uᵢᵀy along the image, divide by σᵢ and return those coordinates along vᵢ. This is B⁺y=Σᵢ vᵢ(uᵢᵀy)/σᵢ, summing over positive gains. It solves least squares because the fitted output is the orthogonal projection of y onto col(B). If B has a nontrivial null space, the formula puts zero there, choosing the minimum-norm fit.</p>
+        <p>For y=(4,3,2), the fit is x=(9/4,−3/4), Bx=(3,3,3), and the residual (1,0,−1) points along u₀. Change the first target coordinate to move energy between u₁ and u₀.</p>
+        <label for="target-first">First target coordinate <output id="target-first-value"></output></label>
+        <input id="target-first" type="range" min="0" max="8" step=".25" value="4">
+        <p class="formula readout" id="rectangular-readout" role="status"></p>
+      </div>
+    </section>
+
+    <section class="lab" id="condition">
+      <h2>5. Compare a weak direction with a missing one</h2>
+      <p>Suppose C=diag(3,ε). A measurement error of 0.1 falls entirely in the second output coordinate. If you invert the map at ε=0.01, how far off is the recovered coordinate?</p>
+      <div id="condition-prompt"></div>
+      <div id="condition-result" hidden>
+        <p>The recovered coordinate has an error of 0.1/0.01=10. The 2-norm condition number of an invertible C is σ_max/σ_min, here 300. It describes how unequal the gains are. At ε=0, the map has exact rank one, the inverse is unavailable, and the pseudoinverse chooses zero in the unseen input direction. For a small positive ε it uses 1/ε, which may be too noisy. Dropping that direction trades reconstruction detail for stability.</p>
+        <label for="epsilon">Weak singular value ε <output id="epsilon-value"></output></label>
+        <input id="epsilon" type="range" min="0" max="1" step=".01" value=".01">
+        <p class="formula readout" id="condition-readout" role="status"></p>
+        <h3>Recover exactly the PCA calculation</h3>
+        <p>From Session 4, use the four centered rows (2,2), (−2,−2), (1,−1), and (−1,1). Their covariance XᵀX/4 has eigenvalues 4 and 1 and right directions (1,±1)/√2. Therefore the singular values of X are 4 and 2. In general, covariance eigenvalues are σᵢ²/n with the divisor n (or σᵢ²/(n−1) with the sample covariance convention). PCA scores are the columns of XV=UΣ. Keeping the first score and reconstructing is exactly the rank-one SVD of the centered data matrix. Session 6 proves why that truncation also solves a matrix approximation problem.</p>
       </div>
     </section>
 
     <section class="lab" id="transfer">
-      <h2>5. Choose the matrix for the ML question</h2>
+      <h2>6. Choose the matrix for the ML question</h2>
       <div id="assessment"></div>
       <div class="grid-two">
         <article>
@@ -164,7 +161,8 @@
       <details><summary>Further reading</summary>
         <p><a href="https://math.mit.edu/~gs/linearalgebra/ila5/lafe_Matrix.pdf">Gilbert Strang’s matrix factorizations</a> · <a href="https://perso.ens-lyon.fr/ghys/articles/signaturesalgtopdyn.pdf">Ghys and Ranicki on signature and inertia</a> · <a href="https://web.stanford.edu/class/cs246/slides/06-dim_red.pdf">Stanford notes on PCA and SVD</a></p>
       </details>
-      <p><a href="/linear-algebra-review/information/day-12.html">Continue toward PCA in the Linear Algebra review</a></p>
+      <p><a href="matrix-low-rank.html">Continue to Session 6 · Rank-One Maps and Low-Rank Approximation</a></p>
+      <p><a href="/linear-algebra-review/information/day-12.html">Revisit PCA in the Linear Algebra review</a></p>
     </section>
   </div>
 </main>

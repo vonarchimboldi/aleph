@@ -3,6 +3,7 @@ import {I, J, add, apply, compareTransform, gram, length, operatorSpectrum, rota
 import {actionPlot, quadPlot, rotationPlot, stretchPlot} from './plots.mjs';
 import {sessions} from './prompts.mjs';
 import {mountTutor} from './tutor.mjs';
+import {rectangularFit} from './week-model.mjs';
 
 const $ = id => document.getElementById(id);
 const text = (id, value) => { $(id).textContent = value; };
@@ -48,6 +49,17 @@ function firstSession() {
   }
   $('form').addEventListener('change',drawForm);
   slider('form-angle',drawForm);
+
+  function compare() {
+    const B = compareTransform(A,$('transform-rule').value);
+    const s = symmetricSpectrum(symmetric(B)).values;
+    const singular = singularGeometry(B).sigma;
+    text('transform-result','B = '+matrix(B)+'. λ(B) = '+operatorLabel(B)+'. σ(B) = '+pair(singular)+
+      '. Rank '+singular.filter(value=>value>1e-8).length+'. Symmetric eigenvalues '+pair(s)+
+      '. Signature '+pair(signature(s))+'.');
+  }
+  $('transform-rule').addEventListener('change',compare);
+  compare();
 }
 function secondSession() {
   const matrices = {shear:A, rotation:J, diagonal:[[2,0],[0,-1]], 'rank-one':[[0,1],[0,0]]};
@@ -82,19 +94,24 @@ function secondSession() {
   $('with-turn').addEventListener('click',()=>drawPolar('full'));
   drawPolar('stretch');
 
-  function compare() {
-    const B = compareTransform(A,$('transform-rule').value);
-    const s = symmetricSpectrum(symmetric(B)).values;
-    const singular = singularGeometry(B).sigma;
-    text('transform-result','B = '+matrix(B)+'. λ(B) = '+operatorLabel(B)+'. σ(B) = '+pair(singular)+
-      '. Rank '+singular.filter(value=>value>1e-8).length+'. Symmetric eigenvalues '+pair(s)+
-      '. Signature '+pair(signature(s))+'.');
-  }
-  $('transform-rule').addEventListener('change',compare);
-  compare();
+  slider('target-first',()=>{
+    const first=Number($('target-first').value);
+    const y=[first,3,2];
+    const {estimate,fitted,residual}=rectangularFit(y);
+    text('target-first-value',format(first));
+    text('rectangular-readout','Target '+pair(y)+' · Fitted coefficients '+pair(estimate)+
+      ' · Fitted output '+pair(fitted)+' · Residual '+pair(residual)+'.');
+  });
+  slider('epsilon',()=>{
+    const epsilon=Number($('epsilon').value);
+    text('epsilon-value',format(epsilon));
+    text('condition-readout',epsilon===0?
+      'Rank 1. The second direction is erased. Pseudoinverse reconstruction sets its input coordinate to zero.':
+      'Rank 2 · Condition number '+format(3/epsilon)+' · Reconstructed error from observation noise 0.1: '+format(.1/epsilon)+'.');
+  });
 }
 
 const session = Number(document.body.dataset.matrixSession);
-mountTutor(session,sessions[session]);
+mountTutor(session,sessions[session],session===1?2:5);
 if (session === 1) firstSession();
 else secondSession();

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matrix Geometry 4 · PCA · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="matrix-lab/lesson.css">
+</head>
+<body data-week-session="4">
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="matrix-geometry-week.html">All six sessions</a>
+    <h1>Which one number should each point keep?</h1>
+    <p class="intro">You can store just one real number per point. The reconstruction must lie on one common line. Choose the line twice, once by what it keeps and once by what it loses.</p>
+    <p class="muted">Matrix Geometry · Session 4 of 6 · About 65 minutes</p>
+  </header>
+  <section class="lab">
+    <h2>Warm-up · Three short predictions</h2>
+    <p>Try each without notes. Explanations appear after all three.</p>
+    <div id="diagnostic"></div>
+  </section>
+  <div id="teaching" hidden>
+    <section class="lab">
+      <h2>1. Choose the axis with the largest spread of scores</h2>
+      <p>Use the four centered points (2,2), (−2,−2), (1,−1), and (−1,1). Each costs one stored coordinate wᵀx, where w must be a unit vector. What line gives the most spread among those stored numbers?</p>
+      <div id="variance-q"></div>
+      <div id="variance-a" hidden>
+        <p>Use C=XᵀX/n with n=4 and points as rows. Both coordinate variances equal (4+4+1+1)/4=2.5. The covariance equals (4+4−1−1)/4=1.5. Thus C=[2.5,1.5;1.5,2.5]. The sum axis w₊=(1,1)/√2 has variance 4, while the difference axis w₋=(1,−1)/√2 has variance 1.</p>
+        <p class="formula math">Mean squared score = (1/n) Σᵢ (wᵀxᵢ)² = wᵀCw.<br>Maximize wᵀCw subject to wᵀw=1.</p>
+        <p>The Rayleigh quotient from Session 2 achieves its maximum at the largest covariance eigenvalue. If you choose a second axis, require it to be perpendicular to the first and maximize the remaining variance there. For more dimensions, the leading k orthonormal eigenvectors do this jointly.</p>
+        <p>The coefficient vector w₊ is a <strong>principal direction</strong>. The four first-component <strong>scores</strong> are 2√2, −2√2, 0, 0. Loadings often means the variable coefficients in w. Some software instead uses w multiplied by √λ, with further scaling if reporting correlations with raw features. State which convention you use.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>2. Derive the same line by reconstructing the data</h2>
+      <p>For a fixed unit line vector w, use one score t to reconstruct x as tw. Find t by minimizing ‖x−tw‖². What choice makes the residual perpendicular to the line?</p>
+      <div id="error-q"></div>
+      <div id="error-a" hidden>
+        <p>Expand ‖x−tw‖²=‖x‖²−2t wᵀx+t². Completing the square gives minimum at t=wᵀx. Then the reconstruction is wwᵀx, and the residual is (I−wwᵀ)x.</p>
+        <p class="formula math">Mean squared error = (1/n)Σᵢ‖xᵢ−wwᵀxᵢ‖² = tr(C)−wᵀCw.</p>
+        <p>This follows from Pythagoras on every point. Total centered energy tr(C) is fixed. Reducing average squared error therefore maximizes captured variance. For the four points, the leading axis reconstructs the first two exactly and sends the second pair to zero. Each omitted point contributes squared error 2, so the average is 1. Captured variance is 4 and the explained-variance fraction is 4/(4+1)=80%.</p>
+        <p>For an orthogonal projection P of rank k, write captured variance as Σ λᵢ‖Pqᵢ‖². Each factor is between zero and one, and the factors sum to k. Assign those k units to the largest eigenvalues. The complementary sum is the optimal squared reconstruction error. If the cutoff eigenvalue ties, multiple subspaces can achieve the same value.</p>
+        <div class="controls"><label>Data <select id="pca-data"><option value="exact">Four points</option><option value="units">First feature ×4</option><option value="redundant">Duplicate features</option><option value="classes">Two classes with noise</option></select></label>
+          <label><input id="standardized" type="checkbox"> Standardize features</label></div>
+        <label for="pca-angle">Line angle <output id="pca-angle-value"></output></label>
+        <input id="pca-angle" type="range" min="0" max="180" step=".5" value="0">
+        <button type="button" class="secondary" id="pca-best">Set line to the first principal direction</button>
+        <figure class="plot"><canvas id="pca-plot" width="490" height="390" role="img" aria-label="Data projected onto a rotating line, showing reconstruction residuals"></canvas>
+          <figcaption>Dashed segments go from observed points to reconstructed points. On the last dataset color indicates the class and the green line still follows the selected direction.</figcaption></figure>
+        <p class="formula readout" id="pca-readout" role="status"></p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>3. Change a unit or add a redundant feature</h2>
+      <p>Now measure the first coordinate in units four times smaller, making its numerical values four times bigger. Predict how the first principal direction moves for covariance PCA. What changes when we standardize each feature?</p>
+      <div id="scale-q"></div>
+      <div id="scale-a" hidden>
+        <p>The covariance becomes [40,6;6,2.5]. Its leading direction is nearly horizontal. Covariance PCA uses those units when comparing variances and squared errors. If both variances are positive, standardizing means subtracting each feature’s mean and dividing by its standard deviation. Running PCA on those standardized coordinates uses the correlation matrix.</p>
+        <p>Here the correlations before and after the unit change are both +0.6, so their standardized leading axes agree. This is a choice of metric. Use covariance PCA when the original scales express meaningful costs. Use correlation PCA when equal weight per feature is a better starting point. A feature of zero variance has no defined correlation with the others and can be omitted before standardization.</p>
+        <p>In the duplicate-feature example, every centered point lies on the diagonal line. The other eigenvalue is zero. The leading component reconstructs the data exactly because the second measurement supplied no new direction.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>4. Save variation and lose the label</h2>
+      <p>Switch to the two-class dataset. The label determines whether Y sits near +0.8 or −0.8. X has much more spread and was generated independently of the label. Which direction is best for reconstruction, and which is useful for classification?</p>
+      <div id="target-q"></div>
+      <div id="target-a" hidden>
+        <p>The horizontal axis is useful for reconstruction because it accounts for most squared error. The vertical axis carries the label signal. Finite-sample covariance can tilt the PCA axis slightly. Its objective still makes no use of labels.</p>
+        <p>For a train-and-test pipeline, estimate the mean, scaling and PCA directions on training data. Reuse them on new data. To reconstruct a point, project its centered coordinates with P, then restore the fitted mean. On standardized data, also multiply back by the training standard deviations before adding that mean.</p>
+        <p>The next session will compute the same axes from the centered data matrix directly. Instead of introducing a new objective, it will factor the matrix whose columns generated the covariance in the first place.</p>
+      </div>
+    </section>
+    <section class="lab">
+      <h2>Check the method on new examples</h2>
+      <div id="assessment"></div>
+      <label for="reflection">Which dataset made correlation PCA or supervised feature selection more appropriate? Give an objective for your choice.</label>
+      <textarea id="reflection" rows="3"></textarea>
+      <p class="muted">Your attempts and notes stay in this browser.</p>
+      <button id="save-summary" class="secondary" type="button">Download my notes</button>
+      <p><a href="matrix-svd-polar.html">Continue to Session 5 · Singular Value Decomposition</a></p>
+      <p class="muted"><a href="https://web.stanford.edu/class/cs246/slides/06-dim_red.pdf">Stanford notes on dimensionality reduction, PCA and SVD</a></p>
+    </section>
+  </div>
+</main>
+<script type="module" src="matrix-lab/week.mjs"></script>
+</body>
+</html>
