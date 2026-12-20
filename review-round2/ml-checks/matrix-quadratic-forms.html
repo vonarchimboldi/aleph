@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matrix Geometry 1 · Quadratic Forms · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="matrix-lab/lesson.css">
+</head>
+<body data-matrix-session="1">
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="matrix-svd-polar.html">Session 2</a>
+    <h1>What does a matrix do along an arrow?</h1>
+    <p class="intro">A shear pushes an arrow sideways. An energy measurement asks how much the push points along the original arrow. Start with that difference and build up to quadratic forms.</p>
+    <p class="muted">Matrix Geometry · Session 1 of 2 · About 55 minutes</p>
+  </header>
+
+  <section class="lab" aria-labelledby="diagnostic-title">
+    <h2 id="diagnostic-title">Warm-up · Three short predictions</h2>
+    <p>Try each without notes. You’ll see the explanations after all three.</p>
+    <div id="diagnostic"></div>
+  </section>
+
+  <div id="teaching" hidden>
+    <section class="lab" id="split">
+      <h2>1. Separate two contributions to the same push</h2>
+      <p>Keep one matrix on paper for both sessions. Let <strong>A = [1, 2; 0, 1]</strong>. A semicolon separates the rows. It maps (a,b) to (a+2b,b). Now transpose it. What happens to the two off-diagonal entries if you average A and Aᵀ?</p>
+      <div id="split-prompt"></div>
+      <div id="split-result" hidden>
+        <p class="formula math">S = (A + Aᵀ)/2 = [1, 1; 1, 1]<br>K = (A − Aᵀ)/2 = [0, 1; −1, 0]<br>A = S + K.</p>
+        <p>The transpose preserves <strong>symmetric</strong> S and flips the sign of <strong>skew-symmetric</strong> K. For any real square A, adding and subtracting Aᵀ always give matrices with those properties. To prove uniqueness, suppose A = S′ + K′ with S′ᵀ = S′ and K′ᵀ = −K′. Then Aᵀ = S′ − K′. Adding forces S′ = (A + Aᵀ)/2. Subtracting forces K′ = (A − Aᵀ)/2.</p>
+        <p class="formula math">For x = e₂, Sx = (1,1), Kx = (1,0), and Ax = (2,1). Sum the two vectors before interpreting the result.</p>
+        <p>Turn the input arrow. The orange arrow starts at the tip of Sx because the two outputs add. The number xᵀAx is the signed component of Ax along the unit arrow x.</p>
+        <label for="action-angle">Input direction <output id="action-angle-value"></output></label>
+        <input type="range" id="action-angle" min="0" max="360" value="90">
+        <figure class="plot">
+          <canvas id="action-plot" width="460" height="390" role="img" aria-label="The input vector and its image, split into symmetric and skew contributions"></canvas>
+          <figcaption><span class="plot-a legend-weight">Sx</span> in green, <span class="plot-b legend-weight">+Kx</span> in orange, <span class="plot-c legend-weight">Ax</span> in purple. The dashed segment follows the input direction.</figcaption>
+        </figure>
+        <p class="formula readout math" id="action-numbers" role="status"></p>
+      </div>
+    </section>
+
+    <section class="lab" id="turn">
+      <h2>2. Test the difference between a velocity and a finished turn</h2>
+      <p>A real skew-symmetric matrix satisfies Kᵀ = −K. The real number xᵀKx equals its own transpose, which is xᵀKᵀx = −xᵀKx. So xᵀKx = 0. For a nonzero input, Kx has zero component along x.</p>
+      <p>Use the specific matrix J = [0, −1; 1, 0]. Start at x = (1,0). Treat Jx = (0,1) as the velocity of a moving point. A first step of size t sends x to x + tJx. Predict what happens to its length.</p>
+      <div id="turn-prompt"></div>
+      <div id="turn-result" hidden>
+        <p>The two terms are perpendicular, so ‖x + tJx‖² = 1 + t². One finite tangent step gets longer. The length has zero first derivative at t = 0, so the error begins at order t².</p>
+        <p>Now use the velocity at every instant, ẋ(t) = Jx(t). The derivative of ‖x(t)‖² is 2x(t)ᵀJx(t) = 0. Since J² = −I, the even and odd terms of the exponential series yield <strong>exp(tJ) = cos(t) I + sin(t) J</strong>. This is the finite rotation by t radians. J itself also happens to be the finite quarter turn. A general 2×2 skew matrix kJ rotates a nonzero vector by a quarter turn and scales its length by |k| when k ≠ 0.</p>
+        <label for="time">Step size t <output id="time-value"></output></label>
+        <input type="range" id="time" min="0" max="1.2" value="0.8" step="0.05">
+        <figure class="plot">
+          <canvas id="rotation-plot" width="460" height="340" role="img" aria-label="A tangent step and a circular rotation starting at the same unit vector"></canvas>
+          <figcaption><span class="plot-b legend-weight">One tangent step</span> and <span class="plot-a legend-weight">the exact rotation</span> start at x = (1,0). The dashed curve is the unit circle.</figcaption>
+        </figure>
+        <p class="formula readout math" id="rotation-numbers" role="status"></p>
+        <details><summary>Connect the split to any velocity field ẋ = Ax</summary>
+          <p>Substitute A = S + K to get d‖x‖²/dt = 2xᵀSx. This is an instantaneous statement. For a finite step x ↦ Ax, squared output length is xᵀAᵀAx. In the shear example S and K do not commute, so exp(t(S+K)) generally differs from exp(tS) exp(tK).</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="lab" id="quadratic">
+      <h2>3. Keep only the along-arrow reading</h2>
+      <p>Compare the entire push Ax with the scalar <strong>q(x) = xᵀAx</strong>. For nonzero x, q(x)/‖x‖ is the signed length of the projection of Ax onto x. What is q(e₂) for the shear?</p>
+      <div id="quad-prompt"></div>
+      <div id="quad-result" hidden>
+        <p>Since xᵀKx = 0, q(x) = xᵀSx. For x = (a,b), the shear gives a² + 2ab + b². The same scalar comes from Aᵀ or S, even though they usually give different arrows.</p>
+        <p>Every homogeneous real quadratic in two variables has the form αa² + βab + γb². Its unique symmetric matrix is <strong>[α, β/2; β/2, γ]</strong>. Evaluating at e₁ and e₂ gives the diagonal. Evaluating at e₁ + e₂ and subtracting those two values gives twice the off-diagonal. This also recovers the pairwise entries in higher dimensions.</p>
+        <p>With S = I, q(x) is squared Euclidean length. More generally, use q(x−y) to measure separation. A positive definite S factors as S = BᵀB with B invertible. This makes √q(x−y) = ‖B(x−y)‖ a distance. Positive semidefinite S can assign distance zero to different points. An indefinite form can take negative values, so it cannot define a squared distance.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="spectral">
+      <h2>4. Find the easiest and hardest directions</h2>
+      <p>For the shear S = [1,1;1,1]. Its unit eigenvectors are q₊ = (1,1)/√2 and q₋ = (1,−1)/√2, with eigenvalues 2 and 0. Write S as <strong>2q₊q₊ᵀ + 0q₋q₋ᵀ</strong>. The outer product qᵢqᵢᵀ projects onto axis i. It supplies the coordinate qᵢᵀx, which is squared when you take the dot product with x.</p>
+      <div id="spectral-prompt"></div>
+      <div id="spectral-result" hidden>
+        <p class="formula math">xᵀAx = xᵀSx = Σᵢ λᵢ(S)(qᵢᵀx)².<br>For x ≠ 0, xᵀSx / xᵀx = Σᵢ λᵢ(S)(qᵢᵀx)² / ‖x‖².</p>
+        <p>For real symmetric S, an orthonormal eigenbasis exists. The fractions in the second line sum to one. The <strong>Rayleigh quotient</strong> is a weighted average between the smallest and largest eigenvalues, and choosing the corresponding unit eigenvectors attains each endpoint. Repeated extreme eigenvalues give an entire eigenspace of extremizers.</p>
+        <div class="controls">
+          <label>Form
+            <select id="form"><option value="semi">Semidefinite · Shear’s form</option><option value="positive">Positive definite</option><option value="indefinite">Indefinite</option></select>
+          </label>
+        </div>
+        <label for="form-angle">Unit input direction <output id="form-angle-value"></output></label>
+        <input type="range" id="form-angle" min="0" max="360" value="45">
+        <figure class="plot">
+          <canvas id="form-plot" width="460" height="390" role="img" aria-label="Quadratic form contours and orthogonal principal directions"></canvas>
+          <figcaption>Green means q(x)=1. Orange means q(x)=−1. The dashed lines show principal axes. The dashed circle gives unit inputs.</figcaption>
+        </figure>
+        <p class="formula readout math" id="form-numbers" role="status"></p>
+        <p>Positive definite forms have elliptical positive level sets. This rank-one semidefinite example has parallel level lines and a whole zero-energy direction. Indefinite forms have both positive and negative contours and can have zero energy on lines that are outside the kernel.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="spectra">
+      <h2>5. Ask two questions of the same shear</h2>
+      <p>The shear A = [1,2;0,1] has eigenvalues 1 and 1. Solving (A−I)v = 0 leaves only the horizontal line. The first multiplication adds 2b to a. After n multiplications the vector is (a+2nb,b), so a nonzero vertical coordinate can produce unbounded growth.</p>
+      <div id="spectrum-prompt"></div>
+      <div id="spectrum-result" hidden>
+        <p>S has eigenvalues 2 and 0. Its orthogonal axes extremize xᵀAx on unit inputs. This is separate from A’s invariant horizontal line. For example, x = (1,−1)/√2 has xᵀAx = 0 and Ax = (−1,−1)/√2, of length 1. The along-arrow reading vanished while the arrow survived.</p>
+        <p>For a real symmetric map, its signed eigenvalues give the behavior on orthonormal axes. Magnitudes above one stretch, magnitudes below one compress, a zero kills the axis, and a negative flips the axis. In A = S + K the two effects add as vectors, so S’s eigenvalues alone do not give the finite stretching or the iterates of A.</p>
+        <p>A Hessian or covariance matrix is symmetric. Their quadratic forms answer along-direction questions such as curvature or variance. The next session asks the distinct question of how long the output arrow is.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="exit">
+      <h2>Check the idea on new matrices</h2>
+      <p>Try each from memory. Write the first line you would use before choosing an answer.</p>
+      <div id="assessment"></div>
+      <label for="reflection">What can q(x) miss about Ax? Give an example.</label>
+      <textarea id="reflection" rows="3"></textarea>
+      <p class="muted">Your first predictions, checks and notes stay in this browser.</p>
+      <button id="save-summary" class="secondary" type="button">Download my notes</button>
+      <details><summary>Further reading</summary>
+        <p><a href="https://math.mit.edu/classes/18.782/2013fa/LectureNotes9.pdf">MIT notes on quadratic forms and their symmetric matrices</a></p>
+      </details>
+      <p><a href="matrix-svd-polar.html">Continue to Session 2 · Singular Values, SVD and Polar Decomposition</a></p>
+    </section>
+  </div>
+</main>
+<noscript>Enable JavaScript to run the guided experiments.</noscript>
+<script type="module" src="matrix-lab/lesson.mjs"></script>
+</body>
+</html>

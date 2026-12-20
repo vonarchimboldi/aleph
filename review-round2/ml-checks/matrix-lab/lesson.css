@@ -1,0 +1,19 @@
+.matrix-table { min-width: 30rem; }
+.math { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.mathline { display: block; margin: .38rem 0; }
+.readout { margin: .65rem 0; }
+.plot { max-width: 36rem; margin-inline: auto; }
+.grid-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+.follow-up { color:#653d24; }
+.success { font-weight:650; }
+.skill-list dt { font-weight:650; }
+.skill-list dd { color:var(--muted); margin:0 0 .45rem; }
+textarea, input.probe-numerical { font: inherit; border-radius:6px; border:1px solid #8ba598; padding:.34rem; background:#fafcf8; color:var(--ink); }
+textarea { display:block; width:100%; resize:vertical; margin:.25rem 0; }
+legend { overflow-wrap:anywhere; }
+.hero-card { max-width: 44rem; margin-top: .8rem; }
+.legend-weight { font-weight:650; }
+.plot-a { color:#17685c; }
+.plot-b { color:#914219; }
+.plot-c { color:#4d3a78; }
+@media(max-width:700px) { .grid-two {grid-template-columns:1fr;} }

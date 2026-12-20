@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Matrix Geometry 2 · SVD and Polar Decomposition · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="matrix-lab/lesson.css">
+</head>
+<body data-matrix-session="2">
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="matrix-quadratic-forms.html">Session 1</a>
+    <h1>Which directions survive the trip?</h1>
+    <p class="intro">Take the same shear and measure the length of its output. Follow that measurement to two sets of orthogonal axes, then decide what stays unchanged when you move the coordinate axes.</p>
+    <p class="muted">Matrix Geometry · Session 2 of 2 · About 65 minutes</p>
+  </header>
+
+  <section class="lab" aria-labelledby="diagnostic-title">
+    <h2 id="diagnostic-title">Warm-up · Three short predictions</h2>
+    <p>Try each without notes. You’ll see the explanations after all three.</p>
+    <div id="diagnostic"></div>
+  </section>
+
+  <div id="teaching" hidden>
+    <section class="lab" id="three">
+      <h2>1. Measure output length with a new quadratic form</h2>
+      <p>For A = [1,2;0,1], the vertical unit arrow e₂ becomes (2,1). We already know that e₂ᵀAe₂ = 1. Which calculation measures how long the output actually is?</p>
+      <div id="length-prompt"></div>
+      <div id="length-result" hidden>
+        <p class="formula math">‖Ax‖² = (Ax)ᵀ(Ax) = xᵀ(AᵀA)x.<br>For the shear, G = AᵀA = [1, 2; 2, 5].</p>
+        <p>G is the <strong>Gram matrix</strong> of A’s columns. It records their pairwise dot products. Its diagonal gives the squared lengths of Ae₁ and Ae₂. The cross term records how those outputs interact. G determines every output length and every angle between two nonzero images because (Ax)ᵀ(Ay) = xᵀGy. Any orthogonal turn applied after A leaves G unchanged.</p>
+        <p>The two pieces of A interact in the length calculation. Expand <strong>G = (S−K)(S+K) = S²−K²+SK−KS</strong>. For our shear the last two terms combine to diag(−2,2). Adding that to S²−K² = [3,2;2,3] gives the actual G. Equivalently, ‖Sx+Kx‖² includes the cross term 2(Sx)ᵀ(Kx). The vectors Sx and Kx can point in related directions even though x and Kx are perpendicular.</p>
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <thead><tr><th scope="col">Read this object</th><th scope="col">To answer</th><th scope="col">Information absent from the spectrum alone</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">A</th><td>Which invariant lines (over ℝ or ℂ) scale by which λ? Where do iterates go?</td><td>Eigenvalues omit the eigenvectors and Jordan blocks. At λ=1 they miss the shear’s linear growth.</td></tr>
+              <tr><th scope="row">S=(A+Aᵀ)/2</th><td>What are the extreme along-arrow readings xᵀAx for unit inputs?</td><td>The spectrum omits which axes attain them. The whole S omits all skew action.</td></tr>
+              <tr><th scope="row">G=AᵀA</th><td>How large and small can ‖Ax‖² be for unit inputs? How many independent directions survive?</td><td>The spectrum omits the input axes. The whole G omits the orientation of outputs.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Compare with the quarter turn J = [0,−1;1,0]. Its operator eigenvalues are ±i (there are no real invariant lines), its S is zero and its G is I. It makes a nonzero length-preserving move even though every along-arrow reading is zero.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="svd">
+      <h2>2. Derive two sets of axes from one</h2>
+      <p>G is symmetric and positive semidefinite because xᵀGx=‖Ax‖². Take an orthonormal eigenbasis vᵢ of G. If Gvᵢ = σᵢ²vᵢ with σᵢ ≥ 0, the length of Avᵢ is σᵢ. For σᵢ &gt; 0, define uᵢ = Avᵢ/σᵢ.</p>
+      <div id="svd-prompt"></div>
+      <div id="svd-result" hidden>
+        <p class="formula math">(Avᵢ)ᵀ(Avⱼ) = vᵢᵀGvⱼ = σⱼ² vᵢᵀvⱼ.<br>So for positive singular values, the uᵢ form orthonormal output directions.</p>
+        <p>Every x is a sum of vᵢ coordinates. A sends those coordinates to the uᵢ directions, scaled by σᵢ. Thus <strong>A = Σᵢ σᵢuᵢvᵢᵀ = UΣVᵀ</strong>. The nonzero outer products give the whole map. When σᵢ = 0, Avᵢ = 0 and that term contributes nothing. A full SVD completes the bases arbitrarily in unused directions.</p>
+        <p>Compare this with <strong>Av=λv</strong>. The operator’s eigenvector stays on its own line and scales by λ again on the next application. A singular vector can land on a different line, so a second application generally does not multiply the first length by σ again. Singular values measure one-step changes in Euclidean length.</p>
+        <p>Use the selectors below. Start with the shear, then switch to the quarter turn and a signed diagonal map. Predict which values will change before switching. Move the input direction to find the largest and smallest output lengths.</p>
+        <div class="controls">
+          <label>Matrix
+            <select id="matrix"><option value="shear">Shear · [1,2;0,1]</option><option value="rotation">Quarter turn · [0,−1;1,0]</option><option value="diagonal">Reflection and stretch · [2,0;0,−1]</option><option value="rank-one">Rank one · [0,1;0,0]</option></select>
+          </label>
+        </div>
+        <label for="stretch-angle">Unit input direction <output id="stretch-angle-value"></output></label>
+        <input type="range" min="0" max="360" value="55" step=".5" id="stretch-angle">
+        <div class="table-wrap">
+          <table><thead><tr><th scope="col">λ(A)</th><th scope="col">λ(S)</th><th scope="col">λ(AᵀA)</th><th scope="col">Singular values</th></tr></thead><tbody id="three-spectra"></tbody></table>
+        </div>
+        <figure class="plot">
+          <canvas id="stretch-plot" width="460" height="395" role="img" aria-label="The image of the unit circle and the singular input and output directions"></canvas>
+          <figcaption>The dashed unit circle is the input. The solid ellipse, circle or line segment is its image. The purple arrow tracks the chosen input. The green and orange output axes come from v₊ and v₋.</figcaption>
+        </figure>
+        <p class="formula readout" id="stretch-numbers" role="status"></p>
+        <p>Positive singular values count the rank and indicate which independent directions survive. For a square matrix, any zero singular value implies noninvertibility. Inverting a small positive singular value amplifies errors in that output direction. Eigenvalues also detect invertibility of a square matrix. The rank-one toggle shows why counting its nonzero eigenvalues can miss surviving directions. Both eigenvalues are zero.</p>
+        <details><summary>What does stability mean in each description?</summary>
+          <p>For repeated application of a fixed finite matrix, eigenvalue moduli below one imply Aⁿ→0. A defective eigenvalue on the unit circle can produce polynomial growth, as the shear does. A nonnormal map can amplify a vector in one step even if all its eigenvalues lie within the unit circle. The largest σ is the maximal one-step amplification, and 1/σ_min is the maximal amplification of the inverse when the matrix is invertible.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="lab" id="complete">
+      <h2>3. Finish the shear calculation from start to finish</h2>
+      <p>Rebuild the result by hand. For G = [1,2;2,5], compute its trace and determinant. Then solve the quadratic for its two eigenvalues.</p>
+      <div id="exact-prompt"></div>
+      <div id="exact-result" hidden>
+        <p class="formula math">
+          <span class="mathline">A = [1,2;0,1], S = [1,1;1,1], K = [0,1;−1,0].</span>
+          <span class="mathline">A has λ=1 twice, with eigenspace span(e₁). Its power Aⁿ = [1,2n;0,1].</span>
+          <span class="mathline">q(a,b) = (a+b)². Its principal axes (1,1)/√2 and (1,−1)/√2 carry weights 2 and 0.</span>
+          <span class="mathline">For G, det(λI−G) = λ²−6λ+1. The roots 3 ± 2√2 are the squares of σ₊=√2+1 and σ₋=√2−1.</span>
+          <span class="mathline">Right unit vectors v₊=(cos 67.5°, sin 67.5°) and v₋=(−sin 67.5°, cos 67.5°). Left unit vectors uᵢ=Avᵢ/σᵢ, at angles 22.5° and 112.5° respectively.</span>
+        </p>
+        <p>To get v₊ without guessing an angle, use the first row of Gv₊ = (3+2√2)v₊. The ratio v₊,₂/v₊,₁ = 1+√2 = tan 67.5°. Take the perpendicular for v₋. Rebuild A as σ₊u₊v₊ᵀ + σ₋u₋v₋ᵀ. Dropping the second term discards one input direction and retains the strongest rank-one term.</p>
+        <h3>Pull the turn away from the stretch</h3>
+        <p>From A = UΣVᵀ insert VᵀV = I between U and Σ to get <strong>A = (UVᵀ)(VΣVᵀ) = RH</strong>. H stretches along the original v axes and is the positive semidefinite square root of G. R is orthogonal and carries vᵢ to uᵢ. For an invertible map R is forced to be AH⁻¹. In the singular case its action on the unused input space can be completed in more than one way.</p>
+        <p class="formula math">H = [1,1;1,3]/√2, R = [1,1;−1,1]/√2 for this shear.<br>Verify H² = G and RH = A. R is a clockwise turn by 45°.</p>
+        <div class="controls">
+          <button type="button" id="only-stretch" class="secondary" aria-pressed="true">Show H · Stretch</button>
+          <button type="button" id="with-turn" class="secondary" aria-pressed="false">Show RH · Stretch and turn</button>
+        </div>
+        <figure class="plot">
+          <canvas id="polar-plot" width="460" height="395" role="img" aria-label="The polar stretch before or after its final orthogonal turn"></canvas>
+          <figcaption id="polar-caption" aria-live="polite"></figcaption>
+        </figure>
+        <p>A real symmetric A has an orthonormal eigendecomposition using the same axes on both sides and signed eigenvalues. A general eigendecomposition uses an eigenbasis when one exists, and the shear has too few eigenvectors. SVD always supplies two orthonormal frames and nonnegative gains. Polar decomposition first describes the stretch in the original frame and then gives one rigid motion.</p>
+      </div>
+    </section>
+
+    <section class="lab" id="invariants">
+      <h2>4. Which numbers survive a coordinate change?</h2>
+      <p>Let x = Py describe an old vector using new coordinates y. A linear operator sends Py to APy, so its output in new coordinates is P⁻¹APy. A scalar quadratic form evaluates to (Py)ᵀA(Py), so it uses PᵀAP. When do those two rules agree for every A?</p>
+      <div id="invariance-prompt"></div>
+      <div id="invariance-result" hidden>
+        <p>When P is orthogonal, P⁻¹ = Pᵀ. Under arbitrary similarity, the same operator has the same eigenvalues because det(λI−P⁻¹AP) = det(P⁻¹(λI−A)P). Euclidean singular values use lengths on both sides. An orthonormal change of the input or output frame preserves those lengths. With a skew basis, use the metric PᵀP to measure the original Euclidean lengths.</p>
+        <div class="table-wrap">
+          <table class="matrix-table">
+            <caption>Guarantees for real matrices under each rule. Signature means the counts of positive, negative and zero eigenvalues of the symmetric part.</caption>
+            <thead><tr><th scope="col">Rule</th><th scope="col">λ(A)</th><th scope="col">σ(A)</th><th scope="col">Rank</th><th scope="col">λ(S)</th><th scope="col">Signature</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">General similarity P⁻¹AP</th><td>Yes</td><td>Can change</td><td>Yes</td><td>Can change</td><td>Can change</td></tr>
+              <tr><th scope="row">Orthogonal similarity QᵀAQ</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+              <tr><th scope="row">Independent orthogonal UᵀAV</th><td>Can change</td><td>Yes</td><td>Yes</td><td>Can change</td><td>Can change</td></tr>
+              <tr><th scope="row">Congruence PᵀAP</th><td>Can change</td><td>Can change</td><td>Yes</td><td>Can change</td><td>Yes</td></tr>
+              <tr><th scope="row">Transpose Aᵀ</th><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Try these rules on the original shear. General similarity uses P = diag(1,2), so the new shear coefficient is 4. The operator spectrum stays (1,1), and the symmetric part changes from (2,0) to (3,−1). For an even simpler independent-frame counterexample, start with I and rotate only the output frame by 90°. The new matrix has eigenvalues ±i and a zero symmetric part, with both singular values still one.</p>
+        <label>Apply to the original shear
+          <select id="transform-rule">
+            <option value="similarity">General similarity</option><option value="orthogonal">Orthogonal similarity</option><option value="independent">Independent orthogonal frames</option><option value="congruence">Congruence</option><option value="transpose">Transpose</option>
+          </select>
+        </label>
+        <p class="formula readout" id="transform-result" role="status"></p>
+        <details><summary>Derive the other guarantees</summary>
+          <p>Multiplying by invertible factors preserves rank. If B = UᵀAV with U,V orthogonal, BᵀB = VᵀAᵀAV has the same eigenvalues as G. In the special case U=V=Q, sym(B) = QᵀSQ and its eigenvalues agree. Transposition preserves the characteristic polynomial, swaps U and V in the SVD, and leaves S unchanged.</p>
+          <p>Under congruence, sym(PᵀAP) = PᵀSP. The maximal dimension of a subspace where xᵀSx is strictly positive is the number of positive eigenvalues. To see why, take the span of positive eigenvectors. Any larger subspace must meet the span of zero and negative eigenvectors. The same argument applies to negative directions. An invertible P bijects these subspaces and preserves their dimensions. It also preserves nullity. This is <strong>Sylvester’s law of inertia</strong>. The signs survive even when the values change, as with S=I and P=diag(1,2), where the eigenvalues become 1 and 4.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="lab" id="transfer">
+      <h2>5. Choose the matrix for the ML question</h2>
+      <div id="assessment"></div>
+      <div class="grid-two">
+        <article>
+          <h3>Covariance and PCA</h3>
+          <p>For covariance C = [5,4;4,5], the variance along a unit direction w is wᵀCw. Predict which diagonal line captures more variance.</p>
+          <details><summary>Work through the variance</summary><p>The sum direction (1,1)/√2 has variance 9. The difference direction has variance 1. Keeping the first coordinate in this eigenbasis captures 9/10 of total variance and leaves average squared reconstruction error 1. If X holds centered observations in rows, C=XᵀX/n. These PCA axes are the right singular vectors of X, with variances σᵢ(X)²/n.</p></details>
+        </article>
+        <article>
+          <h3>Least squares and Hessians</h3>
+          <p>For min ‖Ax−b‖², which matrix controls how sharply the objective rises as x moves from a minimizer?</p>
+          <details><summary>Check the objective</summary><p>Expand along x+t v. The t² coefficient is vᵀAᵀAv, and the Hessian is 2AᵀA. The residual at a least-squares minimizer is perpendicular to the image of A. Tiny singular values give weak curvature and amplify coefficient error. For a twice continuously differentiable general loss, a symmetric Hessian gives local directional curvature, and an indefinite Hessian has directions of opposite curvature.</p></details>
+        </article>
+        <article>
+          <h3>Neural network weights and low-rank adaptation</h3>
+          <p>Which axes can a linear layer amplify? What changes if its update is constrained to be baᵀ?</p>
+          <details><summary>Check the layer</summary><p>Use the SVD to find the largest gain and directions that are suppressed. In a rank-one update baᵀ, aᵀx is the single measurement and b is the direction it writes. More generally an update BC factors through r coordinates and has rank at most r. This limits the rank of the learned update. The base matrix may still have full rank.</p></details>
+        </article>
+      </div>
+      <label for="reflection">Given an unfamiliar matrix, what would you compute to study iterates, curvature, and single-step stretching? Why?</label>
+      <textarea id="reflection" rows="3"></textarea>
+      <p class="muted">Your first predictions, checks and notes stay in this browser.</p>
+      <button id="save-summary" class="secondary" type="button">Download my notes</button>
+      <details><summary>Further reading</summary>
+        <p><a href="https://math.mit.edu/~gs/linearalgebra/ila5/lafe_Matrix.pdf">Gilbert Strang’s matrix factorizations</a> · <a href="https://perso.ens-lyon.fr/ghys/articles/signaturesalgtopdyn.pdf">Ghys and Ranicki on signature and inertia</a> · <a href="https://web.stanford.edu/class/cs246/slides/06-dim_red.pdf">Stanford notes on PCA and SVD</a></p>
+      </details>
+      <p><a href="/linear-algebra-review/information/day-12.html">Continue toward PCA in the Linear Algebra review</a></p>
+    </section>
+  </div>
+</main>
+<noscript>Enable JavaScript to run the guided experiments.</noscript>
+<script type="module" src="matrix-lab/lesson.mjs"></script>
+</body>
+</html>
