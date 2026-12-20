@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Logistic Regression · Regularization, Ridge and Lasso · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="regularization-lab/lesson.css">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="logistic-lab.html">Earlier logistic regression lab</a>
+    <h1>Which weights can you trust?</h1>
+    <p class="intro">You have a small batch of machine sensor readings. Your logistic model gives confident predictions. Some of that confidence comes from patterns that disappear as soon as you collect new data. Can you keep the useful weights and quiet the rest?</p>
+    <p class="muted">Regularization with logistic regression · Guided lab · About 55 minutes</p>
+    <nav aria-label="Lesson sections">
+      <a href="#fit">Fit the model</a><a href="#weights">Inspect its weights</a><a href="#geometry">See why lasso reaches zero</a>
+      <a href="#copies">Try duplicate sensors</a><a href="#tune">Choose the penalty</a><a href="#practice">Check your understanding</a>
+    </nav>
+  </header>
+
+  <section class="lab" id="fit">
+    <h2>1. Which fit will you trust on a new machine?</h2>
+    <p>Recall the logistic regression lab. The score is <strong>z = b + w₁x₁ + ⋯ + w₁₄x₁₄</strong>. The sigmoid turns z into a failure probability. What probability does z = 0 give?</p>
+    <details><summary>Check the recall question</summary><p>The probability is 0.5. Large positive and negative scores push the probability toward 1 and 0, respectively.</p></details>
+    <p>These are simulated observations. Only sensors 1 and 2 affect the true failure chance. The other 12 sensors produce noise. A failure is still random given the signal. Give the model all 14 features and let it choose its own weights. The first fit sees 88 rows. Keep 22 rows aside for validation.</p>
+    <p>Compare mean <strong>log loss</strong>. It gets large when a model confidently predicts the wrong label. A wrong prediction made at 99% confidence costs about 4.61, and a 50–50 guess costs about 0.69. Lower is better.</p>
+    <div id="fit-question"></div>
+    <div id="fit-result" hidden>
+      <div class="table-wrap">
+        <table><caption>Log loss under different fitting rules</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Training</th><th scope="col">Validation</th></tr></thead>
+          <tbody id="first-losses"></tbody>
+        </table>
+      </div>
+      <p>Read down the training column, then down the validation column. The unpenalized fit has the best training loss. On this batch, its confident mistakes cost more on new rows. The penalties improve the validation loss at the cost of a worse training fit.</p>
+      <p>One validation fold can be lucky. Later you will repeat the comparison across five folds and keep a separate test set sealed until the choice is made.</p>
+    </div>
+  </section>
+
+  <section class="lab" id="weights">
+    <h2>2. Give large weights a price</h2>
+    <p>During fitting, add a penalty to the mean training log loss. Both <strong>ridge</strong> and <strong>lasso</strong> use the same logistic model and log loss. They charge different prices for its feature weights.</p>
+    <div class="two">
+      <div class="formula"><strong>Ridge (L2)</strong><p>Penalty = (λ/2) × Σ wⱼ²</p><p>Doubling one weight quadruples its contribution to the penalty.</p></div>
+      <div class="formula"><strong>Lasso (L1)</strong><p>Penalty = λ × Σ |wⱼ|</p><p>Doubling one weight doubles its contribution to the penalty.</p></div>
+    </div>
+    <p>In both formulas, sum across the feature weights. The intercept b stays free to capture the base rate. The scale λ (“lambda”) controls the strength. At λ = 0, either rule gives the ordinary logistic fit.</p>
+    <p>Before fitting, center and scale each sensor using the training rows. A one-unit weight then represents a one-standard-deviation change in a reading. That makes the penalty fairer across sensors measured in different units. Use those same scaling values for the validation rows.</p>
+    <div id="weights-question"></div>
+    <div id="weights-result" hidden>
+      <div class="controls">
+        <label for="weights-method">Penalty
+          <select id="weights-method"><option value="ridge">Ridge</option><option value="lasso" selected>Lasso</option></select>
+        </label>
+        <label for="weights-strength">Strength λ <select id="weights-strength"></select></label>
+      </div>
+      <p id="weight-summary" class="formula" role="status"></p>
+      <figure>
+        <canvas id="weights-chart" width="650" height="345" role="img" aria-label="Fourteen fitted weights compared with unpenalized weights"></canvas>
+        <figcaption><span class="legend-item signal">Signal</span> <span class="legend-item noise">Noise</span> <span class="legend-item ordinary">Unpenalized weight</span>  The horizontal line marks zero.</figcaption>
+      </figure>
+      <details><summary>Read exact weights</summary><div class="table-wrap">
+        <table><thead><tr><th scope="col">Sensor</th><th scope="col">True role</th><th scope="col">Unpenalized</th><th scope="col">Current fit</th></tr></thead><tbody id="weights-table"></tbody></table>
+      </div></details>
+      <p>Start at λ = 0.04 and switch from lasso to ridge. See whether either method gives a weight of exactly zero. Then increase λ to 1. What happens to the useful weights as well as the noise weights?</p>
+      <p>Ridge usually retains many small weights. Lasso can fit a <strong>sparse</strong> model, meaning many weights are exactly zero. Here lasso can discard noise, and it can also keep a noise feature that looked useful in these training rows.</p>
+    </div>
+  </section>
+
+  <section class="lab" id="geometry">
+    <h2>3. Why can lasso land exactly at zero?</h2>
+    <p>Reduce the problem to two feature weights and fix b = 0. In this balanced toy dataset, a unit reading in the positive direction of sensor 1 is associated with failure 90% of the time. For sensor 2 it is 60%. The other sensor reads zero in each case. For negative readings, the failure rates reverse to 10% and 40%, and both sensors have the same number of rows. Both weights want to move away from zero if there is no penalty.</p>
+    <div id="geometry-question"></div>
+    <div id="geometry-result" hidden>
+      <p>Each point in these plots is a potential pair of weights. Dashed curves connect pairs with the same training log loss. The lowest loss is at the open dot. Each shaded region is the set of weights within a budget. Its size is chosen separately for each method so its best feasible point is exactly the fit you get with the displayed λ.</p>
+      <label for="geometry-strength">Strength λ <output for="geometry-strength" id="geometry-lambda"></output></label>
+      <input type="range" id="geometry-strength" min="0.005" max="0.215" value="0.08" step="0.005">
+      <div class="two">
+        <figure>
+          <h3>Ridge budget · Circle</h3>
+          <canvas id="ridge-chart" width="350" height="295" role="img" aria-label="Ridge feasible circle and two-weight logistic loss contours"></canvas>
+          <figcaption id="ridge-point"></figcaption>
+        </figure>
+        <figure>
+          <h3>Lasso budget · Diamond</h3>
+          <canvas id="lasso-chart" width="350" height="295" role="img" aria-label="Lasso feasible diamond and two-weight logistic loss contours"></canvas>
+          <figcaption id="lasso-point"></figcaption>
+        </figure>
+      </div>
+      <p><span class="legend-item ordinary">Unpenalized fit</span> <span class="legend-item fitted">Penalized fit</span></p>
+      <p>At λ = 0.08 the lowest reachable contour touches the diamond at its right corner. At that corner, w₂ = 0. The circle is smooth, so its best point can slide to where both weights are small and nonzero. Decrease λ toward 0.005, then increase it above 0.20. See when the lasso fit moves off the axis, onto an axis, and to the origin.</p>
+      <h3>Check the same result with a slope</h3>
+      <p>Hold the other fitted weights fixed. At w₂ = 0, the slope of the training log loss with respect to w₂ in this example is −0.05. Moving to the right saves a little log loss.</p>
+      <div id="slope-question"></div>
+      <div id="slope-result" hidden>
+        <p><strong>Ridge.</strong> Near zero its cost grows quadratically, and its slope λw₂ is zero at zero. The first tiny move to the right saves more log loss than it costs. Ridge shrinks the weight to where the two slopes cancel. An exact zero requires the loss slope itself to vanish there.</p>
+        <p><strong>Lasso.</strong> A small move of size δ from zero in either direction costs λ × |δ|. The loss saves about 0.05 × δ to the right and gets worse to the left. At λ = 0.08, either move makes the objective worse. More generally, zero is optimal along that coordinate if the absolute loss slope at zero is at most λ, with the other weights held at their fitted values.</p>
+        <p>Try again with w₁. Its loss slope at zero is −0.20 in this toy problem. At λ = 0.08, moving right is worth the price, so lasso keeps a positive w₁.</p>
+        <details><summary>How one fitting step can produce an exact zero</summary>
+          <p>Take an ordinary log-loss gradient step. Suppose it gives a trial weight of +0.03, and the learning rate times λ is 0.04. The lasso fitting step moves the trial weight toward zero by 0.04 and stops at zero. A trial weight of −0.10 would become −0.06. Repeating the gradient step and this adjustment is called proximal gradient descent. Ridge can use an ordinary gradient step with λwⱼ added to each loss gradient.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab" id="copies">
+    <h2>4. What if two sensors are copies?</h2>
+    <p>Suppose x₁ = x₂ on every row. The weights (2, 0), (1.5, 0.5) and (1, 1) give the same score contribution, 2x₁. The data fit is identical. Which split of the weight costs least?</p>
+    <div id="copies-question"></div>
+    <div id="copies-result" hidden>
+      <label for="copy-share">Weight on sensor 1 <output id="copy-weight" for="copy-share"></output></label>
+      <input type="range" id="copy-share" min="0" max="2" value="2" step="0.1">
+      <p class="formula" id="copy-cost" role="status"></p>
+      <p>Ridge prefers splitting the weight evenly. Lasso pays the same for all nonnegative splits that add up to 2, including a split with a zero weight. Exact duplicates can therefore give multiple lasso coefficient solutions. With near duplicates, lasso may keep one and drop the other, and a different sample can change which one it keeps. Ridge tends to distribute the weight across similar predictors.</p>
+      <p>Prediction quality and the identity of the selected sensors are different questions. Two fits can make nearly the same predictions while favoring different sensors.</p>
+    </div>
+  </section>
+
+  <section class="lab" id="tune">
+    <h2>5. Pick λ before opening the test set</h2>
+    <p>Split the 110 development rows into five folds. For each penalty and each λ, hold out one fold, scale and fit on the other four, and measure log loss on the held-out fold. Rotate through all five and average the validation losses. The 400 test rows stay sealed during this comparison.</p>
+    <div id="cv-question"></div>
+    <div id="cv-result" hidden>
+      <figure>
+        <canvas id="cv-chart" width="650" height="310" role="img" aria-label="Training and five-fold validation log loss for ridge and lasso across eight penalty strengths"></canvas>
+        <figcaption><span class="legend-item signal">Ridge</span> <span class="legend-item noise">Lasso</span>  Solid lines are validation. Dashed lines are training. Columns are the tested λ values in order.</figcaption>
+      </figure>
+      <div class="table-wrap">
+        <table><caption>Average log loss across the five folds</caption>
+          <thead><tr><th scope="col">λ</th><th scope="col">Ridge training</th><th scope="col">Ridge validation</th><th scope="col">Lasso training</th><th scope="col">Lasso validation</th></tr></thead>
+          <tbody id="cv-table"></tbody>
+        </table>
+      </div>
+      <p>Look from λ = 0 to the middle of each curve, then to λ = 1. The validation loss first drops, then rises. Too little regularization can leave the model chasing noise. Too much can flatten real signal and cause underfitting.</p>
+      <div id="pick-question"></div>
+      <div id="sealed-result" hidden>
+        <p id="selected-setting" class="formula"></p>
+        <div class="table-wrap"><table>
+          <caption>Evaluation on 400 held-out rows</caption>
+          <thead><tr><th scope="col">Refit on all 110 development rows</th><th scope="col">Test log loss</th><th scope="col">Test accuracy at 0.5</th></tr></thead>
+          <tbody id="test-table"></tbody>
+        </table></div>
+        <p>The penalty controls how the weights are learned. The 0.5 decision threshold still controls how fitted probabilities become class decisions. For these same input features the boundary is still a hyperplane. To represent something like XOR with logistic regression, build a feature such as x₁x₂ and then decide how much to regularize.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="lab" id="practice">
+    <h2>6. Try three new cases</h2>
+    <div id="practice-zero"></div>
+    <div id="practice-scale"></div>
+    <div id="practice-many"></div>
+    <p>Exit check. In your own words, explain how a model can get worse on the training set and better on new data. Then explain why a lasso zero and two small ridge weights can both be sensible for correlated features.</p>
+    <details><summary>Read after the lab</summary>
+      <p>For coefficient geometry and shrinkage, see section 3.4 in <a href="https://hastie.su.domains/ElemStatLearn/">The Elements of Statistical Learning</a>. For library practice, <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html">scikit-learn uses C for inverse regularization strength</a>. Increasing C weakens regularization. Check the library’s objective convention before translating a numeric λ into C.</p>
+    </details>
+  </section>
+</main>
+<noscript>Enable JavaScript to run the experiments.</noscript>
+<script type="module" src="regularization-lab/lesson.mjs"></script>
+</body>
+</html>
