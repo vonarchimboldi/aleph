@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Concept packet · Linear algebra</title>
+<link rel="stylesheet" href="./course.css">
+</head>
+<body><main id="packet"></main>
+<script type="module">
+import {lessons} from './course.mjs';
+import {conceptPacket} from './print.mjs';
+const lesson = lessons[Number(new URLSearchParams(location.search).get('day')) - 1];
+if (lesson) {
+  document.title = 'Linear Algebra Day ' + lesson.day + ' — ' + lesson.title;
+  conceptPacket(document.getElementById('packet'),lesson);
+}
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linear Algebra · Day 11 · Aleph</title>
+<link rel="stylesheet" href="./course.css">
+</head>
+<body>
+<main>
+<header>
+  <nav aria-label="Course navigation"><a href="./">All 15 lessons</a><a href="/">Aleph dashboard</a><a id="next" hidden>Next lesson</a></nav>
+  <p class="meta" id="meta"></p>
+  <h1 id="title">Day 11 · Linear algebra</h1>
+  <p id="focus"></p>
+</header>
+<section class="deck">
+  <h2>Start with the concept PDF</h2>
+  <p>Read the explanation and diagram, then try the opening problem on paper before checking the worked example.</p>
+  <a class="primary" id="pdf" href="./day-11-concepts.pdf" target="_blank" rel="noopener">Open Day 11 concept PDF</a>
+  <button type="button" id="open-practice" class="secondary">I’ve read the PDF. Start practice</button>
+  <p id="storage-notice" role="status" class="subtle"></p>
+</section>
+<div id="lesson" hidden>
+  <section class="deck">
+    <h2 id="practice-title" tabindex="-1">Practice</h2>
+    <p>Matrices written [a,b;c,d] have rows (a,b) and (c,d). For MSQs, test every option and commit to the exact set. For numerical answers, you can enter a fraction or a decimal.</p>
+    <p class="note" id="practice-progress" role="status"></p>
+    <nav aria-label="Practice sections"><a href="#review">Review set</a><a href="#topic">Topic set</a><a href="#reflect">Reflection</a></nav>
+  </section>
+  <section id="review">
+    <h2>10 cumulative review questions</h2>
+    <p id="review-intro">Try these without the PDF. Choose the method after you read each problem.</p>
+    <div id="review-questions"></div>
+  </section>
+  <section id="topic">
+    <h2>10 questions on today’s topic</h2>
+    <p>Try each problem, then check your answer and the reasoning.</p>
+    <div id="topic-questions"></div>
+  </section>
+  <section class="deck" id="reflect">
+    <h2>Reflection</h2>
+    <p id="reflection-prompt"></p>
+    <p>Write the first step that caused trouble. Pick one problem to redo cold tomorrow.</p>
+    <label for="reflection">Your notes</label>
+    <textarea id="reflection" rows="4" maxlength="1800"></textarea>
+    <p class="subtle">First answers and notes are saved in this browser. Use the downloaded notes for your Aleph daily check-in.</p>
+    <button type="button" id="download-notes">Download my answers and notes</button>
+  </section>
+</div>
+<noscript>Enable JavaScript to use the practice questions. The concept PDF also works on its own.</noscript>
+</main>
+<script type="module" src="./lesson.mjs"></script>
+</body>
+</html>

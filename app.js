@@ -37288,10 +37288,10 @@ function applyAuthState() {
   const signedIn = sessionUser === state.user.name;
   const mustChangePassword = signedIn && state.user.mustChangePassword;
   document.body.classList.toggle("is-authenticated", signedIn && !mustChangePassword);
-  const showMlMaterials = signedIn && !mustChangePassword && ["user-priyanka","user-reviewer"].includes(state.user.id);
-  for(const id of ["ml-review-materials","ml-reports-materials"]) {
+  const showReviewMaterials = signedIn && !mustChangePassword && ["user-priyanka","user-reviewer"].includes(state.user.id);
+  for(const id of ["ml-review-materials","ml-reports-materials","linear-algebra-information"]) {
     const panel=document.getElementById(id);
-    if(panel) panel.hidden=!showMlMaterials;
+    if(panel) panel.hidden=!showReviewMaterials;
   }
   syncNotificationLearner(signedIn && !mustChangePassword ? state.user.id : null);
   syncMaterialTracker();
