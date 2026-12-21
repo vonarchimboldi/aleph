@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aleph · ML review through regularization</title>
+  <link rel="stylesheet" href="quiz.css">
+  <link rel="stylesheet" href="cumulative-review.css">
+</head>
+<body>
+<main>
+  <header>
+    <a href="./index.html">ML reviews</a>
+    <h1>ML review quiz · Through regularization</h1>
+    <p>Use a small set of numbers to choose a model, decide what an error costs, and explain what changes when you add a penalty.</p>
+    <p><strong>15 questions · About 25 minutes</strong></p>
+    <p class="hint">Choose one answer per question. Mark any answer you are unsure of. If you completed Day 10 in this browser, one question may revisit a skill you missed or guessed. After you submit, check your reasoning and try the follow-up problems.</p>
+  </header>
+  <p id="storage-status" role="status" hidden></p>
+  <form id="quiz">
+    <div class="bar">
+      <p id="progress"></p>
+      <button id="submit" type="submit" disabled>Submit and reveal feedback</button>
+    </div>
+    <div id="questions"></div>
+  </form>
+  <section id="feedback" aria-labelledby="feedback-title" hidden></section>
+  <section id="handoff" hidden>
+    <h2>One note for next time</h2>
+    <p><a href="regularization-lab.html#geometry">Revisit the ridge and lasso comparison</a></p>
+    <label for="reflection">Which answer would you change? Write the first step you would do differently.</label>
+    <textarea id="reflection" rows="3"></textarea>
+    <button id="download" type="button">Download feedback for the next quiz</button>
+    <p class="hint">Your answers and feedback stay in this browser. The download includes your answers, uncertainty marks, and reflection.</p>
+  </section>
+  <noscript>Enable JavaScript to take this quiz.</noscript>
+</main>
+<script type="module" src="days-1-11.mjs"></script>
+</body>
+</html>
