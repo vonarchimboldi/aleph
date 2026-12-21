@@ -39246,6 +39246,13 @@ function quizQuestionTemplate(question, index) {
   `;
 }
 
+function linearAlgebraReviewLink(subject) {
+  if (subject.id !== "subject-platinum-linear-algebra" ||
+      !["user-priyanka", "user-reviewer"].includes(state.user?.id)) return "";
+
+  return '<p><a class="small-btn" href="/linear-algebra-review/information/">Open the 15-day linear algebra review</a></p>';
+}
+
 function subjectMenuCardTemplate(subject) {
   const chapterCount = (subject.sectionIds || []).length;
   const patternCount = (subject.patternWorkspaces || []).length;
@@ -39265,6 +39272,7 @@ function subjectMenuCardTemplate(subject) {
       <div>
         <h4>${escapeHtml(subject.title)}</h4>
         <p>${escapeHtml(subject.details || "No subject details added.")}</p>
+        ${linearAlgebraReviewLink(subject)}
       </div>
       <div class="subject-menu-footer">
         <span class="tag">${subject.curriculum ? `${subject.curriculum.weeks.length} study blocks · Oct–Nov` : subject.planningWorkflow ? "Weekly plan in preparation" : countLabel}</span>
@@ -39360,6 +39368,7 @@ function subjectCurriculumWorkspaceTemplate(subject) {
         <div class="chapter-menu-header">
           <p class="eyebrow">Priyanka · Platinum · ${escapeHtml(subject.title)}</p>
           <h4>${escapeHtml(curriculum.heading || "October–November: Linear Algebra in physical systems")}</h4>
+          ${linearAlgebraReviewLink(subject)}
           <p>${escapeHtml(curriculum.pacing)}</p>
           <p>${escapeHtml(curriculum.teachingApproach)}</p>
           <p class="fine-print">${escapeHtml(curriculum.assumptions)}</p>
