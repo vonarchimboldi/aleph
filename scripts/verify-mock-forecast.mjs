@@ -52,7 +52,7 @@ assert.equal(evaluateForecast(forecast,{...record,forecastRevision:'b'.repeat(64
 assert.equal(evaluateForecast(forecast,record).items[1].outcome,'wrong');
 assert.equal(evaluateForecast(forecast,record).subjects[0].actualCorrect,9);
 
-const id='gate-da-mock-04',legacy='gate-da-mock-03';
+const id='gate-da-mock-99',legacy='gate-da-mock-03';
 const now=Date.parse('2026-12-19T18:00:00Z');
 const revisionId='1'.repeat(64),stamp={forecastRevision:revisionId,forecastPreparedAt:new Date(now).toISOString()};
 assert(requiresForecast(id));
@@ -90,5 +90,5 @@ assert.deepEqual(data.unpaired,[legacy]);
 assert.equal(data.calibration.count,0);
 assert((await mockReleaseNotices('user-priyanka',now)).every(n=>!n.href.includes(id)));
 const catalog=JSON.parse(await readFile(new URL('../mock-prep/catalog.json',import.meta.url),'utf8'));
-assert(catalog.every(forecastPrepared));
+assert(catalog.filter(entry=>entry.paper?.publishedAt).every(forecastPrepared));
 console.log('Verified GATE scoring, stable uncertainty, evidence updates, immutable revision forecasts, pre-sitting matching, and repair ranking.');

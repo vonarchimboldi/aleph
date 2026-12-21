@@ -31,5 +31,18 @@
       "publishedAt": "2026-12-17T05:06:13.838Z"
     },
     "flow": "gate-log"
+  },
+  {
+    "id": "gate-da-mock-04",
+    "title": "GATE DA Mock 4",
+    "kind": "Full GATE DA mock",
+    "details": "65 questions · 100 marks · 180 minutes",
+    "paper": {
+      "href": "/mock-prep/mock-04/index.html",
+      "forecastRevision": "918b12cb944a13d074c681da46ab2c40b85c86af6e7d2cfd03a88590abc9d3ac",
+      "forecastPreparedAt": "2026-12-21T13:34:23.086Z",
+      "publishedAt": "2026-12-21T13:34:23.086Z"
+    },
+    "flow": "gate-log"
   }
 ]
