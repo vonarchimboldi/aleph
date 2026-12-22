@@ -553,6 +553,13 @@ function render() {
   const detail=mock.paper?element("details"):section;
   if(mock.paper) {
     detail.append(element("summary","Original question records"));
+    const questionPdf=timedMocks[mock.paper]?.questionPdf;
+    if(questionPdf && (!mock.sheetOnly || mock.snapshot)) {
+      const download=element("a","Download question paper (PDF)",{href:questionPdf,download:""});
+      const actions=element("p");
+      actions.append(download);
+      detail.append(actions);
+    }
     detail.open=expandedQuestions.has(mock.id)||new URLSearchParams(location.search).has("question");
     detail.addEventListener("toggle",()=>{
       if(!detail.isConnected) return;
