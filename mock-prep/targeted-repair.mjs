@@ -1,10 +1,10 @@
 import {mockFeedbackRequest} from "./feedback.mjs?v=5";
-import {tutorLink} from "./model.mjs";
+import {timedMocks,tutorLink} from "./model.mjs";
 import {connectionHint,mentorView,studyLink} from "./study.mjs";
 
-const paperId="gate-da-mock-03";
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
+const paperId=params.get("paper")||"gate-da-mock-03";
 let request,attemptId;
 const format={
   MCQ:"Choose one option. A wrong choice loses one third of the available marks.",
@@ -153,9 +153,10 @@ function setCard(set) {
   card.append(questions);
   if(set.references.length) {
     const trail=node("div","",{class:"tools"});
-    for(const {year,number} of set.references) {
+    for(const {year,number,label} of set.references) {
       trail.append(link("Past-paper companion · "+year+" Q"+number,
         "/gate-da-papers/gate-da-"+year+"-question-paper.pdf"));
+      if(label) trail.append(node("span",label,{class:"muted"}));
     }
     card.append(trail);
   }
@@ -164,23 +165,37 @@ function setCard(set) {
     for(const q of set.anchors) retest.append(link("Return to Q"+q.number+" for the later redo",tutorLink(paperId,attemptId,q.number)));
     card.append(retest);
   }
+  card.append(details("Prompt for more practice",
+    "Give me five fresh GATE DA practice problems on "+set.title.toLowerCase()+
+    ". Use different assumptions or representations across the five. Show one problem at a time and wait for my attempt. "+
+    "Ask for my first reasoning step and check it before showing the answer. Verify every choice and numerical answer independently."));
   return card;
 }
 async function main() {
+  if(!timedMocks[paperId]?.targetedRepair) throw Error("Choose a mock with targeted repairs.");
+  const title=timedMocks[paperId].title+" · Priority repairs";
+  $("target-title").textContent=title;
+  document.title=title+" · Aleph";
   $("repair-link").href=studyLink("remedial.html");
   $("forecast-link").href=studyLink("forecast.html");
   const {attempts}=await mockFeedbackRequest(paperId,undefined,mentorView)("study");
   const selected=params.get("mock");
   const attempt=selected?attempts.find(item=>item.attemptId===selected):attempts[0];
-  if(!attempt) throw Error("No matching synced Mock 3 submission.");
+  if(!attempt) throw Error("No matching synced submission for this mock.");
   attemptId=attempt.attemptId;
   request=mockFeedbackRequest(paperId,attemptId,mentorView);
   const {sets}=await request("curated-view");
   $("repair-link").href=studyLink("remedial.html",attemptId);
+  $("target-plan").textContent=paperId==="gate-da-mock-04"
+    ?"On Repair Day 2, spend about 30–40 minutes each on weighted splits and pooled AUC. On Day 3, spend 25–35 minutes on PCA, then redo the missed originals without notes. The four follow-up sets cover the other misses. Open only the sets you can finish and check."
+    :"Start with subspaces, conditioning, and classifier decisions on Repair Day 2. On Day 3, work through the graph and SQL sets and use the geometry set for the remaining SVM and k-means gaps. Finish with a no-notes redo of the missed originals.";
   const root=$("target-set-list");
-  for(const day of [2,3]) {
+  if(!sets.length) root.append(node("p","None of the targeted questions were missed in this submission."));
+  for(const day of [2,3,4]) {
+    const group=sets.filter(set=>set.day===day);
+    if(!group.length) continue;
     const block=node("div","",{class:"targeted-block"});
-    block.append(node("h3","Repair Day "+day),...sets.filter(set=>set.day===day).map(setCard));
+    block.append(node("h3",day===4?"Follow-up repairs for the other misses":"Repair Day "+day),...group.map(setCard));
     root.append(block);
   }
   $("target-status").textContent="";

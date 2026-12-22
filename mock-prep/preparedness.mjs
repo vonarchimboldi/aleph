@@ -1,4 +1,4 @@
-import {readBackup, storageKey, kinds} from "./model.mjs";
+import {readBackup, storageKey, kinds, targetedRepairLink} from "./model.mjs";
 import {mergeMockEvidence,preparedness} from "./preparedness-model.mjs";
 import {checkResults} from "./repair-plan.mjs";
 import {connectionHint,loadMockStudy,mentorView,studyLink} from "./study.mjs";
@@ -100,7 +100,7 @@ function subjectCard(subject) {
   card.append(element("p",coverage.join(" · ")));
   if(subject.repairs.length) card.append(repairEvidence(subject.repairs));
   if(subject.curated.length) card.append(disclosure("Graded priority practice",list(subject.curated.map(set=>
-    line(element("a",set.title,{href:studyLink("targeted-repair.html",set.mockId)+"&set="+encodeURIComponent(set.id)}),
+    line(element("a",set.title,{href:targetedRepairLink(set.paperId,set.mockId,{mentor:mentorView,set:set.id})}),
       " · "+set.attempted+"/"+set.total+" attempted · "+set.independent+" correct without recorded help")))));
   if(subject.repeated.length){
     card.append(element("p","Repeat losses: "+subject.repeated.map(item=>item.topic).join(", ")+"."));

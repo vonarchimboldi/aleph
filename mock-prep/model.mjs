@@ -1,15 +1,23 @@
 export const timedMocks = {
   "gate-da-mock-01": {title:"GATE DA Mock 1",url:"/mock-prep/mock-01/index.html?v=8"},
   "gate-da-mock-02": {title:"GATE DA Mock 2",url:"/mock-prep/mock-02/index.html?v=8"},
-  "gate-da-mock-03": {title:"GATE DA Mock 3",url:"/mock-prep/mock-03/index.html?v=8"},
+  "gate-da-mock-03": {title:"GATE DA Mock 3",url:"/mock-prep/mock-03/index.html?v=8",targetedRepair:true},
   "gate-da-mock-04": {title:"GATE DA Mock 4",url:"/mock-prep/mock-04/index.html",
-    questionPdf:"/mock-prep/mock-04/gate-da-mock-04-questions.pdf"}
+    questionPdf:"/mock-prep/mock-04/gate-da-mock-04-questions.pdf",targetedRepair:true}
 };
 
 export function tutorLink(paper,mock,question) {
   const query=new URLSearchParams({paper,mock});
   if(question) query.set("question",question);
   return "/mock-prep/tutor.html?"+query;
+}
+
+export function targetedRepairLink(paper,mock,{mentor=false,set}={}) {
+  const query=new URLSearchParams({paper});
+  if(mock) query.set("mock",mock);
+  if(mentor) query.set("mentor","1");
+  if(set) query.set("set",set);
+  return "/mock-prep/targeted-repair.html?"+query;
 }
 
 export const version = 1;

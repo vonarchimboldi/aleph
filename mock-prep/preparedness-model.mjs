@@ -114,7 +114,8 @@ export function preparedness(mocks, display="recent") {
     });
     const live=selected.some(mock=>mock.syncedRows);
     const baseline=live?totals(questions.filter(row=>row.coverage!=="not-yet-covered")):covered;
-    const curated=selected.flatMap(mock=>(mock.curatedPractice??[]).filter(set=>set.subject===subject).map(set=>({...set,mockId:mock.id})));
+    const curated=selected.flatMap(mock=>(mock.curatedPractice??[]).filter(set=>set.subject===subject)
+      .map(set=>({...set,mockId:mock.id,paperId:mock.paper})));
     return {subject,overall:totals(questions),baseline,covered,uncovered,unknown,perMock,questions,curated,
       level:rating(baseline,uncovered,unknown), repairs:repairEvidence(subject,selected),
       limited:baseline.count>0 && (baseline.askedIn<2 || baseline.count<5 || baseline.topics<2),

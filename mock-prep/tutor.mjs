@@ -1,6 +1,6 @@
 import {mockFeedbackRequest,readTutorWorking} from "./feedback.mjs?v=5";
 import {attemptKey,syncAttempt,syncAnswerSheet} from "./capture.mjs";
-import {readBackup,storageKey,timedMocks} from "./model.mjs";
+import {readBackup,storageKey,targetedRepairLink,timedMocks} from "./model.mjs";
 
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
@@ -388,8 +388,8 @@ async function init() {
   $("attempt-name").textContent=timedMocks[paper].title;
   $("sheet-link").href="./index.html?"+query;
   $("practice-link").href="./remedial.html?mock="+encodeURIComponent(attempt);
-  if(paper==="gate-da-mock-03") {
-    $("priority-link").href="./targeted-repair.html?mock="+encodeURIComponent(attempt);
+  if(timedMocks[paper].targetedRepair) {
+    $("priority-link").href=targetedRepairLink(paper,attempt);
     $("priority-link").hidden=false;
   }
   const reader=$("read-working");

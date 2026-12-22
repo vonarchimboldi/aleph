@@ -1,5 +1,5 @@
 import {mockFeedbackRequest} from "./feedback.mjs?v=4";
-import {tutorLink} from "./model.mjs";
+import {targetedRepairLink,timedMocks,tutorLink} from "./model.mjs";
 import {checkResults} from "./repair-plan.mjs";
 import {connectionHint,loadMockStudy,mentorView,studyLink} from "./study.mjs";
 
@@ -127,8 +127,8 @@ async function render(attempt) {
   overview.append(node("p",plan.feedbackAt
     ? "This plan uses your mock answers and the saved feedback on your working."
     : "This plan uses marks lost on the mock. Your working and reflection can sharpen the diagnosis."));
-  if(attempt.paperId==="gate-da-mock-03") {
-    overview.append(link("Open Mock 3 priority repairs and variations",studyLink("targeted-repair.html",attempt.attemptId),{class:"button"}));
+  if(timedMocks[attempt.paperId]?.targetedRepair) {
+    overview.append(link("Open priority repairs and variations",targetedRepairLink(attempt.paperId,attempt.attemptId,{mentor:mentorView}),{class:"button"}));
   }
   const diagnostic=attempt.tutorProgress;
   if(diagnostic?.total) overview.append(node("p",diagnostic.diagnosed+" of "+diagnostic.total+" missed questions reviewed by the diagnostic tutor."));

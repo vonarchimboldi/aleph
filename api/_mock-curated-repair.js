@@ -1,19 +1,21 @@
 import {kvCommand} from './_platinum-progress-store.js';
 import {gradePracticeResponse,mockSubmittedQuestionRows} from './_mock-receipts.js';
 import {repairPaper,repairSets} from '../mock-prep/targeted-repair-bank.js';
+import {mockFourRepairSets} from './_mock04-repair-bank.js';
 
 const compareAndSet="local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
 const storeKey=root=>root+':curated-repair';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
-const byId=new Map(repairSets.map(set=>[set.id,set]));
+const setsByPaper=new Map([[repairPaper,repairSets],['gate-da-mock-04',mockFourRepairSets]]);
+export const curatedRepairSetsFor=paperId=>setsByPaper.get(paperId)??[];
 
 export async function readCuratedRepair(root) {
   const raw=await kvCommand(['GET',storeKey(root)]);
   return (typeof raw==='string'?JSON.parse(raw):raw)??{revision:0,sets:{}};
 }
 
-export function curatedRepairSummary(state) {
-  return repairSets.flatMap(set=>{
+export function curatedRepairSummary(state,paperId) {
+  return curatedRepairSetsFor(paperId).flatMap(set=>{
     const completed=Object.values(state.sets[set.id]?.answers??{});
     if(!completed.length) return [];
     return [{id:set.id,title:set.title,subject:set.subject,total:set.questions.length,
@@ -45,33 +47,37 @@ async function saveQuestion(root,set,question,update) {
 }
 
 export async function curatedRepairAction(input,{root,now,readTutor}) {
-  if(input.paperId!==repairPaper) throw fail('These practice sets are linked to Mock 3.',404);
+  const sets=curatedRepairSetsFor(input.paperId);
+  if(!sets.length) throw fail('No targeted practice sets are available for this mock.',404);
   if(input.adminToken&&input.action!=='curated-view') throw fail('Only the learner can record practice work.',403);
   const [receipt,tutor,record]=await Promise.all([
     mockSubmittedQuestionRows(input.paperId,input.attempt),readTutor(root),readCuratedRepair(root)
   ]);
-  if(!receipt) throw fail('Open your synced Mock 3 submission to begin this repair.',404);
+  if(!receipt) throw fail('Open the synced submission for this mock to start the repair.',404);
   const anchors=set=>set.anchors.flatMap(number=>{
     const row=receipt.rows[number-1];
     if(row?.earned>=row?.possible) return [];
     return [{number,done:Boolean(tutor.items[number]?.diagnosis),blank:!row.answer}];
   });
   if(input.action==='curated-view') {
-    return {sets:repairSets.map(set=>{
-      const {questions,...guidance}=set;
+    return {sets:sets.flatMap(set=>{
       const required=anchors(set);
+      if(input.paperId!==repairPaper&&!required.length) return [];
       const ready=required.every(row=>row.done);
-      return {...guidance,anchors:required,ready,count:questions.length,
-        ...(ready||input.adminToken?{questions:questions.map(q=>({
+      const {questions,id,day,subject,title,launch,...teaching}=set;
+      return [{id,day,subject,title,launch,anchors:required,ready,count:questions.length,
+        ...(ready||input.adminToken?{...teaching,questions:questions.map(q=>({
           ...questionState(q,record.sets[set.id]),
           ...(input.adminToken?{mentorGuide:{answer:q.answer,why:q.why}}:{})
-        }))}:{})};
+        }))}:{})}];
     })};
   }
-  const set=byId.get(input.set);
+  const set=sets.find(set=>set.id===input.set);
   const question=set?.questions.find(q=>q.id===input.question);
   if(!question) throw fail('Choose a question in this repair set.');
-  if(anchors(set).some(row=>!row.done)) throw fail('Review these original questions in the diagnostic tutor before practising their variations.',409);
+  const required=anchors(set);
+  if(input.paperId!==repairPaper&&!required.length) throw fail('This practice set was not assigned for this submission.',404);
+  if(required.some(row=>!row.done)) throw fail('Review these original questions in the diagnostic tutor before practising their variations.',409);
   if(input.action==='curated-hint') {
     const item=await saveQuestion(root,set,question,before=>before.hints[question.id]||before.answers[question.id]?before:
       {...before,hints:{...before.hints,[question.id]:true}});

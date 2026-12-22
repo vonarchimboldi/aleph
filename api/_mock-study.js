@@ -5,8 +5,7 @@ import {tags as firstTags} from '../mock-prep/mock-01/tags.js';
 import {tags as secondTags} from '../mock-prep/mock-02/tags.js';
 import {tags as thirdTags} from '../mock-prep/mock-03/tags.js';
 import {tags as fourthTags} from '../mock-prep/mock-04/tags.js';
-import {curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
-import {repairPaper} from '../mock-prep/targeted-repair-bank.js';
+import {curatedRepairSetsFor,curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
 import {learningSummary} from './_mock-tutor-learning.js';
 import {readTutor,tutorReport} from './_mock-tutor.js';
 import {buildRepairPlan,checkResults} from '../mock-prep/repair-plan.js';
@@ -23,7 +22,7 @@ async function read(key) {
 async function studyAttempt(receipt,keyFor,projection) {
   const root=keyFor(receipt.paperId,receipt.attemptId);
   const [prior,progress,tutor,curated]=await Promise.all([
-    read(root),read(root+':study-checks'),readTutor(root),receipt.paperId===repairPaper?readCuratedRepair(root):null
+    read(root),read(root+':study-checks'),readTutor(root),curatedRepairSetsFor(receipt.paperId).length?readCuratedRepair(root):null
   ]);
   const report=tutorReport(prior,tutor);
   const uncovered=new Set((report?.rows??[]).filter(row=>row.cause==='not-yet-covered').map(row=>row.number));
@@ -50,7 +49,7 @@ async function studyAttempt(receipt,keyFor,projection) {
       note:independent+' of 5 variations solved independently.',updatedAt:practice.map(check=>check.at).sort().at(-1)};
   }
   const diagnosed=Object.values(tutor.items).filter(item=>item.diagnosis).length;
-  return {...receipt,rows,plan,checks,curatedPractice:curated?curatedRepairSummary(curated):[],tutorLearning:learningSummary(tutor.items),
+  return {...receipt,rows,plan,checks,curatedPractice:curated?curatedRepairSummary(curated,receipt.paperId):[],tutorLearning:learningSummary(tutor.items),
     tutorProgress:{diagnosed,total:rows.filter(row=>row.earned<row.possible).length}};
 }
 

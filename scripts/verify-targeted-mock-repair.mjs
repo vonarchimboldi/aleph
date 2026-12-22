@@ -147,5 +147,5 @@ assert.equal(retried.submission.response,'18');
 const {attempts}=await call('study');
 assert.deepEqual(attempts[0].curatedPractice[0],{id:'subspaces',title:'Projections and subspaces',subject:'Linear Algebra',
   total:5,attempted:2,correct:2,independent:1});
-assert((await readFile(new URL('../mock-prep/remedial-page.mjs',import.meta.url),'utf8')).includes('targeted-repair.html'));
+assert((await readFile(new URL('../mock-prep/remedial-page.mjs',import.meta.url),'utf8')).includes('targetedRepairLink'));
 console.log('Verified 30 worked variations, SQL and numerical replays, per-set diagnostic gates, first attempts, and preparedness evidence.');

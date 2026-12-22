@@ -43,6 +43,12 @@
       "forecastPreparedAt": "2026-12-21T13:34:23.086Z",
       "publishedAt": "2026-12-21T13:34:23.086Z"
     },
-    "flow": "gate-log"
+    "flow": "gate-log",
+    "releases": {
+      "repair": {
+        "href": "/mock-prep/targeted-repair.html?paper=gate-da-mock-04",
+        "publishedAt": "2026-12-22T22:37:03.492Z"
+      }
+    }
   }
 ]

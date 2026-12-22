@@ -1,6 +1,5 @@
 import {kvCommand} from './_platinum-progress-store.js';
-import {curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
-import {repairPaper,repairSets} from '../mock-prep/targeted-repair-bank.js';
+import {curatedRepairSetsFor,curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
 import {diagnosticForecast} from './_mock-forecast.js';
 import {correctMockResponse,mockKeyRow,mockStudyReceipts,mockSubmittedQuestionRows} from './_mock-receipts.js';
 import {activeDiagnosis,historyForQuestion,learningSummary,observedCauses,practiceResults,validReaction} from './_mock-tutor-learning.js';
@@ -78,7 +77,7 @@ function displayQuestion(question,row,item) {
   return {question,row,firstPrompt:opening(row),item:viewItem(item)};
 }
 function queues(rows,state,paperId) {
-  const order=paperId===repairPaper?new Map(repairSets.flatMap(set=>set.anchors).map((number,i)=>[number,i])):new Map();
+  const order=new Map(curatedRepairSetsFor(paperId).flatMap(set=>set.anchors).map((number,i)=>[number,i]));
   const sorted=rows.filter(row=>row.earned<row.possible).sort((a,b)=>
     (order.get(a.number)??100)-(order.get(b.number)??100) ||
     Number(Boolean(b.answer))-Number(Boolean(a.answer)) || a.number-b.number);
@@ -150,8 +149,8 @@ async function relevantHistory({input,submittedAt,keyFor,tag}) {
   const [history,practice]=await Promise.all([
     Promise.allSettled(earlier.map(async receipt=>({...receipt,
       items:(await readTutor(keyFor(receipt.paperId,receipt.attemptId))).items}))),
-    Promise.allSettled(earlier.filter(receipt=>receipt.paperId===repairPaper).map(async receipt=>
-      curatedRepairSummary(await readCuratedRepair(keyFor(receipt.paperId,receipt.attemptId)))
+    Promise.allSettled(earlier.filter(receipt=>curatedRepairSetsFor(receipt.paperId).length).map(async receipt=>
+      curatedRepairSummary(await readCuratedRepair(keyFor(receipt.paperId,receipt.attemptId)),receipt.paperId)
         .filter(set=>set.subject===tag.subject).map(set=>({...set,paperId:receipt.paperId}))))
   ]);
   return {cases:historyForQuestion(history.flatMap(result=>result.status==='fulfilled'?[result.value]:[]),tag),
