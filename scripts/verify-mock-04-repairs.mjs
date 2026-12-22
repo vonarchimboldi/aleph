@@ -98,7 +98,9 @@ const initial=await call('curated-view');
 assert.equal(initial.sets.length,7);
 assert(initial.sets.every(s=>!s.ready&&!s.questions&&!s.firstAnswer));
 assert.deepEqual((await call('tutor-list')).sessions.map(day=>day.map(q=>q.number)),[[45,57,62],[36,41],[43,50]]);
-assert.equal((await call('curated-view',{adminToken})).sets[0].questions[0].mentorGuide.answer[0],.25);
+const mentorSet=(await call('curated-view',{adminToken})).sets[0];
+assert.deepEqual(mentorSet.anchors,[{number:45,done:false,blank:true}]);
+assert.equal(mentorSet.questions[0].mentorGuide.answer[0],.25);
 
 const set='weighted-splits',question='weighted-split-warm';
 await assert.rejects(call('curated-hint',{set,question}),error=>error.status===409);
@@ -108,6 +110,7 @@ await call('tutor-answer',{number:45,turn:1,answer:'I divided by the count of ro
 await call('tutor-advance',{number:45});
 const next=await call('curated-view');
 assert(next.sets[0].ready && next.sets[0].firstAnswer);
+assert.deepEqual(next.sets[0].anchors,[{number:45,done:true,blank:true}]);
 assert(next.sets.slice(1).every(s=>!s.ready&&!s.questions));
 assert(next.sets[0].questions.every(q=>!q.answer&&!q.hint&&!q.why));
 await assert.rejects(call('curated-answer',{set,question,response:'.25',work:'first step',withHelp:false,adminToken}),

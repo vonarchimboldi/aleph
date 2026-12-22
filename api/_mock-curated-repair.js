@@ -64,9 +64,9 @@ export async function curatedRepairAction(input,{root,now,readTutor}) {
       const required=anchors(set);
       if(input.paperId!==repairPaper&&!required.length) return [];
       const ready=required.every(row=>row.done);
-      const {questions,id,day,subject,title,launch,...teaching}=set;
+      const {questions,id,day,subject,title,launch,idea,first,firstAnswer,references}=set;
       return [{id,day,subject,title,launch,anchors:required,ready,count:questions.length,
-        ...(ready||input.adminToken?{...teaching,questions:questions.map(q=>({
+        ...(ready||input.adminToken?{idea,first,firstAnswer,references,questions:questions.map(q=>({
           ...questionState(q,record.sets[set.id]),
           ...(input.adminToken?{mentorGuide:{answer:q.answer,why:q.why}}:{})
         }))}:{})}];
