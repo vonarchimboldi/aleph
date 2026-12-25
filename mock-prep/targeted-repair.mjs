@@ -115,6 +115,17 @@ function questionCard(set,initial,onSaved) {
   return card;
 }
 
+function walkthrough(set) {
+  const block=node("section");
+  block.append(node("h4","Rebuild the argument"),node("p",set.first),
+    details("Check the starting point",set.firstAnswer));
+  for(const {ask,tip,check} of set.steps??[]) {
+    block.append(node("p",ask),details("One hint",tip),details("Check this step",check));
+  }
+  block.append(details("Compare your reasoning with the full argument",set.idea));
+  return block;
+}
+
 function setCard(set) {
   const card=node("article","",{class:"repair-card",id:set.id});
   card.append(node("h3",set.title),node("p",set.launch));
@@ -132,10 +143,14 @@ function setCard(set) {
     return card;
   }
 
-  const original=node("section");
-  original.append(node("h4","Recall the concept"),node("p",set.first),details("Check your first step",set.firstAnswer),
-    node("p",set.idea));
-  card.append(original);
+  if(paperId==="gate-da-mock-05") {
+    card.append(walkthrough(set));
+  } else {
+    const original=node("section");
+    original.append(node("h4","Recall the concept"),node("p",set.first),details("Check your first step",set.firstAnswer),
+      node("p",set.idea));
+    card.append(original);
+  }
   const progress=node("p","",{role:"status"});
   const questions=node("details");
   questions.append(node("summary","Open five variations"));
@@ -150,16 +165,23 @@ function setCard(set) {
     completed.set(item.id,item.submission);
     reflectProgress();
   })));
+  if(set.steps) {
+    questions.querySelector("summary").textContent="Try variations 1 and 2 · three more if needed";
+    questions.querySelectorAll("article")[2].before(node("h4","Extra practice"));
+  }
   card.append(questions);
   if(set.references.length) {
     const trail=node("div","",{class:"tools"});
-    for(const {year,number,label} of set.references) {
+    for(const {year,number,label,page,check} of set.references) {
       trail.append(link("Past-paper companion · "+year+" Q"+number,
-        "/gate-da-papers/gate-da-"+year+"-question-paper.pdf"));
+        "/gate-da-papers/gate-da-"+year+"-question-paper.pdf"+(page?"#page="+page:"")));
       if(label) trail.append(node("span",label,{class:"muted"}));
+      if(check) trail.append(details("Check the past-paper solution",check));
     }
     card.append(trail);
   }
+  if(set.reflection) card.append(node("h4","Close your notes"),node("p",set.reflection),
+    node("p","Write the rule you will use next time and one step that still needs checking. Mark any problem where you used help."));
   if(!mentorView&&set.anchors.length) {
     const retest=node("div","",{class:"tools"});
     for(const q of set.anchors) retest.append(link("Return to Q"+q.number+" for the later redo",tutorLink(paperId,attemptId,q.number)));
@@ -167,7 +189,7 @@ function setCard(set) {
   }
   card.append(details("Prompt for more practice",
     "Give me five fresh GATE DA practice problems on "+set.title.toLowerCase()+
-    ". Use different assumptions or representations across the five. Show one problem at a time and wait for my attempt. "+
+    ". Give me two close variants, two transfers and one where I must choose the method. For MSQs ask for evidence on each choice. Use different assumptions or representations across the five. Show one problem at a time and wait for my attempt. "+
     "Ask for my first reasoning step and check it before showing the answer. Verify every choice and numerical answer independently."));
   return card;
 }
@@ -186,7 +208,14 @@ async function main() {
   request=mockFeedbackRequest(paperId,attemptId,mentorView);
   const {sets}=await request("curated-view");
   $("repair-link").href=studyLink("remedial.html",attemptId);
-  $("target-plan").textContent=paperId==="gate-da-mock-04"
+  const priorities=sets.filter(set=>set.day<4);
+  const schedule=[2,3].map(day=>{
+    const numbers=priorities.filter(set=>set.day===day).map(set=>"Q"+set.anchors[0].number);
+    return numbers.length?"Day "+day+" · Allow 30–35 minutes per original and its practice set ("+numbers.join(", ")+"). ":"";
+  }).join("");
+  $("target-plan").textContent=paperId==="gate-da-mock-05"
+    ?"Day 1 · Work through the diagnostic questions in order, one group at a time. Reconstruct what you tried before reading a solution. On a multiple-select item, classify each option as supported, ruled out or still open and give your evidence. "+schedule+"Day 3 · Redo the missed originals without notes. For each priority allow 10 minutes for the original, 5 for your own rule, 10 for the first two variations and 5–10 for the past paper. Use the other sets when a redo still needs work."
+    :paperId==="gate-da-mock-04"
     ?"On Repair Day 2, spend about 30–40 minutes each on weighted splits and pooled AUC. On Day 3, spend 25–35 minutes on PCA, then redo the missed originals without notes. The four follow-up sets cover the other misses. Open only the sets you can finish and check."
     :"Start with subspaces, conditioning, and classifier decisions on Repair Day 2. On Day 3, work through the graph and SQL sets and use the geometry set for the remaining SVM and k-means gaps. Finish with a no-notes redo of the missed originals.";
   const root=$("target-set-list");
@@ -197,6 +226,13 @@ async function main() {
     const block=node("div","",{class:"targeted-block"});
     block.append(node("h3",day===4?"Follow-up repairs for the other misses":"Repair Day "+day),...group.map(setCard));
     root.append(block);
+  }
+  if(paperId==="gate-da-mock-05"&&sets.length) {
+    const finish=node("section");
+    finish.append(node("h3","Day 3 · Independent check"),
+      node("p","Allow 5–8 minutes per missed original, including checking. Record any help. After a break, use a clean sheet for the new timed questions. Keep this score separate from your original redos."),
+      link("Start the mixed retest · 20 minutes","./mock-05/mixed-retest.html"));
+    root.append(finish);
   }
   $("target-status").textContent="";
   $("target-sessions").hidden=false;

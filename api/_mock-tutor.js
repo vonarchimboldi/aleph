@@ -1,3 +1,4 @@
+import {omittedQuestions} from './_mock-review-receipts.js';
 import {kvCommand} from './_platinum-progress-store.js';
 import {curatedRepairSetsFor,curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
 import {diagnosticForecast} from './_mock-forecast.js';
@@ -167,13 +168,14 @@ export async function mockTutorAction(input,{root,keyFor,now,generate}) {
   if(!receipt) throw fail('This attempted mock has not synced. Open the sitting receipt or confirm your original answer sheet, then try again.',404);
   const {rows,submittedAt}=receipt;
   const state=await readTutor(root);
-  const sessions=queues(rows,state,input.paperId);
+  const omitted=omittedQuestions(input.paperId,receipt.forecastRevision);
+  const sessions=queues(rows.filter(row=>!omitted.includes(row.number)),state,input.paperId);
   const finished=sessions.flat().every(item=>item.stage==='done');
   const concepts=finished?priorities(state):[];
   if(input.action==='tutor-list') return {sessions,concepts,finished,learning:learningSummary(state.items),causes:observedCauses(state.items)};
   if(!Number.isInteger(input.number)) throw fail('Choose a missed question.');
   const row=rows[input.number-1];
-  if(!row||row.earned>=row.possible) throw fail('Choose a missed question.');
+  if(!row||omitted.includes(row.number)||row.earned>=row.possible) throw fail('Choose a missed question.');
   const item=state.items[row.number];
   const material=materials[input.paperId];
   const {paper}=await material.paper();

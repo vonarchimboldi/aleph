@@ -1,3 +1,4 @@
+import {omittedQuestions} from './_mock-review-receipts.js';
 import {kvCommand} from './_platinum-progress-store.js';
 import {currentRepairProjection} from './_mock-forecast.js';
 import {mockStudyReceipts} from './_mock-receipts.js';
@@ -32,7 +33,12 @@ async function studyAttempt(receipt,keyFor,projection) {
     return {...row,subject:tag.subject,topic:tag.skill,
       coverage:uncovered.has(row.number)?'not-yet-covered':tutor.items[row.number]?.coverage==='covered'?'covered':'unknown'};
   });
-  const plan=buildRepairPlan(rows,report,projection);
+  const omitted=omittedQuestions(receipt.paperId,receipt.forecastRevision);
+  const eligible=rows.filter(row=>!omitted.includes(row.number));
+  const priorities=receipt.paperId==='gate-da-mock-05'
+    ?curatedRepairSetsFor(receipt.paperId).filter(set=>set.day<4).flatMap(set=>set.anchors)
+    :[];
+  const plan=buildRepairPlan(eligible,report,projection,priorities);
   const checks={...(progress?.checks??{})};
   for(const row of rows) {
     const retest=tutor.items[row.number]?.retest;
@@ -51,7 +57,7 @@ async function studyAttempt(receipt,keyFor,projection) {
   }
   const diagnosed=Object.values(tutor.items).filter(item=>item.diagnosis).length;
   return {...receipt,rows,plan,checks,curatedPractice:curated?curatedRepairSummary(curated,receipt.paperId):[],tutorLearning:learningSummary(tutor.items),
-    tutorProgress:{diagnosed,total:rows.filter(row=>row.earned<row.possible).length}};
+    tutorProgress:{diagnosed,total:eligible.filter(row=>row.earned<row.possible).length}};
 }
 
 export async function mockStudyAction(input,{keyFor,now}) {

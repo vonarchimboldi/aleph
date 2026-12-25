@@ -4,7 +4,7 @@ import {practiceFor} from "./remedial.js";
 const diagnosedCauses=new Set(["concept","calculation","attempt"]);
 export const checkResults={correct:"Correct on my own", retry:"Still need practice"};
 
-export function buildRepairPlan(rows,report,projection=null) {
+export function buildRepairPlan(rows,report,projection=null,preferred=[]) {
   const diagnoses=new Map((report?.rows??[]).map(row=>[row.number,row]));
   const groups=new Map(), retest=[];
   for(const row of rows) {
@@ -19,9 +19,13 @@ export function buildRepairPlan(rows,report,projection=null) {
     group.lost+=row.possible-row.earned;
     if(!group.diagnosis && diagnosedCauses.has(diagnosis?.cause)) group.diagnosis=diagnosis;
   }
+  const order=group=>{
+    const index=preferred.findIndex(n=>group.questions.includes(n));
+    return index<0?preferred.length:index;
+  };
   const priorities=[...groups.values()].map(group=>({...group,
     headroom:projection?repairHeadroom(projection,group.subject,group.topic):null}))
-    .sort((a,b)=>Number(Boolean(b.diagnosis))-Number(Boolean(a.diagnosis)) ||
+    .sort((a,b)=>order(a)-order(b) || Number(Boolean(b.diagnosis))-Number(Boolean(a.diagnosis)) ||
       (b.headroom?.marks??0)-(a.headroom?.marks??0) || b.lost-a.lost || a.questions[0]-b.questions[0])
     .slice(0,3)
     .map(({diagnosis,...group},index)=>({

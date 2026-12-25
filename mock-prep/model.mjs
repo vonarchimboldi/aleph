@@ -5,7 +5,7 @@ export const timedMocks = {
   "gate-da-mock-04": {title:"GATE DA Mock 4",url:"/mock-prep/mock-04/index.html",
     questionPdf:"/mock-prep/mock-04/gate-da-mock-04-questions.pdf",targetedRepair:true},
   "gate-da-mock-05": {title:"GATE DA Mock 5",url:"/mock-prep/mock-05/index.html",
-    questionPdf:"/mock-prep/mock-05/gate-da-mock-05-questions.pdf"}
+    questionPdf:"/mock-prep/mock-05/gate-da-mock-05-questions.pdf",targetedRepair:true}
 };
 
 export function tutorLink(paper,mock,question) {
