@@ -27,3 +27,9 @@ const text=content.join('\n');
 for(const snippet of ['2024','2025','2026','Mock 5','49',exam.expected.toFixed(1),score.expected.toFixed(1)])
   assert(text.includes(snippet),snippet);
 console.log('Verified the reviewer summary, saved forecast, model bands and pending checks using test observations.');
+
+content.length=0;
+const original={...data,releaseAudits:{[id]:{omitted:[60]}},calibration:{count:0},
+  forecasts:[{...data.forecasts[0],outcome:{actual:70,error:-1,subjects:[],items:[{number:60,earned:-2/3}]}}]};
+runInNewContext(display+'\nrender(data)',{data:original,timedMocks:{},document:{createElement:element,getElementById:element}});
+assert(content.join(' ').includes('72.67 / 100'));

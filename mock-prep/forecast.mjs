@@ -74,10 +74,16 @@ function render(data) {
     card.append(node("h3",title(forecast.paperId)),node("p",
       marks(forecast.expected)+" expected · Central 80% range "+band(forecast.interval)+" · Frozen "+at));
     const audit=data.releaseAudits?.[forecast.paperId];
-    if(audit){
+    if(audit?.omitted?.length) {
+      const item=forecast.outcome?.items.find(q=>q.number===60);
+      card.append(node("p","Review verdict · Revise. The original form omitted part of the correct response in Q60. Aleph excludes this question from estimates of current preparation."));
+      if(item) {
+        card.append(node("p","Original record "+marks(forecast.outcome.actual)+" / 100 · With two marks awarded to everyone "+
+          (forecast.outcome.actual-item.earned+2).toFixed(2)+" / 100. This comparison leaves the submitted mark intact."));
+      }
+    } else if(audit) {
       card.append(node("p","Rubric · "+audit.verdict+" · "+audit.checked+
-        " of 65 keys meet the proof standard · "+audit.pending+
-        " pending · "+(audit.firstPassMinutes?audit.firstPassMinutes+" min trial":"Timing trial pending"),{class:"muted"}));
+        " of 65 answers meet the proof standard · "+audit.pending+" outstanding · Timing trial pending.",{class:"muted"}));
     }
     if(forecast.examAtFreeze) {
       const saved=forecast.examAtFreeze;
@@ -89,10 +95,11 @@ function render(data) {
         table(["Subject","Expected marks","Actual marks","Difference","Attempted vs expected","Correct vs expected"],result.subjects.map(row=>
           [row.subject,marks(row.expected),marks(row.earned),signed(row.error),
             row.actualAttempts+" vs "+marks(row.expectedAttempts),row.actualCorrect+" vs "+marks(row.expectedCorrect)])));
-      if(result.items.length) {
+      const focus=result.items.filter(q=>!audit?.omitted?.includes(q.number));
+      if(focus.length) {
         const misses=node("details"),list=node("ul");
         misses.append(node("summary","Question-by-question forecast errors"));
-        for(const row of result.items) list.append(node("li","Q"+row.number+" · "+row.skill+
+        for(const row of focus) list.append(node("li","Q"+row.number+" · "+row.skill+
           " · Expected "+marks(row.expected)+" · Earned "+marks(row.earned)+" · "+signed(row.error)+" vs forecast · "+row.outcome));
         misses.append(list);
         card.append(misses);

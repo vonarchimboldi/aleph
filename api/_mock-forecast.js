@@ -1,4 +1,4 @@
-import {releaseAuditsById} from './_mock-review-receipts.js';
+import {auditForForm,omittedQuestions} from './_mock-review-receipts.js';
 import {createHash} from 'node:crypto';
 import {kvCommand} from './_platinum-progress-store.js';
 import {mockKeyRow,mockPaperIds,mockReceiptLearner,mockStudyReceipts,requireMockLink} from './_mock-receipts.js';
@@ -59,10 +59,13 @@ async function history(before) {
   }));
   const observed=papers.filter(paper=>paper.blueprint&&paper.first)
     .sort((a,b)=>b.first.submittedAt.localeCompare(a.first.submittedAt));
-  const observations=observed.flatMap(({blueprint,first},age)=>first.rows.map((row,i)=>({
-    ...row,subject:blueprint[i].subject,skill:blueprint[i].skill,type:blueprint[i].type,
-    weight:(first.source==='timed'?1:.65)*.8**age
-  })));
+  const observations=observed.flatMap(({id,blueprint,first},age)=>{
+    const omit=omittedQuestions(id,first.forecastRevision);
+    return first.rows.flatMap((row,i)=>omit.includes(row.number)?[]:[{
+      ...row,subject:blueprint[i].subject,skill:blueprint[i].skill,type:blueprint[i].type,
+      weight:(first.source==='timed'?1:.65)*.8**age
+    }]);
+  });
   return {papers,observations};
 }
 
@@ -132,7 +135,7 @@ export async function mockForecastAction(input,{now,publicKey,browserSession}) {
   if(input.action==='forecast-freeze') return freeze(input,now);
   if(input.action!=='forecast-overview') throw fail('Unknown forecast action.');
   const {papers,observations}=await history(now+1);
-  // The proxy fixes the subject, item-type and mark mix of an existing paper.
+  // The practice benchmark fixes the subject, item-type and mark mix of an existing paper.
   const current=projectScore(blueprintFor(referencePaper),observations);
   const {items,...projection}=current;
   const audited=papers.filter(row=>row.first&&row.blueprint);
@@ -142,8 +145,8 @@ export async function mockForecastAction(input,{now,publicKey,browserSession}) {
   }));
   const paired=forecasts.flatMap(row=>row.outcome?[row.outcome]:[]);
   const releaseAudits=Object.fromEntries(papers.flatMap(({id,saved})=>{
-    const rec=releaseAuditsById[id];
-    return rec&&rec.revisionId===saved?.revisionId?[[id,rec]]:[];
+    const receipt=auditForForm(id,saved?.revisionId);
+    return receipt?[[id,receipt]]:[];
   }));
   return {referencePaper,releaseAudits,examProjection:examProjection(observations),projection,evidence:{mocks:audited.length,questions:observations.length},
     forecasts,unpaired:audited.filter(row=>!row.outcome).map(row=>row.id),

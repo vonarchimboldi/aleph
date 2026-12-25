@@ -89,3 +89,10 @@ changedPrompt.questions[0].prompt+=' Edited.';
 assert.notEqual(questionFingerprint(changedPrompt.questions[0]),packet.questions[0].fingerprint);
 const prior=await assess({...c,id:'gate-da-mock-06'});
 assert.throws(()=>requireApproval({...c,id:'gate-da-mock-06'},{revisionId:c.revisionId,protocol:'blind-v1'},prior.result),/revise/);
+
+const {omittedQuestions,auditForForm}=await import('../api/_mock-review-receipts.js');
+const firstRelease='0ba7f73e18038e51408e639b2e108cd18d5a8fe85d932b7ad2fed41666b45ce4';
+assert.deepEqual(omittedQuestions(id,firstRelease),[60]);
+assert.deepEqual(omittedQuestions(id,c.revisionId),[]);
+assert.deepEqual(omittedQuestions('gate-da-mock-06',firstRelease),[]);
+assert.equal(auditForForm(id,firstRelease).verdict,'revise');
