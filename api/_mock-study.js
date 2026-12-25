@@ -5,12 +5,13 @@ import {tags as firstTags} from '../mock-prep/mock-01/tags.js';
 import {tags as secondTags} from '../mock-prep/mock-02/tags.js';
 import {tags as thirdTags} from '../mock-prep/mock-03/tags.js';
 import {tags as fourthTags} from '../mock-prep/mock-04/tags.js';
+import {tags as fifthTags} from '../mock-prep/mock-05/tags.js';
 import {curatedRepairSetsFor,curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
 import {learningSummary} from './_mock-tutor-learning.js';
 import {readTutor,tutorReport} from './_mock-tutor.js';
 import {buildRepairPlan,checkResults} from '../mock-prep/repair-plan.js';
 
-const tags={'gate-da-mock-01':firstTags,'gate-da-mock-02':secondTags,'gate-da-mock-03':thirdTags,'gate-da-mock-04':fourthTags};
+const tags={'gate-da-mock-01':firstTags,'gate-da-mock-02':secondTags,'gate-da-mock-03':thirdTags,'gate-da-mock-04':fourthTags,'gate-da-mock-05':fifthTags};
 const cas="local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 

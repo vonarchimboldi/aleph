@@ -6,6 +6,7 @@ import {paper as mockOneQuestions} from "./mock-01/paper.mjs";
 import {paper as mockTwoQuestions} from "./mock-02/paper.mjs";
 import {paper as mockThreeQuestions} from "./mock-03/paper.mjs";
 import {paper as mockFourQuestions} from "./mock-04/paper.mjs";
+import {paper as mockFiveQuestions} from "./mock-05/paper.mjs";
 import {gradeQuestion,validNumeric} from "./mock-01/scoring.mjs";
 import {readMockProgress, repairPlan} from "./hub-state.mjs";
 import {attachedBeforeLock, createWorkingFile, exportWorkingFiles, importWorkingFiles,
@@ -19,13 +20,15 @@ const timedQuestions = {
   "gate-da-mock-01":mockOneQuestions,
   "gate-da-mock-02":mockTwoQuestions,
   "gate-da-mock-03":mockThreeQuestions,
-  "gate-da-mock-04":mockFourQuestions
+  "gate-da-mock-04":mockFourQuestions,
+  "gate-da-mock-05":mockFiveQuestions
 };
 const timedMaterials = {
   "gate-da-mock-01":{key:()=>import("./mock-01/key.mjs"),tags:()=>import("./mock-01/tags.mjs")},
   "gate-da-mock-02":{key:()=>import("./mock-02/key.mjs"),tags:()=>import("./mock-02/tags.mjs")},
   "gate-da-mock-03":{key:()=>import("./mock-03/key.mjs"),tags:()=>import("./mock-03/tags.js")},
-  "gate-da-mock-04":{key:()=>import("./mock-04/key.mjs"),tags:()=>import("./mock-04/tags.js")}
+  "gate-da-mock-04":{key:()=>import("./mock-04/key.mjs"),tags:()=>import("./mock-04/tags.js")},
+  "gate-da-mock-05":{key:()=>import("./mock-05/key.mjs"),tags:()=>import("./mock-05/tags.js")}
 };
 const answerKeys = new Map();
 const reviewsInProgress = new Set();

@@ -8,13 +8,15 @@ const papers={
   "gate-da-mock-01":()=>import("./mock-01/paper.mjs"),
   "gate-da-mock-02":()=>import("./mock-02/paper.mjs"),
   "gate-da-mock-03":()=>import("./mock-03/paper.mjs"),
-  "gate-da-mock-04":()=>import("./mock-04/paper.mjs")
+  "gate-da-mock-04":()=>import("./mock-04/paper.mjs"),
+  "gate-da-mock-05":()=>import("./mock-05/paper.mjs")
 };
 const keys={
   "gate-da-mock-01":()=>import("./mock-01/key.mjs"),
   "gate-da-mock-02":()=>import("./mock-02/key.mjs"),
   "gate-da-mock-03":()=>import("./mock-03/key.mjs"),
-  "gate-da-mock-04":()=>import("./mock-04/key.mjs")
+  "gate-da-mock-04":()=>import("./mock-04/key.mjs"),
+  "gate-da-mock-05":()=>import("./mock-05/key.mjs")
 };
 const causeLabel={concept:"Conceptual mistake",calculation:"Calculation or transcription slip",attempt:"Attempt or timing decision"};
 const score=value=>Number(value.toFixed(2));

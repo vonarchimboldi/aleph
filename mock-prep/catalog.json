@@ -50,5 +50,15 @@
         "publishedAt": "2026-12-22T22:37:03.492Z"
       }
     }
+  },
+  {
+    "id": "gate-da-mock-05",
+    "title": "GATE DA Mock 5",
+    "kind": "Full GATE DA mock",
+    "details": "65 questions · 100 marks · 180 minutes",
+    "paper": {
+      "href": "/mock-prep/mock-05/index.html"
+    },
+    "flow": "gate-log"
   }
 ]
