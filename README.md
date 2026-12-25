@@ -59,14 +59,7 @@ Chapter 1 includes:
 
 ## Release a GATE DA mock
 
-Once the paper, worked key and tags are final, add the candidate to the Mock Tests catalog and register its sitting and scoring as usual. Freeze Priyanka’s forecast before publishing.
-
-```sh
-node scripts/prepare-mock-release.mjs gate-da-mock-04
-node scripts/prepare-mock-release.mjs gate-da-mock-04 --check
-```
-
-The prepare command records a private forecast against the candidate fingerprint and stamps the public catalog with the fingerprint and timestamp. Run the check on the exact files being published. If the candidate changes before release, prepare and check the revised form again. The timed sitting checks that its forecast exists before starting and records the revision with its receipt.
+Use the [release checklist](gate-da-eval/CHECKLIST.md) and [review record format](gate-da-eval/RELEASE.md). The full rubric, independent answers, deployment scoring table and timed-trial evidence are prerequisites for preparing Mock 6 onward. Freeze the score through the study API, then verify the exact published revision against the live service. First-attempt scores and predictions stay in the authenticated ledger.
 
 ## Local Development
 

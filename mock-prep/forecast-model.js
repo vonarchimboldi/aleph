@@ -92,7 +92,7 @@ function simulatedScores({items,groups},seed,runs) {
   return samples.sort((a,b)=>a-b);
 }
 
-export function projectScore(blueprint,observations,{seed=9241,runs=1600}={}) {
+export function projectScore(blueprint,observations,{seed=9241,runs=1600,onDraws}={}) {
   const model=scoreModel(blueprint,observations);
   const subjects=new Map();
   const items=model.items.map(({number,subject,skill,type,marks,pa,pc,expected})=>{
@@ -109,6 +109,7 @@ export function projectScore(blueprint,observations,{seed=9241,runs=1600}={}) {
   });
   const expected=sum(items.map(row=>row.expected));
   const samples=runs?simulatedScores(model,seed,runs):[];
+  if(onDraws) onDraws(samples);
   return {expected,target:scoreTarget,gap:Math.max(0,scoreTarget-expected),
     interval:samples.length?[samples[Math.floor(.1*runs)],samples[Math.floor(.9*runs)]]:null,
     probabilityTarget:samples.length?samples.filter(score=>score>=scoreTarget-1e-9).length/runs:null,

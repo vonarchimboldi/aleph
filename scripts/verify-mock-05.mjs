@@ -94,7 +94,7 @@ const forecastRequest={action:'forecast-freeze',paperId,revisionId,blueprint,adm
 const {forecast}=await mockFeedbackAction(forecastRequest,{now,publicKey});
 assert.equal(forecast.target,80);
 assert.equal(forecast.revisionId,revisionId);
-assert.deepEqual(await mockFeedbackAction({action:'forecast-available',paperId,revisionId},{now,publicKey}),{ready:true});
+assert.deepEqual(await mockFeedbackAction({action:'forecast-available',paperId,revisionId},{now,publicKey}),{ready:true,gradingRevision:createHash('sha256').update(JSON.stringify(mockFiveKey)).digest('hex')});
 
 const request=input=>mockReceiptAction({paperId,...input},now+3000,publicKey);
 const {url}=await request({action:'link',adminToken});

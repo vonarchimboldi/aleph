@@ -54,11 +54,15 @@ assert.equal(evaluateForecast(forecast,record).subjects[0].actualCorrect,9);
 
 const id='gate-da-mock-99',legacy='gate-da-mock-03';
 const now=Date.parse('2026-12-19T18:00:00Z');
-const revisionId='1'.repeat(64),stamp={forecastRevision:revisionId,forecastPreparedAt:new Date(now).toISOString()};
+const revisionId='1'.repeat(64),stamp={review:{protocol:'blind-v1',verdict:'accept',verified:65,firstPassMinutes:155,revisionId,evidenceHash:'e'.repeat(64)},forecastRevision:revisionId,forecastPreparedAt:new Date(now).toISOString()};
 assert(requiresForecast(id));
 assert(!requiresForecast(legacy));
 assert(!forecastPrepared({id,paper:{publishedAt:new Date(now).toISOString()}}));
 assert(forecastPrepared({id,paper:{...stamp,publishedAt:new Date(now).toISOString()}}));
+for(const change of [{verdict:'revise'},{revisionId:'2'.repeat(64)},{verified:64},{firstPassMinutes:161},{evidenceHash:null}]){
+  assert(!forecastPrepared({id,paper:{...stamp,publishedAt:new Date(now).toISOString(),review:{...stamp.review,...change}}}));
+}
+assert(!forecastPrepared({id,paper:{...stamp,review:null,publishedAt:new Date(now).toISOString()}}));
 assert(!forecastPrepared({id,paper:{...stamp,publishedAt:new Date(now-1000).toISOString()}}));
 
 for(const name of ['KV_REST_API_URL','UPSTASH_REDIS_REST_URL','aleph_KV_REST_API_URL']) assert(!process.env[name]);
@@ -85,6 +89,11 @@ const answers=Object.fromEntries(paper.map((q,i)=>[q.number,q.type==='NAT'?Strin
 await mockReceiptAction({action:'submit',paperId:legacy,attemptId:randomUUID(),token,started:now-120000,finished:now-1000,answers},now,publicKey);
 const data=await call({action:'forecast-overview',paperId:legacy,token});
 assert(data.projection.expected>base.expected);
+assert(Number.isFinite(data.examProjection.expected));
+assert.deepEqual(data.examProjection.years.map(row=>row.year),[2024,2025,2026]);
+assert(data.examProjection.interval[0]<data.examProjection.interval[1]);
+assert.equal(data.examProjection.expected,data.examProjection.years.reduce((sum,y)=>sum+y.expected,0)/3);
+assert.equal(saved.forecast.examAtFreeze,null);
 assert.equal(data.evidence.mocks,1);
 assert.deepEqual(data.unpaired,[legacy]);
 assert.equal(data.calibration.count,0);
@@ -92,3 +101,9 @@ assert((await mockReleaseNotices('user-priyanka',now)).every(n=>!n.href.includes
 const catalog=JSON.parse(await readFile(new URL('../mock-prep/catalog.json',import.meta.url),'utf8'));
 assert(catalog.filter(entry=>entry.paper?.publishedAt).every(forecastPrepared));
 console.log('Verified GATE scoring, stable uncertainty, evidence updates, immutable revision forecasts, pre-sitting matching, and repair ranking.');
+
+// When the next form is prepared, both estimates must use only the ledger as of that freeze.
+const future='gate-da-mock-98';
+const secondForm=await call({...freeze,paperId:future,revisionId:'d'.repeat(64)});
+assert.deepEqual(secondForm.forecast.examAtFreeze,data.examProjection);
+assert.equal((await call(freeze)).forecast.examAtFreeze,null);

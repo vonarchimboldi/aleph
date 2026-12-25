@@ -450,7 +450,7 @@ export const key = [
     "answer": [
       "B"
     ],
-    "why": "L uses two leaves and sets α=6. If x≤6, M stops after one and R needs two, giving five. If 6<x<7, M uses two and R uses two, giving six. If x≥7 the new bound is at least 7, so R cuts off after one and the total is also five."
+    "why": "L evaluates two leaves and sets α=6. When x≤6, M stops at its first leaf. R needs two leaves, giving 2+1+2=5. For 6<x<7, M and R each need two leaves, giving six. For x≥7, both leaves of M are visited and α becomes min(x,8)≥7. R then stops at 7. The count is 2+2+1=5. The equality cutoffs include both 6 and 7."
   },
   {
     "number": 61,

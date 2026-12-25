@@ -36,13 +36,22 @@ function band(range) {
 function render(data) {
   const root=$("forecast-content"),{projection,evidence,forecasts,calibration}=data;
   const current=node("section");
-  current.append(node("h2","Current planning estimate"),
+  const exam=data.examProjection;
+  if(exam) {
+    current.append(node("h2","GATE DA · Estimated marks today"),
+      node("p",marks(exam.expected)+" / 100 expected",{class:"signal"}),
+      node("p","Central 80% range "+band(exam.interval)+" · "+percent(exam.probabilityTarget)+" chance of reaching "+exam.target+" marks under this model."),
+      node("p","Based on "+evidence.mocks+" first submissions covering "+evidence.questions+" items. The reviewer gives equal weight to the 2024, 2025 and 2026 GATE DA mixes, with the usual 15 aptitude marks in each.",{class:"muted"}),
+      table(["Historical mix","Expected marks"],exam.years.map(row=>[String(row.year),marks(row.expected)])),
+      node("p","These are raw marks out of 100. This model estimates marks under current preparation. Converting them to a scaled score or rank would require the exam cohort’s results.",{class:"muted"}));
+  }
+  current.append(node("h2","Practice benchmark · Mock 3 mix"),
     node("p",marks(projection.expected)+" / 100 expected",{class:"signal"}),
     node("p","Central 80% range "+band(projection.interval)+" · Model probability of reaching 80 is "+percent(projection.probabilityTarget)+"."),
     node("p",projection.gap>0?marks(projection.gap)+" expected marks below the 80-point target.":
       "The current expectation reaches the 80-point target."),
     node("p",evidence.mocks?
-      "Uses "+evidence.mocks+" first mock submissions and the question mix of "+title(data.referencePaper)+" as a GATE-style planning proxy.":
+      "Uses "+evidence.mocks+" first mock submissions and the question mix of "+title(data.referencePaper)+" to compare practice results on a fixed form. Its mix is different from the three exam mixes above.":
       "No scored mock is available yet. This estimate is driven by the starting assumptions.",
     {class:"muted"}));
   const details=node("details");
@@ -64,6 +73,16 @@ function render(data) {
     const at=new Date(forecast.frozenAt).toLocaleString();
     card.append(node("h3",title(forecast.paperId)),node("p",
       marks(forecast.expected)+" expected · Central 80% range "+band(forecast.interval)+" · Frozen "+at));
+    const audit=data.releaseAudits?.[forecast.paperId];
+    if(audit){
+      card.append(node("p","Rubric · "+audit.verdict+" · "+audit.checked+
+        " of 65 keys meet the proof standard · "+audit.pending+
+        " pending · "+(audit.firstPassMinutes?audit.firstPassMinutes+" min trial":"Timing trial pending"),{class:"muted"}));
+    }
+    if(forecast.examAtFreeze) {
+      const saved=forecast.examAtFreeze;
+      card.append(node("p","GATE DA estimate at the same cutoff · "+marks(saved.expected)+" / 100 · Central 80% range "+band(saved.interval)));
+    }
     if(forecast.outcome) {
       const result=forecast.outcome;
       card.append(node("p",marks(result.actual)+" actual · "+signed(result.error)+" marks versus forecast"),

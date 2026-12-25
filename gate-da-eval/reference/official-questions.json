@@ -1,0 +1,3307 @@
+[
+  {
+    "id": "DA-2024-Q11",
+    "year": 2024,
+    "number": 11,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=9",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 9
+    }
+  },
+  {
+    "id": "DA-2024-Q12",
+    "year": 2024,
+    "number": 12,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=9",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 9
+    }
+  },
+  {
+    "id": "DA-2024-Q13",
+    "year": 2024,
+    "number": 13,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=10",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 10
+    }
+  },
+  {
+    "id": "DA-2024-Q14",
+    "year": 2024,
+    "number": 14,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=10",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 10
+    }
+  },
+  {
+    "id": "DA-2024-Q15",
+    "year": 2024,
+    "number": 15,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=11",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 11
+    }
+  },
+  {
+    "id": "DA-2024-Q16",
+    "year": 2024,
+    "number": 16,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=11",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 11
+    }
+  },
+  {
+    "id": "DA-2024-Q17",
+    "year": 2024,
+    "number": 17,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=12",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 12
+    }
+  },
+  {
+    "id": "DA-2024-Q18",
+    "year": 2024,
+    "number": 18,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=12",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 12
+    }
+  },
+  {
+    "id": "DA-2024-Q19",
+    "year": 2024,
+    "number": 19,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=13",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 13
+    }
+  },
+  {
+    "id": "DA-2024-Q20",
+    "year": 2024,
+    "number": 20,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=13",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 13
+    }
+  },
+  {
+    "id": "DA-2024-Q21",
+    "year": 2024,
+    "number": 21,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=14",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 14
+    }
+  },
+  {
+    "id": "DA-2024-Q22",
+    "year": 2024,
+    "number": 22,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=14",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 14
+    }
+  },
+  {
+    "id": "DA-2024-Q23",
+    "year": 2024,
+    "number": 23,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=15",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 15
+    }
+  },
+  {
+    "id": "DA-2024-Q24",
+    "year": 2024,
+    "number": 24,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=15",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 15
+    }
+  },
+  {
+    "id": "DA-2024-Q25",
+    "year": 2024,
+    "number": 25,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2024-Q26",
+    "year": 2024,
+    "number": 26,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2024-Q27",
+    "year": 2024,
+    "number": 27,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=17",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 17
+    }
+  },
+  {
+    "id": "DA-2024-Q28",
+    "year": 2024,
+    "number": 28,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=17",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 17
+    }
+  },
+  {
+    "id": "DA-2024-Q29",
+    "year": 2024,
+    "number": 29,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2024-Q30",
+    "year": 2024,
+    "number": 30,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0",
+      "to": "0"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2024-Q31",
+    "year": 2024,
+    "number": 31,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "3",
+      "to": "3"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=19",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 19
+    }
+  },
+  {
+    "id": "DA-2024-Q32",
+    "year": 2024,
+    "number": 32,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "17",
+      "to": "17"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2024-Q33",
+    "year": 2024,
+    "number": 33,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.24",
+      "to": "0.24"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2024-Q34",
+    "year": 2024,
+    "number": 34,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "42",
+      "to": "42"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2024-Q35",
+    "year": 2024,
+    "number": 35,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0",
+      "to": "0"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2024-Q36",
+    "year": 2024,
+    "number": 36,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2024-Q37",
+    "year": 2024,
+    "number": 37,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=22",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 22
+    }
+  },
+  {
+    "id": "DA-2024-Q38",
+    "year": 2024,
+    "number": 38,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=23",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 23
+    }
+  },
+  {
+    "id": "DA-2024-Q39",
+    "year": 2024,
+    "number": 39,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=24",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 24
+    }
+  },
+  {
+    "id": "DA-2024-Q40",
+    "year": 2024,
+    "number": 40,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=25",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 25
+    }
+  },
+  {
+    "id": "DA-2024-Q41",
+    "year": 2024,
+    "number": 41,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=25",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 25
+    }
+  },
+  {
+    "id": "DA-2024-Q42",
+    "year": 2024,
+    "number": 42,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=26",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 26
+    }
+  },
+  {
+    "id": "DA-2024-Q43",
+    "year": 2024,
+    "number": 43,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=27",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 27
+    }
+  },
+  {
+    "id": "DA-2024-Q44",
+    "year": 2024,
+    "number": 44,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=28",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 28
+    }
+  },
+  {
+    "id": "DA-2024-Q45",
+    "year": 2024,
+    "number": 45,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=28",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 28
+    }
+  },
+  {
+    "id": "DA-2024-Q46",
+    "year": 2024,
+    "number": 46,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=29",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 29
+    }
+  },
+  {
+    "id": "DA-2024-Q47",
+    "year": 2024,
+    "number": 47,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=30",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 30
+    }
+  },
+  {
+    "id": "DA-2024-Q48",
+    "year": 2024,
+    "number": 48,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=31",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 31
+    }
+  },
+  {
+    "id": "DA-2024-Q49",
+    "year": 2024,
+    "number": 49,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=32",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 32
+    }
+  },
+  {
+    "id": "DA-2024-Q50",
+    "year": 2024,
+    "number": 50,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=32",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 32
+    }
+  },
+  {
+    "id": "DA-2024-Q51",
+    "year": 2024,
+    "number": 51,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=33",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 33
+    }
+  },
+  {
+    "id": "DA-2024-Q52",
+    "year": 2024,
+    "number": 52,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=34",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 34
+    }
+  },
+  {
+    "id": "DA-2024-Q53",
+    "year": 2024,
+    "number": 53,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=35",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 35
+    }
+  },
+  {
+    "id": "DA-2024-Q54",
+    "year": 2024,
+    "number": 54,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=36",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 36
+    }
+  },
+  {
+    "id": "DA-2024-Q55",
+    "year": 2024,
+    "number": 55,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=37",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 37
+    }
+  },
+  {
+    "id": "DA-2024-Q56",
+    "year": 2024,
+    "number": 56,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.125",
+      "to": "0.125"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=37",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 37
+    }
+  },
+  {
+    "id": "DA-2024-Q57",
+    "year": 2024,
+    "number": 57,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.2",
+      "to": "0.2"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=38",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 38
+    }
+  },
+  {
+    "id": "DA-2024-Q58",
+    "year": 2024,
+    "number": 58,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.25",
+      "to": "0.25"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=38",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 38
+    }
+  },
+  {
+    "id": "DA-2024-Q59",
+    "year": 2024,
+    "number": 59,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "marks-to-all"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=38",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 38
+    }
+  },
+  {
+    "id": "DA-2024-Q60",
+    "year": 2024,
+    "number": 60,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.5",
+      "to": "0.5"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=38",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 38
+    }
+  },
+  {
+    "id": "DA-2024-Q61",
+    "year": 2024,
+    "number": 61,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "55",
+      "to": "55"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 39
+    }
+  },
+  {
+    "id": "DA-2024-Q62",
+    "year": 2024,
+    "number": 62,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.12",
+      "to": "0.13"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 39
+    }
+  },
+  {
+    "id": "DA-2024-Q63",
+    "year": 2024,
+    "number": 63,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "5",
+      "to": "5"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=40",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 40
+    }
+  },
+  {
+    "id": "DA-2024-Q64",
+    "year": 2024,
+    "number": 64,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.125",
+      "to": "0.125"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=41",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 41
+    }
+  },
+  {
+    "id": "DA-2024-Q65",
+    "year": 2024,
+    "number": 65,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.062",
+      "to": "0.063"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2024/DA24S1.pdf#page=41",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2024/DAFinalAnswerKey.pdf",
+      "localPaper": "gate-da-papers/gate-da-2024-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2024-answer-key.pdf",
+      "page": 41
+    }
+  },
+  {
+    "id": "DA-2025-Q11",
+    "year": 2025,
+    "number": 11,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=10",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 10
+    }
+  },
+  {
+    "id": "DA-2025-Q12",
+    "year": 2025,
+    "number": 12,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=10",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 10
+    }
+  },
+  {
+    "id": "DA-2025-Q13",
+    "year": 2025,
+    "number": 13,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=10",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 10
+    }
+  },
+  {
+    "id": "DA-2025-Q14",
+    "year": 2025,
+    "number": 14,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=11",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 11
+    }
+  },
+  {
+    "id": "DA-2025-Q15",
+    "year": 2025,
+    "number": 15,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=11",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 11
+    }
+  },
+  {
+    "id": "DA-2025-Q16",
+    "year": 2025,
+    "number": 16,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=11",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 11
+    }
+  },
+  {
+    "id": "DA-2025-Q17",
+    "year": 2025,
+    "number": 17,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=12",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 12
+    }
+  },
+  {
+    "id": "DA-2025-Q18",
+    "year": 2025,
+    "number": 18,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=12",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 12
+    }
+  },
+  {
+    "id": "DA-2025-Q19",
+    "year": 2025,
+    "number": 19,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=13",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 13
+    }
+  },
+  {
+    "id": "DA-2025-Q20",
+    "year": 2025,
+    "number": 20,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=13",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 13
+    }
+  },
+  {
+    "id": "DA-2025-Q21",
+    "year": 2025,
+    "number": 21,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=14",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 14
+    }
+  },
+  {
+    "id": "DA-2025-Q22",
+    "year": 2025,
+    "number": 22,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=14",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 14
+    }
+  },
+  {
+    "id": "DA-2025-Q23",
+    "year": 2025,
+    "number": 23,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=15",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 15
+    }
+  },
+  {
+    "id": "DA-2025-Q24",
+    "year": 2025,
+    "number": 24,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=15",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 15
+    }
+  },
+  {
+    "id": "DA-2025-Q25",
+    "year": 2025,
+    "number": 25,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=15",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 15
+    }
+  },
+  {
+    "id": "DA-2025-Q26",
+    "year": 2025,
+    "number": 26,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2025-Q27",
+    "year": 2025,
+    "number": 27,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2025-Q28",
+    "year": 2025,
+    "number": 28,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2025-Q29",
+    "year": 2025,
+    "number": 29,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2025-Q30",
+    "year": 2025,
+    "number": 30,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=17",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 17
+    }
+  },
+  {
+    "id": "DA-2025-Q31",
+    "year": 2025,
+    "number": 31,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.25",
+      "to": "0.25"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=17",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 17
+    }
+  },
+  {
+    "id": "DA-2025-Q32",
+    "year": 2025,
+    "number": 32,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.5",
+      "to": "0.5"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=17",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 17
+    }
+  },
+  {
+    "id": "DA-2025-Q33",
+    "year": 2025,
+    "number": 33,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "3",
+      "to": "3"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2025-Q34",
+    "year": 2025,
+    "number": 34,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.285",
+      "to": "0.287"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2025-Q35",
+    "year": 2025,
+    "number": 35,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.39",
+      "to": "0.41"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2025-Q36",
+    "year": 2025,
+    "number": 36,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=19",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 19
+    }
+  },
+  {
+    "id": "DA-2025-Q37",
+    "year": 2025,
+    "number": 37,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=19",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 19
+    }
+  },
+  {
+    "id": "DA-2025-Q38",
+    "year": 2025,
+    "number": 38,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=19",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 19
+    }
+  },
+  {
+    "id": "DA-2025-Q39",
+    "year": 2025,
+    "number": 39,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2025-Q40",
+    "year": 2025,
+    "number": 40,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2025-Q41",
+    "year": 2025,
+    "number": 41,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2025-Q42",
+    "year": 2025,
+    "number": 42,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=22",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 22
+    }
+  },
+  {
+    "id": "DA-2025-Q43",
+    "year": 2025,
+    "number": 43,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=23",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 23
+    }
+  },
+  {
+    "id": "DA-2025-Q44",
+    "year": 2025,
+    "number": 44,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=24",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 24
+    }
+  },
+  {
+    "id": "DA-2025-Q45",
+    "year": 2025,
+    "number": 45,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=24",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 24
+    }
+  },
+  {
+    "id": "DA-2025-Q46",
+    "year": 2025,
+    "number": 46,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=25",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 25
+    }
+  },
+  {
+    "id": "DA-2025-Q47",
+    "year": 2025,
+    "number": 47,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=26",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 26
+    }
+  },
+  {
+    "id": "DA-2025-Q48",
+    "year": 2025,
+    "number": 48,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=26",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 26
+    }
+  },
+  {
+    "id": "DA-2025-Q49",
+    "year": 2025,
+    "number": 49,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=27",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 27
+    }
+  },
+  {
+    "id": "DA-2025-Q50",
+    "year": 2025,
+    "number": 50,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=27",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 27
+    }
+  },
+  {
+    "id": "DA-2025-Q51",
+    "year": 2025,
+    "number": 51,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=27",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 27
+    }
+  },
+  {
+    "id": "DA-2025-Q52",
+    "year": 2025,
+    "number": 52,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=28",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 28
+    }
+  },
+  {
+    "id": "DA-2025-Q53",
+    "year": 2025,
+    "number": 53,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=28",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 28
+    }
+  },
+  {
+    "id": "DA-2025-Q54",
+    "year": 2025,
+    "number": 54,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=29",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 29
+    }
+  },
+  {
+    "id": "DA-2025-Q55",
+    "year": 2025,
+    "number": 55,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=29",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 29
+    }
+  },
+  {
+    "id": "DA-2025-Q56",
+    "year": 2025,
+    "number": 56,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=30",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 30
+    }
+  },
+  {
+    "id": "DA-2025-Q57",
+    "year": 2025,
+    "number": 57,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=31",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 31
+    }
+  },
+  {
+    "id": "DA-2025-Q58",
+    "year": 2025,
+    "number": 58,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=31",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 31
+    }
+  },
+  {
+    "id": "DA-2025-Q59",
+    "year": 2025,
+    "number": 59,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0",
+      "to": "0"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=31",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 31
+    }
+  },
+  {
+    "id": "DA-2025-Q60",
+    "year": 2025,
+    "number": 60,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "100",
+      "to": "100"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=32",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 32
+    }
+  },
+  {
+    "id": "DA-2025-Q61",
+    "year": 2025,
+    "number": 61,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "66.6",
+      "to": "66.7"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=32",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 32
+    }
+  },
+  {
+    "id": "DA-2025-Q62",
+    "year": 2025,
+    "number": 62,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "1",
+      "to": "1"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=32",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 32
+    }
+  },
+  {
+    "id": "DA-2025-Q63",
+    "year": 2025,
+    "number": 63,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "160",
+      "to": "160"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=33",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 33
+    }
+  },
+  {
+    "id": "DA-2025-Q64",
+    "year": 2025,
+    "number": 64,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "24",
+      "to": "24"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=34",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 34
+    }
+  },
+  {
+    "id": "DA-2025-Q65",
+    "year": 2025,
+    "number": 65,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "75",
+      "to": "75"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2025/DA2025.pdf#page=34",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2025_Key/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2025-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2025-answer-key.pdf",
+      "page": 34
+    }
+  },
+  {
+    "id": "DA-2026-Q11",
+    "year": 2026,
+    "number": 11,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=8",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 8
+    }
+  },
+  {
+    "id": "DA-2026-Q12",
+    "year": 2026,
+    "number": 12,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=8",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 8
+    }
+  },
+  {
+    "id": "DA-2026-Q13",
+    "year": 2026,
+    "number": 13,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=9",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 9
+    }
+  },
+  {
+    "id": "DA-2026-Q14",
+    "year": 2026,
+    "number": 14,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=9",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 9
+    }
+  },
+  {
+    "id": "DA-2026-Q15",
+    "year": 2026,
+    "number": 15,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=10",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 10
+    }
+  },
+  {
+    "id": "DA-2026-Q16",
+    "year": 2026,
+    "number": 16,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=11",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 11
+    }
+  },
+  {
+    "id": "DA-2026-Q17",
+    "year": 2026,
+    "number": 17,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=12",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 12
+    }
+  },
+  {
+    "id": "DA-2026-Q18",
+    "year": 2026,
+    "number": 18,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=12",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 12
+    }
+  },
+  {
+    "id": "DA-2026-Q19",
+    "year": 2026,
+    "number": 19,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=13",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 13
+    }
+  },
+  {
+    "id": "DA-2026-Q20",
+    "year": 2026,
+    "number": 20,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=13",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 13
+    }
+  },
+  {
+    "id": "DA-2026-Q21",
+    "year": 2026,
+    "number": 21,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=14",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 14
+    }
+  },
+  {
+    "id": "DA-2026-Q22",
+    "year": 2026,
+    "number": 22,
+    "format": "MCQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=14",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 14
+    }
+  },
+  {
+    "id": "DA-2026-Q23",
+    "year": 2026,
+    "number": 23,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=15",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 15
+    }
+  },
+  {
+    "id": "DA-2026-Q24",
+    "year": 2026,
+    "number": 24,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=16",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 16
+    }
+  },
+  {
+    "id": "DA-2026-Q25",
+    "year": 2026,
+    "number": 25,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=17",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 17
+    }
+  },
+  {
+    "id": "DA-2026-Q26",
+    "year": 2026,
+    "number": 26,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2026-Q27",
+    "year": 2026,
+    "number": 27,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=18",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 18
+    }
+  },
+  {
+    "id": "DA-2026-Q28",
+    "year": 2026,
+    "number": 28,
+    "format": "MSQ",
+    "marks": 1,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=19",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 19
+    }
+  },
+  {
+    "id": "DA-2026-Q29",
+    "year": 2026,
+    "number": 29,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "8.90",
+      "to": "9.10"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2026-Q30",
+    "year": 2026,
+    "number": 30,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "2",
+      "to": "2"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2026-Q31",
+    "year": 2026,
+    "number": 31,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "10",
+      "to": "10"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=20",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 20
+    }
+  },
+  {
+    "id": "DA-2026-Q32",
+    "year": 2026,
+    "number": 32,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "195",
+      "to": "195"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2026-Q33",
+    "year": 2026,
+    "number": 33,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "10",
+      "to": "10"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2026-Q34",
+    "year": 2026,
+    "number": 34,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.34",
+      "to": "0.36"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2026-Q35",
+    "year": 2026,
+    "number": 35,
+    "format": "NAT",
+    "marks": 1,
+    "officialKey": {
+      "kind": "range",
+      "from": "1",
+      "to": "1"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=21",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 21
+    }
+  },
+  {
+    "id": "DA-2026-Q36",
+    "year": 2026,
+    "number": 36,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=22",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 22
+    }
+  },
+  {
+    "id": "DA-2026-Q37",
+    "year": 2026,
+    "number": 37,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=23",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 23
+    }
+  },
+  {
+    "id": "DA-2026-Q38",
+    "year": 2026,
+    "number": 38,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=23",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 23
+    }
+  },
+  {
+    "id": "DA-2026-Q39",
+    "year": 2026,
+    "number": 39,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=24",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 24
+    }
+  },
+  {
+    "id": "DA-2026-Q40",
+    "year": 2026,
+    "number": 40,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=25",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 25
+    }
+  },
+  {
+    "id": "DA-2026-Q41",
+    "year": 2026,
+    "number": 41,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=26",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 26
+    }
+  },
+  {
+    "id": "DA-2026-Q42",
+    "year": 2026,
+    "number": 42,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=27",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 27
+    }
+  },
+  {
+    "id": "DA-2026-Q43",
+    "year": 2026,
+    "number": 43,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=28",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 28
+    }
+  },
+  {
+    "id": "DA-2026-Q44",
+    "year": 2026,
+    "number": 44,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=29",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 29
+    }
+  },
+  {
+    "id": "DA-2026-Q45",
+    "year": 2026,
+    "number": 45,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=29",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 29
+    }
+  },
+  {
+    "id": "DA-2026-Q46",
+    "year": 2026,
+    "number": 46,
+    "format": "MCQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=30",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 30
+    }
+  },
+  {
+    "id": "DA-2026-Q47",
+    "year": 2026,
+    "number": 47,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=31",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 31
+    }
+  },
+  {
+    "id": "DA-2026-Q48",
+    "year": 2026,
+    "number": 48,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=31",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 31
+    }
+  },
+  {
+    "id": "DA-2026-Q49",
+    "year": 2026,
+    "number": 49,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=32",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 32
+    }
+  },
+  {
+    "id": "DA-2026-Q50",
+    "year": 2026,
+    "number": 50,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=33",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 33
+    }
+  },
+  {
+    "id": "DA-2026-Q51",
+    "year": 2026,
+    "number": 51,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=34",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 34
+    }
+  },
+  {
+    "id": "DA-2026-Q52",
+    "year": 2026,
+    "number": 52,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "D"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=35",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 35
+    }
+  },
+  {
+    "id": "DA-2026-Q53",
+    "year": 2026,
+    "number": 53,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "A",
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=35",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 35
+    }
+  },
+  {
+    "id": "DA-2026-Q54",
+    "year": 2026,
+    "number": 54,
+    "format": "MSQ",
+    "marks": 2,
+    "officialKey": {
+      "kind": "choices",
+      "letters": [
+        "B",
+        "C"
+      ]
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=36",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 36
+    }
+  },
+  {
+    "id": "DA-2026-Q55",
+    "year": 2026,
+    "number": 55,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "6.90",
+      "to": "7.10"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=36",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 36
+    }
+  },
+  {
+    "id": "DA-2026-Q56",
+    "year": 2026,
+    "number": 56,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "135",
+      "to": "135"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=37",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 37
+    }
+  },
+  {
+    "id": "DA-2026-Q57",
+    "year": 2026,
+    "number": 57,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.76",
+      "to": "0.78"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=37",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 37
+    }
+  },
+  {
+    "id": "DA-2026-Q58",
+    "year": 2026,
+    "number": 58,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "8",
+      "to": "8"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=37",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 37
+    }
+  },
+  {
+    "id": "DA-2026-Q59",
+    "year": 2026,
+    "number": 59,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "2",
+      "to": "3"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=38",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 38
+    }
+  },
+  {
+    "id": "DA-2026-Q60",
+    "year": 2026,
+    "number": 60,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "3",
+      "to": "3"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=38",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 38
+    }
+  },
+  {
+    "id": "DA-2026-Q61",
+    "year": 2026,
+    "number": 61,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "4",
+      "to": "4"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 39
+    }
+  },
+  {
+    "id": "DA-2026-Q62",
+    "year": 2026,
+    "number": 62,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "10",
+      "to": "10"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 39
+    }
+  },
+  {
+    "id": "DA-2026-Q63",
+    "year": 2026,
+    "number": 63,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0",
+      "to": "0"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 39
+    }
+  },
+  {
+    "id": "DA-2026-Q64",
+    "year": 2026,
+    "number": 64,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "0.08",
+      "to": "0.12"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 39
+    }
+  },
+  {
+    "id": "DA-2026-Q65",
+    "year": 2026,
+    "number": 65,
+    "format": "NAT",
+    "marks": 2,
+    "officialKey": {
+      "kind": "range",
+      "from": "1",
+      "to": "1"
+    },
+    "provenance": {
+      "paper": "https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=39",
+      "key": "https://gate2026.iitg.ac.in/doc/download/2026/Keys/DA_Keys.pdf",
+      "localPaper": "gate-da-papers/gate-da-2026-question-paper.pdf",
+      "localKey": "gate-da-papers/gate-da-2026-answer-key.pdf",
+      "page": 39
+    }
+  }
+]

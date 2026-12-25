@@ -632,13 +632,13 @@ export const paper = [
   {
     "number": 60,
     "marks": 2,
-    "prompt": "A MAX node has three MIN children L, M and R, visited left to right. Their ordered leaves are L=(6,9), M=(x,8) and R=(7,5,10). Search depth-first with alpha-beta pruning, initially α=−∞ and β=+∞. Prune on α≥β. For which real x does the search evaluate exactly five leaves?",
+    "prompt": "A MAX node has three MIN children L, M and R, visited left to right. Their ordered leaves are L=(6,9), M=(x,8) and R=(7,5,10). Search depth-first with alpha-beta pruning, initially α=−∞ and β=+∞. Prune on α≥β. Which option describes the complete set of real x for which exactly five leaves are evaluated?",
     "type": "MCQ",
     "options": [
-      "7≤x<8",
-      "x≤6",
-      "6<x<7",
-      "x≥8"
+      "6 < x ≤ 7",
+      "x ≤ 6 or x ≥ 7",
+      "6 < x < 7",
+      "x < 6 or x > 7"
     ]
   },
   {

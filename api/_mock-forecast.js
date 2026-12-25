@@ -1,3 +1,5 @@
+import {releaseAuditsById} from './_mock-review-receipts.js';
+import {createHash} from 'node:crypto';
 import {kvCommand} from './_platinum-progress-store.js';
 import {mockKeyRow,mockPaperIds,mockReceiptLearner,mockStudyReceipts,requireMockLink} from './_mock-receipts.js';
 import {requireStudyAdmin} from './_study-admin-auth.js';
@@ -9,6 +11,7 @@ import {requiresForecast,validForecastRevision} from '../mock-prep/forecast-rele
 
 const legacy={'gate-da-mock-01':firstTags,'gate-da-mock-02':secondTags,'gate-da-mock-03':thirdTags};
 const subjects=new Set(thirdTags.map(tag=>tag.subject));
+import {examProjection} from '../mock-prep/exam-projection.js';
 const referencePaper='gate-da-mock-03';
 const modelVersion='subject-format-v1';
 const forecastKey=id=>'aleph:mock-forecast:v1:'+mockReceiptLearner+':'+id;
@@ -79,7 +82,7 @@ export async function diagnosticForecast(paperId,receipt,row) {
 
 function summary(forecast) {
   const {paperId,revisionId,frozenAt,expected,interval,probabilityTarget,target,gap,evidence,subjects,model}=forecast;
-  return {paperId,revisionId,frozenAt,expected,interval,probabilityTarget,target,gap,evidence,subjects,model};
+  return {examAtFreeze:forecast.examAtFreeze,paperId,revisionId,frozenAt,expected,interval,probabilityTarget,target,gap,evidence,subjects,model};
 }
 async function freeze(input,now) {
   if(!requiresForecast(input.paperId)||!validForecastRevision(input.revisionId)) {
@@ -99,7 +102,7 @@ async function freeze(input,now) {
   }
   const {papers,observations}=await history(now);
   const projection=projectScore(blueprint,observations,{seed:Number.parseInt(input.revisionId.slice(0,8),16)});
-  const forecast={...projection,model:modelVersion,paperId:input.paperId,revisionId:input.revisionId,frozenAt:now,blueprint,
+  const forecast={...projection,examAtFreeze:examProjection(observations),model:modelVersion,paperId:input.paperId,revisionId:input.revisionId,frozenAt:now,blueprint,
     evidence:{papers:papers.filter(p=>p.first&&p.blueprint).map(p=>({paperId:p.id,submittedAt:p.first.submittedAt})),questions:observations.length}};
   const next={revision:ledger.revision+1,forms:[...ledger.forms,forecast]};
   if(Number(await kvCommand(['EVAL',compareAndSet,1,forecastKey(input.paperId),String(ledger.revision),JSON.stringify(next)]))!==1) {
@@ -118,7 +121,10 @@ export async function mockForecastAction(input,{now,publicKey,browserSession}) {
       const key=mockKeyRow(input.paperId,q.number);
       return key?.[0]===q.type&&key[1]===q.marks;
     }));
-    return {ready};
+    if(!ready)return {ready:false};
+    // Digest only the active server marking rows. Checking type and marks misses a wrong answer letter.
+    const rows=saved.blueprint.map(q=>mockKeyRow(input.paperId,q.number));
+    return {ready:true,gradingRevision:createHash('sha256').update(JSON.stringify(rows)).digest('hex')};
   }
   if(input.adminToken) requireStudyAdmin(input,mockReceiptLearner,now,publicKey);
   else if(input.action==='forecast-freeze') throw fail('A mentor access file is required to freeze a forecast.',403);
@@ -135,7 +141,11 @@ export async function mockForecastAction(input,{now,publicKey,browserSession}) {
     outcome:outcome?{...outcome,items:outcome.items.sort((a,b)=>a.error-b.error||a.number-b.number)}:null
   }));
   const paired=forecasts.flatMap(row=>row.outcome?[row.outcome]:[]);
-  return {referencePaper,projection,evidence:{mocks:audited.length,questions:observations.length},
+  const releaseAudits=Object.fromEntries(papers.flatMap(({id,saved})=>{
+    const rec=releaseAuditsById[id];
+    return rec&&rec.revisionId===saved?.revisionId?[[id,rec]]:[];
+  }));
+  return {referencePaper,releaseAudits,examProjection:examProjection(observations),projection,evidence:{mocks:audited.length,questions:observations.length},
     forecasts,unpaired:audited.filter(row=>!row.outcome).map(row=>row.id),
     calibration:{count:paired.length,withinBand:paired.filter(row=>row.inInterval).length,
       meanError:paired.length?paired.reduce((sum,row)=>sum+row.error,0)/paired.length:null,
