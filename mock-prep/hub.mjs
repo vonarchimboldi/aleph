@@ -2,7 +2,8 @@ import {tutorLink} from "./model.mjs";
 import {mockRequest,syncSavedMocks} from "./capture.mjs";
 import {feedbackReady} from "./feedback.mjs?v=3";
 import {officialPractice} from "./remedial.mjs";
-import {mentorReceiptsPanel} from './mentor-receipts.mjs';
+import {mentorReceiptsPanel} from './mentor-receipts.mjs?v=2';
+import {errorAnalysis} from './error-analysis.mjs';
 import {loadMockTests, mockLearners, releaseKinds, released} from "./catalog.mjs";
 import {gateReflectionLink, logLink, mockProgressLearner, mockStorageKeys, readMockProgress, repairPlan} from "./hub-state.mjs";
 
@@ -157,6 +158,10 @@ function remedialSection(entries, progress, learner) {
 export function createMockTests(root) {
   let learner = null, request = null, epoch = 0;
   const sharedScores = new Map();
+  let analysis;
+  function refreshAnalysis(){
+    if(learner==="user-reviewer") void analysis?.refresh();
+  }
   async function open(target) {
     const token = ++epoch;
     root.replaceChildren();
@@ -188,12 +193,24 @@ export function createMockTests(root) {
       }).catch(()=>{label.textContent="Aleph could not check score sync. You can still open a mock.";});
       if(Object.values(progress.papers).some(paper=>paper.gateSubmitted&&!paper.gate?.answersSynced)) void syncSavedMocks();
     }
+    const mentor=learner==="user-reviewer";
+    if(learner===mockProgressLearner||mentor){
+      analysis=errorAnalysis(entries,mentor,target==="errors");
+      root.prepend(analysis.panel);
+    }
     root.append(...entries.map(mock => mockCard(mock, progress.papers?.[mock.id] ?? {})));
     root.append(remedialSection(entries,progress,learner));
     if (learner === "user-reviewer") {
-      for (const mock of entries.filter(mock=>mock.flow==="gate-log")) {
-        if (!sharedScores.has(mock.id)) sharedScores.set(mock.id,mentorReceiptsPanel(mock.id,mock.title));
-        root.append(sharedScores.get(mock.id));
+      const gates=entries.filter(mock=>mock.flow==="gate-log");
+      for(const mock of gates){
+        if (!sharedScores.has(mock.id)) sharedScores.set(mock.id,mentorReceiptsPanel(mock.id,mock.title,refreshAnalysis));
+        const panel=sharedScores.get(mock.id);
+        if(mock===gates[0]){
+          const title=panel.querySelector("h4");
+          title.id="mock-access";
+          title.tabIndex=-1;
+        }
+        root.append(panel);
       }
     }
     const archive = element("section", "", "panel");
@@ -244,6 +261,7 @@ export function createMockTests(root) {
     if (learner !== next) {
       epoch++;
       sharedScores.clear();
+      analysis=null;
     }
     learner = next;
   }};

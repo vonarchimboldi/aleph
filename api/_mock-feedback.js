@@ -93,13 +93,13 @@ export async function mockFeedbackAction(input,{generate=feedbackModel,now=Date.
   if(['forecast-freeze','forecast-overview','forecast-available'].includes(input.action)) {
     return mockForecastAction(input,{now,publicKey,browserSession});
   }
-  if(!mockKeyRow(input.paperId,1) || (input.action!=='study' &&
+  if(!mockKeyRow(input.paperId,1) || (!['study','error-analysis'].includes(input.action) &&
     (typeof input.attempt!=='string' || !/^[a-zA-Z0-9-]{1,80}$/.test(input.attempt)))) {
     throw fail('Choose a saved timed mock.');
   }
   if(input.adminToken) requireStudyAdmin(input,mockReceiptLearner,now,publicKey);
   else await requireMockLink(input,now,browserSession);
-  if(input.action==='study'||input.action==='save-check') {
+  if(['study','save-check','error-analysis'].includes(input.action)) {
     return mockStudyAction(input,{keyFor,now});
   }
   const root=keyFor(input.paperId,input.attempt);

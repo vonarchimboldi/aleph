@@ -9,7 +9,11 @@ function element(tag, text, attrs={}) {
   return node;
 }
 
-export function mentorReceiptsPanel(paperId, title) {
+export function hasMentorAccess() {
+  try {return Boolean(sessionStorage.getItem(accessKey));} catch {return false;}
+}
+
+export function mentorReceiptsPanel(paperId, title, onAccess) {
   const panel = element("section","",{class:"panel"});
   panel.append(element("h4",`${title} · Priyanka’s shared score`),
     element("p","Connect Priyanka’s exam browser once for all mocks. The connection can also sync a submitted mock already saved in that browser."));
@@ -88,6 +92,7 @@ export function mentorReceiptsPanel(paperId, title) {
       }
       token=data.token;
       sessionStorage.setItem(accessKey,token);
+      onAccess?.();
       await load();
     } catch(error) {status.textContent="Could not load the mentor access file.";}
     finally {file.value="";}

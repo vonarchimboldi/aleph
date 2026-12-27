@@ -9,7 +9,8 @@ import {tags as fourthTags} from '../mock-prep/mock-04/tags.js';
 import {tags as fifthTags} from '../mock-prep/mock-05/tags.js';
 import {curatedRepairSetsFor,curatedRepairSummary,readCuratedRepair} from './_mock-curated-repair.js';
 import {learningSummary} from './_mock-tutor-learning.js';
-import {readTutor,tutorReport} from './_mock-tutor.js';
+import {readTutor,tutorReport,readMockPaper} from './_mock-tutor.js';
+import {questionPattern,describeMiss} from './_mock-errors.js';
 import {buildRepairPlan,checkResults} from '../mock-prep/repair-plan.js';
 
 const tags={'gate-da-mock-01':firstTags,'gate-da-mock-02':secondTags,'gate-da-mock-03':thirdTags,'gate-da-mock-04':fourthTags,'gate-da-mock-05':fifthTags};
@@ -61,6 +62,27 @@ async function studyAttempt(receipt,keyFor,projection) {
 }
 
 export async function mockStudyAction(input,{keyFor,now}) {
+  if(input.action==='error-analysis') {
+    const receipts=await mockStudyReceipts(input.paperId,{describeAnswer:questionPattern});
+    // Same baseline as the forecast. A later redo must never replace a first sitting.
+    const receipt=receipts.filter(r=>r.rows.length===65&&Date.parse(r.submittedAt)<=now)
+      .sort((a,b)=>a.submittedAt.localeCompare(b.submittedAt))[0];
+    if(!receipt) return {paper:null};
+    const {paperId,attemptId,forecastRevision}=receipt;
+    const root=keyFor(paperId,attemptId);
+    const [prior,tutor,{paper}]=await Promise.all([read(root),readTutor(root),readMockPaper(paperId)]);
+    const report=tutorReport(prior,tutor);
+    const diagnoses=new Map(report?.rows?.map(d=>[d.number,d])??[]);
+    const omitted=omittedQuestions(paperId,forecastRevision);
+    const rows=receipt.rows.filter(row=>!omitted.includes(row.number)).map(row=>{
+      const entry={...row,subject:tags[paperId][row.number-1].subject};
+      if(row.earned===row.possible) return entry;
+      const {prompt,options}=paper[row.number-1];
+      return {...entry,topic:tags[paperId][row.number-1].skill,prompt,options,
+        ...describeMiss(diagnoses.get(row.number),tutor.items[row.number])};
+    });
+    return {paper:{paperId,attemptId,omitted,rows}};
+  }
   const [receipts,projection]=await Promise.all([mockStudyReceipts(input.paperId),
     currentRepairProjection(now).catch(()=>null)]);
   if(input.action==='study') {

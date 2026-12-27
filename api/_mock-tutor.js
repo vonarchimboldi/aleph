@@ -45,6 +45,7 @@ async function read(key,fallback) {
   const raw=await kvCommand(['GET',key]);
   return raw ? typeof raw==='string'?JSON.parse(raw):raw : fallback;
 }
+export const readMockPaper=paperId=>materials[paperId].paper();
 export const readTutor= root => read(tutorKey(root),{revision:0,items:{}});
 
 async function write(key,state,change) {
@@ -178,7 +179,7 @@ export async function mockTutorAction(input,{root,keyFor,now,generate}) {
   if(!row||omitted.includes(row.number)||row.earned>=row.possible) throw fail('Choose a missed question.');
   const item=state.items[row.number];
   const material=materials[input.paperId];
-  const {paper}=await material.paper();
+  const {paper}=await readMockPaper(input.paperId);
   const question=paper[row.number-1];
   const tag=material.tags[row.number-1];
   const original={question,submittedAnswer:row.answer,recordedActiveTime:row.time};

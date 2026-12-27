@@ -106,13 +106,14 @@ export async function mockSubmittedQuestionRows(paperId, attemptId) {
     forecastRevision:receipt.submission.forecastRevision??null};
 }
 
-export async function mockStudyReceipts(paperId) {
+export async function mockStudyReceipts(paperId, {describeAnswer}={}) {
   const record=await read(receiptKey(paperId));
   return (record?.receipts??[]).filter(receipt=>receipt.answered>0).map(receipt=>{
     const {attemptId,submittedAt,scoreThirds,maxMarks,submission,source}=receipt;
     const rows=submission?papers[paperId].key.map((key,index)=>{
       const response=submission.answers[index+1];
-      return {number:index+1,possible:key[1],earned:earnedThirds(key,response)/3,answered:response!==undefined};
+      const row={number:index+1,possible:key[1],earned:earnedThirds(key,response)/3,answered:response!==undefined};
+      return describeAnswer ? {...row,...describeAnswer(key,response,row)} : row;
     }):[];
     return {attemptId,paperId,submittedAt,started:submission?.started??null,forecastRevision:submission?.forecastRevision??null,scoreThirds,maxMarks,source:source??'timed',rows};
   }).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
