@@ -17,6 +17,12 @@ For structural reasoning, the counts in the order both, A only, B only and neith
 
 The earlier revision had seven to nine extended tasks. We shortened repeated calculations and multi-stage traces and kept selected problems that require a fresh idea. A separate three-solver review uses the shortest valid route per item. It assigned three D3 and zero D4 labels against a design target of 21 and five. Using different reviewers for official and mock papers made that design shortfall hard to interpret.
 
+## Rubric decision
+
+The paired comparison passes the reasoning and extended-work checks overall and within each mark band. The count of three comes from selecting the shortest valid route across three independent solvers on the mock. The paired counts use the same reviewers on both sources. One changed rating moves the two-mark estimate by about 3.3 points on the mock. That makes a close result sensitive to judgment.
+
+For the first pass, record how often the learner defers a one-mark question, the time spent on those first decisions and how many are correct. Compare these with fresh past questions of the same mark value. This tests the biggest remaining difference before another rewrite.
+
 ## Evidence
 
 All 65 keys passed independent review and the mathematical checks cover 415 choice combinations and 15 numerical keys. The browser test using the worked key scored 100/100. The 180-minute exam clock has been tested. A prepared human first pass remains pending. Follow the [reviewer procedure](../../gate-da-eval/CHECKLIST.md) for this exact revision before making a pacing claim. Keep the timing file and any learner data private.

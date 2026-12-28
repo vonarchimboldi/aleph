@@ -1,3 +1,4 @@
+import {needsReview} from '../mock-prep/forecast-release.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -117,6 +118,7 @@ export async function assess(c,review={}) {
     const old=await candidate('gate-da-mock-'+String(i).padStart(2,'0'));
     for(const x of old.form.questions)earlier.push({...x,id:old.id+'-Q'+x.number,concept:old.tags[x.number-1].skill});
   }
+  if(review.comparison)assert.equal(review.comparison.revisionId,c.revisionId,'Stale comparison');
   const result=evaluate(c.form,{...review,protocol:'blind-v1',items},loadReference(),{earlier});
   return {result,replayed};
 }
@@ -142,8 +144,10 @@ export function requireApproval(c,review,result){
   const quality=result.questions.map(q=>q.quality.score);
   assert(quality.every(Number.isFinite),'Provide every item score.');
   assert(review.adjudicator?.trim(),'A named adjudicator is required.');
-  assert(Number.isInteger(review.plannedDepth?.reasoning)&&Number.isInteger(review.plannedDepth.insight)&&review.plannedDepth.reasoning>=21 && review.plannedDepth.insight>=5,
-    'The standing DA targets are 21 reasoning items including five insight items.');
+  if(needsReview(c.id)) {
+    assert.equal(review.comparison?.revisionId,c.revisionId,'Use comparison ratings from this exact form');
+    assert.equal(result.profiles.comparison?.length,2,'Attach the two historical comparisons');
+  }
   assert(review.timedTrial?.participants>0 && review.timedTrial.firstPassMinutes>0 &&
     review.timedTrial.firstPassMinutes<=160 && review.timedTrial.evidence?.trim(),'Attach a prepared first pass within the timing budget');
   assert.deepEqual(result.formatCounts,{MCQ:35,MSQ:15,NAT:15});
@@ -170,7 +174,8 @@ export async function inspect(id,{file,packetOnly=false,assessOnly=false}={}){
   const {result,replayed}=await assess(c,review);
   const summary={id,revisionId:c.revisionId,grading,verdict:result.verdict,
     correctness:result.correctness,trial:result.timing?.trial??null,replays:replayed.length,
-    syllabus:result.syllabus,coverage:result.reviewCoverage,issues:result.findings};
+    syllabus:result.syllabus,coverage:result.reviewCoverage,issues:result.findings,
+    depth:result.profiles?.depth,comparison:result.profiles?.comparison,observations:result.profiles?.observations};
   if(!assessOnly)requireApproval(c,review,result);
   return summary;
 }

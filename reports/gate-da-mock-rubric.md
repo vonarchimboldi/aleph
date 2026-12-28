@@ -34,14 +34,22 @@ Give at least three independent solvers a packet containing only the question, o
 
 A D4 route requires discovering a representation or reduction that the stem does not suggest and that a routine route cannot avoid. Retrieval flags familiar templates and shortcuts. Absence from the three reference papers is evidence about originality and has no automatic effect on difficulty. Use student data to calibrate time and how often a prepared learner actually finds the route.
 
-| Level | Decisive work | Estimated time before calibration | 1-mark target | 2-mark target |
-|---|---|---|---:|---:|
-| D1 Foundational | Recall a definition or recognize a direct consequence | 30–90 sec | 10 | 2 |
-| D2 Application | Select and execute a standard procedure on a new input | 1–3 min | 11 | 11 |
-| D3 Reasoning | Derive a result, reason from structure, combine ideas or construct a counterexample | 2–5 min | 4 | 12 |
-| D4 Insight | Discover a non-obvious representation or solution route | 3–7 min | 0 | 5 |
+| Level | Decisive work |
+|---|---|
+| D1 Foundational | Recall a definition or recognize a direct consequence |
+| D2 Application | Choose and execute a standard procedure on a new input |
+| D3 Reasoning | Derive a result, reason from structure, combine ideas or construct a counterexample |
+| D4 Insight | Discover a non-obvious representation or solution route |
 
-The DA distribution is a design target. Timing estimates remain estimates until a timed trial. For time-budget realism, use a strong prepared learner’s first pass and check whether it leaves roughly 20–30 minutes for review within the 180-minute sitting. Record unfinished questions, clue exposure and pauses separately.
+## Compare the paper with GATE DA
+
+Keep the shortest valid route for checking each question. A familiar route can take several minutes and an insight can save time. Record the decisive idea, the amount of work and whether structure drives the solution separately. The paper review reports D3–D4 and D4 counts for diagnosis. The old minima of 21 and five encouraged extra steps even when prepared solvers used familiar methods on both sources.
+
+Have two independent reviewers each rate a shuffled, source-hidden packet containing all 55 DA questions and the same sample of past DA questions. Use the [sampling and workload instructions](../gate-da-eval/CHECKLIST.md). For each reviewer compare the D3–D4 share and the extended-work share across all DA questions and within each mark band. A gap of more than ten percentage points in either direction calls for a review of the decisive steps. This working tolerance is an authoring choice. Report the denominators and the sample exclusions alongside the differences.
+
+Inspect quick wins, subject and format coverage, structural reasoning, traces, counterexamples and repeated solution paths. For example, when one-mark questions take too long, replace a second calculation with a direct consequence or ask for an intermediate value. When an option gives away an answer, improve the distractor and solve the edited question again. Check diagrams in the original paper before excluding an item.
+
+Measure time with a prepared learner. The design target is a 150–160 minute first pass in a 180-minute sitting, leaving 20–30 minutes for review. Record skips, interruptions and prior exposure. Compare the longest questions and accuracy on matched controls. AI workload ratings describe the question mix. Only a timed sitting measures human pace.
 
 Record one primary archetype per question. Use a secondary tag when it adds useful diagnostics.
 

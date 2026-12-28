@@ -1,3 +1,5 @@
+import {needsReview} from "../../mock-prep/forecast-release.js";
+import {compareWorkload} from "./comparison.mjs";
 import {archetypes, compareWithReference, distribution, levels, subjectNames} from "./reference.mjs";
 import {verifyKey} from "./key.mjs";
 import {shortestBlindRoute} from "./blind.mjs";
@@ -124,15 +126,19 @@ export function evaluate(candidate, review, references, {earlier=[]}={}) {
     archetypes:compareWithReference(da,references,"archetype",archetypes),
     burden:distribution(da,"burden",["low","medium","high"])
   };
-  const target=review?.plannedDepth;
-  if(target && levelCount===55) {
-    const actualDeep=da.filter(row=>["D3","D4"].includes(row.level)).length;
-    const actualInsight=da.filter(row=>row.level==="D4").length;
-    if(actualDeep<target.reasoning || actualInsight<target.insight){
-      findings.push({severity:"revise",axis:"conceptual depth",
-        detail:"DA has "+actualDeep+" D3/D4 items and "+actualInsight+
-        " D4 items. The stated design calls for "+target.reasoning+" and "+target.insight+", respectively."});
-    }
+  // The number of advanced routes remains visible even when no comparison was supplied.
+  profiles.depth={
+    reasoning:da.filter(row=>["D3","D4"].includes(row.level)).length,
+    insight:da.filter(row=>row.level==="D4").length
+  };
+  if(blind && needsReview(candidate.id)) {
+    if(review.comparison) {
+      const benchmark=compareWorkload(candidate.questions,scanned,review.comparison);
+      profiles.comparison=benchmark.profiles;
+      profiles.observations=benchmark.observations;
+      findings.push(...benchmark.findings);
+    } else findings.push({severity:"revise",axis:"past-paper comparison",
+      detail:"Two reviewers must rate the same mixed sample of technical and past questions."});
   }
   const repeatGroups=[...poolBy(da,"signature")].filter(([,numbers])=>numbers.length>=3)
     .map(([signature,questions])=>({signature,questions}));

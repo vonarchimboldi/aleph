@@ -11,10 +11,12 @@ Run `node scripts/mock-review.mjs gate-da-mock-06 --audit` to see the revision, 
 | Private review field | Evidence |
 |---|---|
 | protocol, revisionId, adjudicator | blind-v1, the exact SHA-256 from the audit and an adjudicator identity |
-| plannedDepth | reasoning and insight counts for the 55 DA items. The current rubric targets 21 and 5 respectively |
+| comparison | Exact revisionId and two independent reviewers using the [mixed past-paper packet](CHECKLIST.md). Include name and items for each reviewer. |
 | timedTrial | participants, firstPassMinutes and evidence of preparation, timing, skipped items and slowest items |
 | topicIndex | Map a normalized topic to reference question IDs in the 2024–26 index. Exclude items credited to everybody |
 | items | One adjudicated record per question number, 1 through 65 |
+
+For each comparison item record id (M-11 through M-65 or a reference ID such as DA-2025-Q37), level (D1 to D4), work (short, standard or long), structural (Boolean) and reason (the decisive step). Both reviewers must rate the same items. Include all technical items, at least 15 scorable references per year across 2024–26 with both mark values, and at least 20 per mark band overall. Preserve the sample and exclusions privately. The audit reports signed differences in rates as proportions, separately by reviewer and mark value. Reasoning and extended-work gaps above ten percentage points in either direction require revision. Quick questions and structural differences are reported for pacing and content review.
 
 An item needs its number, topic, estimatedSeconds, computationalBurden, syllabus decision, defect checks, three blind routes, a verification and the evidence-backed ratings. Keep unresolved evidence explicit. Read the fields below alongside the linked evaluators.
 

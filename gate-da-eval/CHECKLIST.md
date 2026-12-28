@@ -18,6 +18,10 @@ Use a second sample for the final check. Draw nine one-mark and eleven two-mark 
 
 Flag differences above ten percentage points in D3–D4 or extended work, for each reviewer overall and separately by marks. This is an authoring tolerance. Inspect the actual solution steps where the paper diverges, shorten stacked tasks and replace any item with an unintended shortcut. Preserve a mix of routine and challenging tasks. Record the two-by-two counts, raw agreement and kappa on both sources. Repeat the blind review after changes and retain the exact revision with the ratings. Use human timing to check the effect on a prepared learner.
 
+Save each reviewer’s ratings in the [private comparison record](RELEASE.md). Define short as recognition or one substitution, standard as a routine computation or trace, and long as several decisions, extended computation or case analysis. Mark structural when a logical relationship, counterexample, symmetry or invariant settles the question. Require the reviewer to name that step. Resolve disagreements about missing content and valid routes before interpreting the counts. Retain each reviewer’s original ratings.
+
+Run `node scripts/mock-review.mjs gate-da-mock-NN --audit private-review.json`. Read the question counts and denominators for each reviewer by mark value. A mark value of zero denotes the whole DA section. Check the workload observations even when the difficulty comparison passes. Document the reason for keeping each flagged difference in the review report.
+
 ### Measure transfer and time
 
 Generate the reviewer copy and the mentor's worksheet separately. Replace NN with the form number. The HTML works offline in a browser with JavaScript enabled. The reviewer copy has no key, explanations or Aleph submission. The clock counts time through interruptions. It records the first decision to answer or skip each item. The learner exam still permits returns and checking.
