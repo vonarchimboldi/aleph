@@ -95,7 +95,7 @@ export const mockSixKey = [
     "MCQ",
     1,
     [
-      "C"
+      "B"
     ]
   ],
   [
@@ -148,8 +148,8 @@ export const mockSixKey = [
     "NAT",
     1,
     [
-      14,
-      14
+      31,
+      31
     ]
   ],
   [
@@ -170,7 +170,7 @@ export const mockSixKey = [
     "MCQ",
     1,
     [
-      "A"
+      "C"
     ]
   ],
   [
@@ -186,7 +186,7 @@ export const mockSixKey = [
     1,
     [
       "A",
-      "B",
+      "C",
       "D"
     ]
   ],
@@ -202,8 +202,8 @@ export const mockSixKey = [
     "NAT",
     1,
     [
-      16,
-      16
+      3,
+      3
     ]
   ],
   [
@@ -233,8 +233,8 @@ export const mockSixKey = [
     "NAT",
     1,
     [
-      6,
-      6
+      5,
+      5
     ]
   ],
   [
@@ -263,6 +263,7 @@ export const mockSixKey = [
     2,
     [
       "A",
+      "C",
       "D"
     ]
   ],
@@ -286,8 +287,32 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      6,
-      6
+      7.5,
+      7.5
+    ]
+  ],
+  [
+    "MCQ",
+    2,
+    [
+      "A"
+    ]
+  ],
+  [
+    "MSQ",
+    2,
+    [
+      "A",
+      "B",
+      "C"
+    ]
+  ],
+  [
+    "NAT",
+    2,
+    [
+      3,
+      3
     ]
   ],
   [
@@ -298,33 +323,11 @@ export const mockSixKey = [
     ]
   ],
   [
-    "MSQ",
-    2,
-    [
-      "A",
-      "C"
-    ]
-  ],
-  [
     "NAT",
     2,
     [
-      6,
-      6
-    ]
-  ],
-  [
-    "MCQ",
-    2,
-    [
-      "D"
-    ]
-  ],
-  [
-    "MCQ",
-    2,
-    [
-      "C"
+      8,
+      8
     ]
   ],
   [
@@ -356,8 +359,8 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      32,
-      32
+      27,
+      27
     ]
   ],
   [
@@ -373,31 +376,7 @@ export const mockSixKey = [
     "MCQ",
     2,
     [
-      "C"
-    ]
-  ],
-  [
-    "MCQ",
-    2,
-    [
-      "B"
-    ]
-  ],
-  [
-    "NAT",
-    2,
-    [
-      50,
-      50
-    ]
-  ],
-  [
-    "MSQ",
-    2,
-    [
-      "A",
-      "B",
-      "C"
+      "D"
     ]
   ],
   [
@@ -411,8 +390,32 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      2.5,
-      2.5
+      56,
+      56
+    ]
+  ],
+  [
+    "MSQ",
+    2,
+    [
+      "A",
+      "B",
+      "D"
+    ]
+  ],
+  [
+    "MCQ",
+    2,
+    [
+      "A"
+    ]
+  ],
+  [
+    "NAT",
+    2,
+    [
+      102,
+      102
     ]
   ],
   [
@@ -420,7 +423,7 @@ export const mockSixKey = [
     2,
     [
       "B",
-      "D"
+      "C"
     ]
   ],
   [
@@ -435,8 +438,8 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      4,
-      4
+      13,
+      13
     ]
   ],
   [
@@ -450,7 +453,7 @@ export const mockSixKey = [
     "MCQ",
     2,
     [
-      "C"
+      "D"
     ]
   ],
   [
@@ -462,18 +465,17 @@ export const mockSixKey = [
     ]
   ],
   [
-    "NAT",
+    "MCQ",
     2,
     [
-      8,
-      8
+      "D"
     ]
   ],
   [
     "MCQ",
     2,
     [
-      "A"
+      "B"
     ]
   ],
   [
@@ -481,7 +483,8 @@ export const mockSixKey = [
     2,
     [
       "A",
-      "C"
+      "B",
+      "D"
     ]
   ],
   [

@@ -12,6 +12,12 @@ Repeat this process on every mock. Keep all records, reviewer aliases and draft 
 2. Export the blind packet. Three solvers independently try the visible choices, a small admissible input, symmetry, option bounds and the direct solution. If a shortcut bypasses the tested skill, replace the distractors or change the task. Document shortcuts that actually demonstrate mastery. Check every option truth value and every numerical endpoint separately. Re-export after edits. Keep prior solves only where the fingerprint is identical.
 3. Put a random sample from each reference year and all 55 technical questions in one unlabeled packet. Have two reviewers use the same examples and marking conventions on both sources. Record agreement and investigate disagreements before accepting difficulty claims. A reference label is a draft judgment. A route rating belongs to a specific student preparation level. Apply the existing publication checks to the resulting shortest valid routes.
 
+### Compare workload before rewriting
+
+Use a second sample for the final check. Draw nine one-mark and eleven two-mark questions per year, excluding universal-credit items. Keep the original formulas, figures and choices readable. Hide the source, the solution and the intended level. Record any omissions and the usable denominator for each band. Each of the two reviewers rates both sources in the shuffled packet. Track recognition or one substitution, routine work, and extended work separately from the level. Compare the proportion of short items too, since a section with few quick wins can run long.
+
+Flag differences above ten percentage points in D3–D4 or extended work, for each reviewer overall and separately by marks. This is an authoring tolerance. Inspect the actual solution steps where the paper diverges, shorten stacked tasks and replace any item with an unintended shortcut. Preserve a mix of routine and challenging tasks. Record the two-by-two counts, raw agreement and kappa on both sources. Repeat the blind review after changes and retain the exact revision with the ratings. Use human timing to check the effect on a prepared learner.
+
 ### Measure transfer and time
 
 Generate the reviewer copy and the mentor's worksheet separately. Replace NN with the form number. The HTML works offline in a browser with JavaScript enabled. The reviewer copy has no key, explanations or Aleph submission. The clock counts time through interruptions. It records the first decision to answer or skip each item. The learner exam still permits returns and checking.

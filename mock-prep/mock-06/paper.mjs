@@ -158,13 +158,13 @@ export const paper = [
   {
     "number": 14,
     "marks": 1,
-    "prompt": "On 100 cases a binary classifier predicts 50 positives. There are 40 actual positives and exactly 30 classification errors. A label audit changes ten labels to agree with the predictions, correcting five false positives and five false negatives. All predictions stay fixed. What is the new positive-class F1 score?",
+    "prompt": "On 100 cases a binary classifier predicts 50 positives. There are 40 actual positives and exactly 30 classification errors. What is its positive-class precision?",
     "type": "MCQ",
     "options": [
-      "2/3",
-      "7/10",
-      "7/9",
-      "7/8"
+      "0.50",
+      "0.60",
+      "0.70",
+      "0.75"
     ]
   },
   {
@@ -182,13 +182,13 @@ export const paper = [
   {
     "number": 16,
     "marks": 1,
-    "prompt": "On a domain of exactly three elements R is symmetric, and R(x,x) is false for every x. Every x has at least one y with R(x,y). Which statement must be true?",
+    "prompt": "Over a nonempty domain, which formula is equivalent to the negation of “Every x has some y such that R(x,y)”?",
     "type": "MCQ",
     "options": [
-      "Every x has exactly one such y.",
-      "There exists an x related to both other elements.",
-      "Every pair of distinct elements is related.",
-      "There is an x such that R(x,y) holds for every y."
+      "∀x ∀y ¬R(x,y)",
+      "∃x ∀y ¬R(x,y)",
+      "∀x ∃y ¬R(x,y)",
+      "∃x ∃y ¬R(x,y)"
     ]
   },
   {
@@ -230,7 +230,7 @@ export const paper = [
   {
     "number": 21,
     "marks": 1,
-    "prompt": "A disk block has 100 usable bytes. A file has ten 60-byte records and twelve 30-byte records. Exactly one record will grow. A large record grows by 20 bytes or a small one by 10 bytes. Choose the layout before learning which record grows. Records may be rearranged within their block at any time but cannot span blocks or change blocks. Ignore all overhead. What minimum number of blocks guarantees the update will fit? Enter the exact integer.",
+    "prompt": "A file contains 123 fixed-length records of 30 bytes each. The usable size of a disk block is 128 bytes. Records cannot span two blocks. What is the minimum number of blocks required? Enter the exact integer.",
     "type": "NAT"
   },
   {
@@ -260,13 +260,13 @@ export const paper = [
   {
     "number": 24,
     "marks": 1,
-    "prompt": "R(a,b) = {(1,p),(1,q),(2,p),(2,r),(3,p),(3,q),(3,r)}. S(b) initially contains p and q. A query returns each a in R that is paired with every b in S and at least one b outside S. The value r is then added to S. Which ordered pair gives the result sizes before and after the insertion?",
+    "prompt": "R(a,b) contains (1,2), (1,3), (2,3). S(b,c) contains (2,4), (3,4), (3,5). Under set semantics how many tuples are in the projection of the natural join onto (a,c)?",
     "type": "MCQ",
     "options": [
-      "(1, 0)",
-      "(2, 1)",
-      "(1, 1)",
-      "(2, 0)"
+      "2",
+      "3",
+      "4",
+      "5"
     ]
   },
   {
@@ -278,13 +278,13 @@ export const paper = [
   {
     "number": 26,
     "marks": 1,
-    "prompt": "Five distinct real observations have mean equal to their median. Increase the largest by 10 and decrease the smallest by 10. Which statements must hold?",
+    "prompt": "Let X be a real random variable with mean 3 and variance 4. For Y = 2X − 1, which statements hold?",
     "type": "MSQ",
     "options": [
-      "The mean still equals the median.",
-      "The range increases by 20.",
-      "The sample variance increases by 50.",
-      "The sum of absolute deviations from the median increases by 20."
+      "E[Y] = 5",
+      "Var(Y) = 8",
+      "E[Y²] = 41",
+      "Cov(X,Y) = 8"
     ]
   },
   {
@@ -302,7 +302,7 @@ export const paper = [
   {
     "number": 28,
     "marks": 1,
-    "prompt": "A binary search for a key smaller than every entry of a nonempty sorted array makes exactly four probes. Indices start at zero, the bounds are inclusive, the probe is floor((low + high)/2), and the probed position is excluded before continuing. How many positive integer array lengths could give this observation? Enter the exact integer.",
+    "prompt": "Binary search on the sorted array [2,5,8,12,16,21,25,30,33,40] starts with inclusive indices 0 and 9. It probes floor((low + high)/2) and excludes the probed index on continuing. How many elements are probed when searching for 20? Enter the exact integer.",
     "type": "NAT"
   },
   {
@@ -344,7 +344,7 @@ export const paper = [
   {
     "number": 32,
     "marks": 1,
-    "prompt": "A binary tree has 31 leaves, exactly one of which is a child of the root. Each internal node has exactly two children. What is the smallest possible height in edges? Enter the exact integer.",
+    "prompt": "A binary tree has 31 leaves. Every internal node has exactly two children. What is the smallest possible height in edges? Enter the exact integer.",
     "type": "NAT"
   },
   {
@@ -374,37 +374,37 @@ export const paper = [
   {
     "number": 35,
     "marks": 1,
-    "prompt": "A bag has red and blue balls. Draws with replacement are independent and uniform. In a three-draw experiment the probability that the first and second colours differ AND the second and third colours differ is 0.21. What is the probability that in four draws exactly two balls of each colour appear, counting repeated draws?",
+    "prompt": "A bag contains red and blue balls, with both colours present. Two independent uniform draws with replacement differ in colour with probability 0.42. What is the probability that the more frequent colour appears twice?",
     "type": "MCQ",
     "options": [
-      "0.1323",
-      "0.2646",
-      "0.2940",
-      "0.3969"
+      "0.21",
+      "0.49",
+      "0.58",
+      "0.7"
     ]
   },
   {
     "number": 36,
     "marks": 2,
-    "prompt": "P(id) contains 1, 2 and 3 once each. T(id,v) contains (1,4), (1,4) and (2,NULL). Consider the SQL query under bag semantics. Which changes, made separately, preserve its result on these tables?\n\nSELECT P.id, COUNT(*) AS n, COUNT(T.v) AS k\nFROM P LEFT JOIN T ON P.id = T.id\nGROUP BY P.id HAVING COUNT(T.id) > 0",
+    "prompt": "R(k) contains 1, 2 and 3 once each. S(k,v) contains (1,4), (1,4) and (2,NULL). Which rows occur in the result of the following SQL query under bag semantics?\n\nSELECT R.k, COUNT(*), COUNT(S.v)\nFROM R LEFT JOIN S ON R.k = S.k\nGROUP BY R.k",
     "type": "MSQ",
     "options": [
-      "Use an inner join instead of the left join.",
-      "Replace T with the derived table (SELECT DISTINCT id,v FROM T) AS T.",
-      "Use HAVING COUNT(T.v) > 0 instead.",
-      "Replace COUNT(*) AS n by COUNT(T.id) AS n."
+      "(1,2,2)",
+      "(1,1,1)",
+      "(2,1,0)",
+      "(3,1,0)"
     ]
   },
   {
     "number": 37,
     "marks": 2,
-    "prompt": "A drawer is chosen uniformly from three drawers containing GG, GS and SS, where G denotes gold and S silver. One coin is displayed, replaced and the process repeated once using the same drawer. In a mixed drawer the attendant displays gold with fixed probability p > 1/2 and silver otherwise, independently between displays. In a single-colour drawer the attendant displays that colour. The unconditional probability of displaying two different colours is 1/8. Given two gold displays, what is the probability that the drawer is mixed?",
+    "prompt": "A factory obtains 60% of its parts from machine A and the rest from machine B. The probabilities of a defect given A and B are 0.02 and 0.03 respectively. A uniformly chosen part is defective. What is the probability it came from B?",
     "type": "MCQ",
     "options": [
-      "3/7",
-      "9/25",
-      "1/5",
-      "9/16"
+      "0.4",
+      "0.5",
+      "0.6",
+      "0.75"
     ]
   },
   {
@@ -422,157 +422,151 @@ export const paper = [
   {
     "number": 39,
     "marks": 2,
-    "prompt": "One-dimensional k-means starts with centres 0 and 5 on the observations 0, 2, 3, 4, t, where t is an integer greater than 5. Each round assigns each observation to its nearest centre (ties to the smaller centre) and updates the two means. How many values of t make exactly one observation change clusters between the first and second assignments? Enter the exact integer.",
+    "prompt": "Run one-dimensional k-means with initial centres 0 and 5 on {0, 2, 3, 4, 11}. Each round assigns every point to its nearest centre (ties to the smaller centre), then replaces each centre by its cluster mean. What is the larger centre after two rounds? Enter the exact terminating decimal.",
     "type": "NAT"
   },
   {
     "number": 40,
     "marks": 2,
-    "prompt": "A real 5 × 5 matrix A satisfies A² = 3A and has trace 6. A nonzero vector u satisfies Au = 0. What is the rank of A − 3I + 3uuᵀ/(uᵀu)?",
+    "prompt": "A real 5 × 5 matrix P is an orthogonal projection of rank 2. What is the trace of 3P − I, where I is the identity matrix of order 5?",
     "type": "MCQ",
     "options": [
       "1",
       "2",
       "3",
-      "4"
+      "6"
     ]
   },
   {
     "number": 41,
     "marks": 2,
-    "prompt": "Directed edges and costs are S→A 4, S→B 2, B→A 1, A→G 3, B→G 7. Heuristics at S,A,B,G are 5,0,4,0. A* removes a minimum g+h state, reopens expanded states on strict improvement and stops when G is removed. Which statements hold?",
+    "prompt": "A* on a directed graph has just expanded S. The only outgoing edges from S are S→A, S→B and S→C with costs 2, 5 and 3 respectively. The heuristic values at A, B and C are 5, 1 and 4 respectively. The frontier consists of these three nodes. Which statements are true?",
     "type": "MSQ",
     "options": [
-      "The heuristic never overestimates the true remaining cost.",
-      "The heuristic is consistent on every edge.",
-      "A is expanded twice.",
-      "G is first inserted with cost 6."
+      "B is expanded next.",
+      "A has the smallest path cost from S among these frontier paths.",
+      "A and C have equal A* priority values.",
+      "C is expanded next."
     ]
   },
   {
     "number": 42,
     "marks": 2,
-    "prompt": "Independent fair coin tosses continue until a head occurs immediately after a head. Find the expected number of tosses, including the final toss. Enter the exact integer.",
+    "prompt": "A fair die is rolled independently until a multiple of 3 first appears. What is the expected number of rolls, including the final roll? Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 43,
     "marks": 2,
-    "prompt": "A simple undirected unweighted graph with exactly ten edges has vertices s, a, b, c, d, e, t. Their distances from s, in that order, are 0,1,1,2,2,2,3. Their distances from t in the same order are 3,2,2,1,1,1,0. There are exactly four shortest paths from s to t. How many distinct labelled edge sets meet these conditions?",
+    "prompt": "In a connected simple undirected unweighted graph, distances from s to u and v are 3 and 4 respectively. The edge {u,v} exists. Which additional fact guarantees that deleting it increases the distance from s to v (possibly to infinity)?",
     "type": "MCQ",
     "options": [
-      "6",
-      "12",
-      "24",
-      "48"
+      "There are two shortest paths from s to u.",
+      "v has just one neighbour at distance 3 from s.",
+      "v has degree two.",
+      "u has just one neighbour at distance 2 from s."
     ]
   },
   {
     "number": 44,
     "marks": 2,
-    "prompt": "Visit(person,site) contains (1,A), (1,A), (1,B), (2,A), (2,C), (3,B), (3,C), (4,A), (4,B), (4,C). What are the result sizes of this SQL query and of the same query after adding DISTINCT immediately after the outer SELECT, respectively?\n\nSELECT v.person, w.person FROM Visit v JOIN Visit w\nON v.site = w.site AND v.person <> w.person\nWHERE EXISTS (SELECT * FROM Visit u WHERE u.person = w.person\n              AND NOT EXISTS (SELECT * FROM Visit z\n                  WHERE z.person = v.person AND z.site = u.site))",
-    "type": "MCQ",
-    "options": [
-      "11 and 6",
-      "12 and 9",
-      "15 and 9",
-      "15 and 8"
-    ]
+    "prompt": "R(k) contains 1,1,2,3. S(k) contains 1,1,1,2,2. How many rows does the following SQL query return under bag semantics?\n\nSELECT R.k FROM R JOIN S ON R.k = S.k\nWHERE EXISTS (SELECT * FROM R AS U WHERE U.k > S.k)\n\nEnter the exact integer.",
+    "type": "NAT"
   },
   {
     "number": 45,
     "marks": 2,
-    "prompt": "For a real design X and target y, w(λ) minimizes ‖y − Xw‖² + λ‖w‖² for λ > 0. There is no intercept. Which statements hold for all such X and y?",
+    "prompt": "Let X be a real matrix with XᵀX = I. For a vector y, Xᵀy = (3,4)ᵀ. For λ > 0, let w(λ) minimize ‖y − Xw‖² + λ‖w‖². Which statements hold?",
     "type": "MSQ",
     "options": [
-      "Doubling every row’s multiplicity and doubling λ preserves the minimizer.",
-      "Increasing λ cannot increase the norm of the minimizer.",
-      "Increasing λ strictly increases the training squared error.",
-      "Replacing X by 2X and λ by 4λ preserves fitted values."
+      "w(1) = (1.5,2)ᵀ",
+      "‖w(4)‖ = 1",
+      "w(2) = w(1)/2",
+      "The direction of w(λ) is independent of λ."
     ]
   },
   {
     "number": 46,
     "marks": 2,
-    "prompt": "X and Y are independent and uniform on [0,1]. A device displays the smaller reading, except that when the two readings sum to more than 1, it displays 1 minus the larger reading. What is the probability that the display exceeds 1/5?",
+    "prompt": "The joint density of X and Y is 2 on 0 < y < x < 1 and zero elsewhere. Using the density, what is E[Y | X = 3/4]?",
     "type": "MCQ",
     "options": [
-      "8/25",
-      "9/25",
-      "16/25",
-      "3/5"
+      "1/4",
+      "3/8",
+      "1/2",
+      "3/4"
     ]
   },
   {
     "number": 47,
     "marks": 2,
-    "prompt": "Let f(x) = x³ − 3x. For each real t in [−2,1], define m(t) to be the minimum of f on [t,t + 1]. Which statements hold?",
+    "prompt": "For real a let f(x) = x³ − 3ax on [0,2]. Which statements are true?",
     "type": "MSQ",
     "options": [
-      "m(−2) = m(0).",
-      "m is differentiable throughout (−2,0).",
-      "For some t the minimum is attained at two distinct points of the same interval.",
-      "m is constant on [0,1]."
+      "For a = −1 the unique minimum occurs at 0.",
+      "For a = 1 the minimum occurs at 2.",
+      "For a = 4 the unique minimum occurs at 2.",
+      "For 0 < a < 4 the minimum value is −2a√a."
     ]
   },
   {
     "number": 48,
     "marks": 2,
-    "prompt": "Insertion sort processes a permutation of 1 through 6 from left to right. The inner loop compares each insertion key with larger predecessors, shifts them right, and stops at the left boundary or on its first comparison with a smaller key. How many input permutations attain the maximum possible number of key comparisons? Count only comparisons with the insertion key. Enter the exact integer.",
+    "prompt": "Insertion sort processes [6,7,8,9,1,2,3,4,5] from left to right. Count only comparisons of an array key with the current insertion key in the usual loop that shifts larger predecessors right until it reaches the boundary or a key ≤ the insertion key. How many such comparisons occur? Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 49,
     "marks": 2,
-    "prompt": "Let A and B be real 3 × 3 matrices of rank 2. Which statements must hold?",
+    "prompt": "Let A = diag(1,1,0) and B = diag(0,2,2). Which statements hold?",
     "type": "MSQ",
     "options": [
-      "If AB has rank 1, the null space of A lies in the column space of B.",
-      "AB and BA have equal rank.",
-      "AB has rank at least 1.",
-      "If AB has rank 2, the null spaces of AB and B are equal."
+      "The rank of AB is 1.",
+      "The null space of A is contained in the null space of B.",
+      "AB = BA.",
+      "A + B is invertible."
     ]
   },
   {
     "number": 50,
     "marks": 2,
-    "prompt": "For R(A,B,C,D) the only functional dependencies are those implied by A → B and BC → D. Each alternative lists the projections to be joined under set semantics. Which decomposition can introduce a spurious tuple for some legal R?",
+    "prompt": "R(A,B,C,D) has only the dependencies implied by A → B and B → C. Which decomposition into two schemas can generate spurious tuples when their projections are joined under set semantics?",
     "type": "MCQ",
     "options": [
-      "AB, ABC, BCD",
-      "AB, AC, BCD",
-      "AB, AD, BC",
-      "AB, AC, ACD"
+      "AB and ACD",
+      "ABC and AD",
+      "ABD and BC",
+      "AC and BCD"
     ]
   },
   {
     "number": 51,
     "marks": 2,
-    "prompt": "A hard-margin linear SVM with an unpenalized intercept uses labels +1 for (0,4) and (4,0) and −1 for (0,0). A new negative point (t,0) is added, with 0 < t < 4. Which equation describes the new decision boundary?",
+    "prompt": "A linear hard-margin SVM in two dimensions has decision function 3x₁ + 4x₂ − 7. Its two supporting lines are given by 3x₁ + 4x₂ − 7 = ±1. What is the Euclidean distance between these lines?",
     "type": "MCQ",
     "options": [
-      "x + y = 2",
-      "x + y = 2 + t/2",
-      "(4 − t)x + 4y = 8 − t²/2",
-      "4x + (4 − t)y = 8 + 2t"
+      "2/5",
+      "1/5",
+      "2/7",
+      "5/2"
     ]
   },
   {
     "number": 52,
     "marks": 2,
-    "prompt": "Independent binary causes A and B each have probability 1/2 of being 1. Their common effect E is binary. For (A,B) = (0,0),(1,0),(0,1),(1,1), respectively, P(E = 1 | A,B) is 0.1, 0.3, 0.2 and p. Given E = 1, A and B are independent. Find 100 times P(A = 1, B = 1 | E = 1). Enter the exact integer.",
+    "prompt": "Binary H is equally likely to be 0 or 1. Binary X and Y are conditionally independent given H. For H = 0 their respective probabilities of 1 are 0.2 and 0.4. For H = 1 these probabilities are 0.8 and 0.6. Find 100 times P(Y = 1 | X = 1). Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 53,
     "marks": 2,
-    "prompt": "X and Y each take values −1 and 1 with equal probabilities. No independence assumption is made. Which statements must hold?",
+    "prompt": "Let X have the uniform distribution on {−1,0,1} and Y = X². Which statements are true?",
     "type": "MSQ",
     "options": [
-      "P(X = Y) = P(X = 1 given Y = 1)",
-      "If E[XY] = 0 then X and Y are independent.",
-      "Var(X + Y) = 4P(X = Y)",
-      "E[XY] = 0"
+      "E[Y] = 2/3",
+      "Cov(X,Y) = 0",
+      "X and Y are independent.",
+      "P(Y = 1 | X ≠ 0) = 1"
     ]
   },
   {
@@ -590,19 +584,19 @@ export const paper = [
   {
     "number": 55,
     "marks": 2,
-    "prompt": "Training points have x = 1,2,3,4,5,6 and corresponding labels 0,0,1,0,1,1. Predict 0 for x ≤ t and 1 otherwise. In each leave-one-out fold, select uniformly among all midpoints of consecutive retained inputs that minimize the training error count. What is the expected number of held-out points misclassified over the six folds? Enter the exact terminating decimal.",
+    "prompt": "A perfectly calibrated binary classifier assigns scores 0.1, 0.4, 0.7 to groups of 100, 50 and 20 cases respectively. A false positive costs 2, a false negative costs 3 and a correct decision costs zero. Using the score alone, what is the minimum total expected cost? Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 56,
     "marks": 2,
-    "prompt": "R(A,B,C,D) has exactly the dependencies implied by AB → C, C → D and D → B. Consider its projection on A,B,D. Which statements hold under the projected dependencies?",
+    "prompt": "On R(A,B,C,D), the functional dependencies are exactly those implied by A → B and B → C. Which statements are true?",
     "type": "MSQ",
     "options": [
-      "D is a superkey.",
-      "AB is a candidate key.",
-      "The projected schema is in Boyce–Codd normal form.",
-      "The projected schema is in third normal form."
+      "A is a superkey.",
+      "AD is a candidate key.",
+      "A → C holds.",
+      "BD → A holds."
     ]
   },
   {
@@ -614,31 +608,31 @@ export const paper = [
   {
     "number": 58,
     "marks": 2,
-    "prompt": "A real 4 × 3 matrix A has columns u, v, u + v, where ‖u‖ = ‖v‖ = 2 and u and v are perpendicular. Find the minimum sum of squared entrywise errors over all rank-one approximations to A. Enter the exact integer.",
+    "prompt": "The singular values of a real 4 × 3 matrix are 7, 3 and 2. What is the minimum squared Frobenius norm of the error when approximating it by a matrix of rank at most one? Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 59,
     "marks": 2,
-    "prompt": "Six planar observations have mean (0,0) and covariance diag(3,5) with divisor 6. A seventh observation (t,0) is added and all seven points are centred again. At what positive t do the two principal variances coincide?",
+    "prompt": "Three centred features have covariance matrix diag(5,3,2). What fraction of the total variance is captured by the first two principal components?",
     "type": "MCQ",
     "options": [
-      "√2",
-      "√(12/7)",
-      "√14",
-      "√12"
+      "1/2",
+      "3/5",
+      "4/5",
+      "5/6"
     ]
   },
   {
     "number": 60,
     "marks": 2,
-    "prompt": "Consider six propositions P₁ through P₆ with cyclic indexing P₇ = P₁. Exactly three of the six propositions are true. Exactly two of the implications Pᵢ ⇒ Pᵢ₊₁ for i = 1,…,6 are false. How many truth assignments are possible? The six positions are labelled.",
+    "prompt": "How many assignments to the four Boolean variables P, Q, R and S satisfy (P ⇒ Q) ∧ (R ⇒ S)?",
     "type": "MCQ",
     "options": [
+      "4",
       "6",
-      "9",
-      "12",
-      "18"
+      "8",
+      "9"
     ]
   },
   {
@@ -650,43 +644,49 @@ export const paper = [
   {
     "number": 62,
     "marks": 2,
-    "prompt": "A relation R(A,B,C) under set semantics contains exactly five tuples. Each column has domain {0,1}. The three projections onto AB, BC and AC are all the full set {(0,0),(0,1),(1,0),(1,1)}. How many distinct relations R are possible? Enter the exact integer.",
-    "type": "NAT"
+    "prompt": "R(A,B,C) is decomposed into AB, BC and AC under set semantics. Which single constraint, with only its logical consequences, guarantees that joining the three projections recovers every legal instance exactly?",
+    "type": "MCQ",
+    "options": [
+      "AB → C",
+      "AC → B",
+      "BC → A",
+      "B → C"
+    ]
   },
   {
     "number": 63,
     "marks": 2,
-    "prompt": "For 0 ≤ x ≤ 1 let f(x) = x²(1 − x). A line y = 9/125 + mx must lie on or above f on the entire interval. Let m₀ be the least feasible slope. For which x in the open interval (0,1) is the vertical gap between that optimal line and f a strict local maximum?",
+    "prompt": "For x in [0,1], let f(x) = x²(1 − x). What is the smallest real number m for which mx ≥ f(x) throughout this interval?",
     "type": "MCQ",
     "options": [
-      "1/15",
-      "1/5",
-      "2/15",
-      "1/10"
+      "4/27",
+      "1/4",
+      "1/3",
+      "1/2"
     ]
   },
   {
     "number": 64,
     "marks": 2,
-    "prompt": "A one-nearest-neighbour classifier uses Euclidean distance in the plane and resolves ties by the earliest training row. Apply the same transformation to training and query points. Which transformations preserve the prediction for every possible finite nonempty labelled training set and every query?",
+    "prompt": "The training points (1,0), (0,2) and (3,3) have labels A, B and C respectively. A one-nearest-neighbour classifier uses Euclidean distance. The query is (0,0). Which statements are true?",
     "type": "MSQ",
     "options": [
-      "(x,y) ↦ (y + 3, −x)",
-      "(x,y) ↦ (x + y,y)",
-      "(x,y) ↦ (−3x,−3y)",
-      "(x,y) ↦ (2x,y)"
+      "The original prediction is A.",
+      "Multiplying the first coordinate of all points and the query by 3 changes the prediction to B.",
+      "Multiplying both coordinates of all points and the query by 2 changes the prediction to C.",
+      "The original squared distance from the query to the nearest point is 1."
     ]
   },
   {
     "number": 65,
     "marks": 2,
-    "prompt": "The endpoints of an interval are chosen as a uniformly random two-element subset of {1,…,8}. A second such subset is chosen independently. Given that the intervals have a common point, what is the probability that one interval strictly contains both endpoints of the other in its interior?",
+    "prompt": "A simple random sample of two distinct labels is drawn without replacement from {1, …, N}, N ≥ 2. Its larger label M is observed. Which function of M has expectation N for every N?",
     "type": "MCQ",
     "options": [
-      "5/28",
-      "5/23",
-      "5/18",
-      "1/3"
+      "2M − 2",
+      "(3M − 2)/2",
+      "(4M − 2)/3",
+      "M"
     ]
   }
 ];

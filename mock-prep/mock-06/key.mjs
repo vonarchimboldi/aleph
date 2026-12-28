@@ -94,9 +94,9 @@ export const key = [
   {
     "number": 14,
     "answer": [
-      "C"
+      "B"
     ],
-    "why": "Initially FP − FN = 10 and FP + FN = 30, giving TP = 30. The changes preserve the actual positive count and raise TP to 35. F1 = 2 × 35/(40 + 50) = 7/9. The other values are the old F1, new precision and new recall."
+    "why": "The predicted positive count exceeds the true positive-class size by 10. Thus FP − FN = 10 and FP + FN = 30. Of 50 predicted positives, 20 are false, giving 30/50."
   },
   {
     "number": 15,
@@ -110,7 +110,7 @@ export const key = [
     "answer": [
       "B"
     ],
-    "why": "At least two undirected edges must cover the three vertices. They share a vertex. A path with two edges refutes the first and third claims, and the diagonal rules out the last."
+    "why": "Negation exchanges each universal with an existential and vice versa. A single x with no witness y suffices."
   },
   {
     "number": 17,
@@ -147,10 +147,10 @@ export const key = [
   {
     "number": 21,
     "answer": [
-      14,
-      14
+      31,
+      31
     ],
-    "why": "Any block with a large record must have 20 free bytes, so cannot also take a small record. Each of the 10 large records needs a block. Three small records plus a single growth fit in one block, so four more suffice."
+    "why": "A block fits four complete records. Thirty blocks store 120, leaving three records for the last block."
   },
   {
     "number": 22,
@@ -169,9 +169,9 @@ export const key = [
   {
     "number": 24,
     "answer": [
-      "A"
+      "C"
     ],
-    "why": "Only 3 covers both p and q with a value to spare. Adding r uses up that spare value. Ordinary relational division without the extra condition gives (2,1)."
+    "why": "The join yields five pairs before duplicate elimination. The two paths from 1 to 4 collapse, leaving all four combinations of {1,2} and {4,5}."
   },
   {
     "number": 25,
@@ -185,10 +185,10 @@ export const key = [
     "number": 26,
     "answer": [
       "A",
-      "B",
+      "C",
       "D"
     ],
-    "why": "The centre stays fixed. Both extreme distances increase by 10, giving the range and absolute deviation changes. The sample variance increases by [20(max − min) + 200]/4, which exceeds 50."
+    "why": "The mean is 2 × 3 − 1 = 5. The variance scales by 2² to 16, so the second moment is 16 + 25. The covariance is twice the original variance."
   },
   {
     "number": 27,
@@ -201,10 +201,10 @@ export const key = [
   {
     "number": 28,
     "answer": [
-      16,
-      16
+      3,
+      3
     ],
-    "why": "A left branch changes length m to floor((m − 1)/2). Thus m + 1 halves with rounding down. Four probes require 16 ≤ m + 1 ≤ 31. The lengths 15 to 30 inclusive give 16 choices."
+    "why": "Indices 4, 7, 5 are probed. After seeing 21 at 5, the lower bound is 5 and the upper bound is 4. The search stops."
   },
   {
     "number": 29,
@@ -232,10 +232,10 @@ export const key = [
   {
     "number": 32,
     "answer": [
-      6,
-      6
+      5,
+      5
     ],
-    "why": "The other child must support 30 leaves. Four more levels can contain at most 16. Five suffice by collapsing two pairs of sibling leaves in a perfect subtree with 32 leaves. Include the edge from the root."
+    "why": "Height 4 permits at most 16 leaves. Starting with 32 leaves at height 5, replace a sibling pair by its parent as a leaf to attain 31."
   },
   {
     "number": 33,
@@ -256,22 +256,23 @@ export const key = [
     "answer": [
       "B"
     ],
-    "why": "Write p and q for the two proportions. The alternating triples have probability p²q + pq² = pq since p+q = 1. Every balanced four-draw ordering has probability (pq)². There are six such orders, giving 6 × 0.21²."
+    "why": "If the larger proportion is p, then p(1 − p) = 0.21. The larger root is 0.7. Two draws of that colour have probability 0.49."
   },
   {
     "number": 36,
     "answer": [
       "A",
+      "C",
       "D"
     ],
-    "why": "Groups retained are (1,2,2) and (2,1,0). The unmatched group fails HAVING, so an inner join suffices. Deduplication changes the first group. Testing v removes the second. Every surviving joined row has a non-null T.id."
+    "why": "The two copies of (1,4) both survive. The matching NULL for 2 and the generated NULL for 3 each contribute a row to COUNT(*) and zero to COUNT(S.v)."
   },
   {
     "number": 37,
     "answer": [
       "B"
     ],
-    "why": "Only the mixed drawer can change colours. Hence 2p(1−p)/3 = 1/8 and p = 3/4. Two gold displays have likelihoods 1, 9/16 and 0. Normalize the mixed likelihood to get 9/25."
+    "why": "The joint probabilities of a defect from A and B are both 0.012. Normalizing gives 0.5."
   },
   {
     "number": 38,
@@ -285,47 +286,49 @@ export const key = [
   {
     "number": 39,
     "answer": [
-      6,
-      6
+      7.5,
+      7.5
     ],
-    "why": "The first split is {0,2} and {3,4,t}. The new boundary is (1 + (7 + t)/3)/2 = (10 + t)/6. Only 3 moves if 3 ≤ (10 + t)/6 < 4. Thus 8 ≤ t < 14 gives six choices. The point t always stays on the right."
+    "why": "First split at 2.5, yielding 1 and 6. The new midpoint 3.5 moves 3 to the left. The right mean becomes (4 + 11)/2 = 7.5."
   },
   {
     "number": 40,
     "answer": [
-      "B"
+      "A"
     ],
-    "why": "P = A/3 is a projection of rank two. Let Q project orthogonally onto u. Since PQ = 0, I − P − Q maps into ker P, and on that kernel it acts as I − Q, with image of dimension two. Thus the full image has dimension two. P need not be symmetric."
+    "why": "A projector has trace equal to its rank. By linearity, 3 × 2 − 5 = 1."
   },
   {
     "number": 41,
     "answer": [
       "A",
+      "B",
       "C"
     ],
-    "why": "True remaining costs are 6,3,4,0. On B→A, 4 exceeds 1 + 0. A is removed at g = 4 before B and inserts G at 7. B improves A to 3. Reopening A lowers G to 6."
+    "why": "The path costs are 2, 5 and 3. Adding the heuristic values gives priorities 7, 6 and 7. B has the unique minimum. A has the smallest path cost and ties C in priority."
   },
   {
     "number": 42,
     "answer": [
-      6,
-      6
+      3,
+      3
     ],
-    "why": "Write a for the expectation from scratch and b after a head. Then a = 1 + (a + b)/2 and b = 1 + a/2 since another head ends the trial. Substituting b gives a = 6."
+    "why": "Two of six outcomes are multiples of three. With success probability 1/3, the geometric waiting time has mean 3."
   },
   {
     "number": 43,
     "answer": [
-      "D"
+      "B"
     ],
-    "why": "All edges from s to layer 1 and from layer 2 to t are forced. The middle two layers must have four crossing edges with no isolated vertex. One of c,d,e uses both parents, and the others independently choose a or b. There are 3 × 2² choices and four possible edges within layers. Exactly one of those must be present to reach ten edges, giving 12 × 4 = 48."
+    "why": "Every shortest path to v must enter from layer 3. A unique such neighbour forces the edge. Multiple routes to u or a unique predecessor of u say nothing about another layer-3 neighbour of v. Both neighbours of a degree-two v could be at layer 3."
   },
   {
     "number": 44,
     "answer": [
-      "C"
+      8,
+      8
     ],
-    "why": "The later alias w must have a site absent for v. Among persons 1,2,3 all six directions qualify. The unordered pairs (1,2), (1,3) and (2,3) contribute 2,1,1 common rows per direction, giving 8. Only the direction toward 4 contributes for the other three pairs, with 3,2,2 matches. Thus 15 rows represent nine distinct ordered pairs."
+    "why": "Both matched keys have a larger witness in R. EXISTS contributes a truth value regardless of witness count. The join contributes 2 × 3 + 1 × 2 rows."
   },
   {
     "number": 45,
@@ -334,14 +337,14 @@ export const key = [
       "B",
       "D"
     ],
-    "why": "Duplicating and doubling scales the objective by two. Comparing the two optimality inequalities and adding gives (λ₂ − λ₁)(‖w₂‖² − ‖w₁‖²) ≤ 0. Zero targets refute strict increase. With 2X and 4λ, substitute w/2 for w."
+    "why": "The normal equations reduce to (1 + λ)w = (3,4)ᵀ. Its norm is 5/(1 + λ), and the direction stays fixed. At λ = 2 the multiplier relative to w(1) is 2/3."
   },
   {
     "number": 46,
     "answer": [
       "B"
     ],
-    "why": "The display is the least of X, Y, 1 − X and 1 − Y. For ordered readings x ≤ y the switch occurs when x > 1 − y. Both readings must be between 1/5 and 4/5. The central square has area (3/5)²."
+    "why": "At X = 3/4 the conditional density is constant over (0,3/4). Its midpoint is 3/8."
   },
   {
     "number": 47,
@@ -350,15 +353,15 @@ export const key = [
       "C",
       "D"
     ],
-    "why": "At t = −2 the left endpoint gives −2, and at t = 0 the right gives −2. When −2 ≤ t ≤ −1 only the endpoints compete for the minimum. Their difference f(t+1) − f(t) = 3t² + 3t − 2 changes sign there. At its zero both ends minimize with different slopes, so m has a corner. Every interval with 0 ≤ t ≤ 1 contains the minimum at 1."
+    "why": "The derivative 3(x² − a) is positive for a = −1 and negative up to 2 for a = 4. For 0 < a < 4 it changes from negative to positive at √a, giving −2a√a. In particular a = 1 minimizes at 1."
   },
   {
     "number": 48,
     "answer": [
-      32,
-      32
+      27,
+      27
     ],
-    "why": "At position i (one-based), the maximum i−1 comparisons occur for either of two relative ranks: smallest, which reaches the boundary, or second smallest, which stops on the last comparison. Each sequence of prefix ranks gives one permutation by reconstructing backwards. Thus each of positions 2 through 6 offers two choices, giving 32."
+    "why": "The first three insertions each fail a comparison immediately. The 1 shifts four keys to the boundary. Each of 2 through 5 shifts four and makes one failed comparison. Total 3 + 4 + 4 × 5 = 27."
   },
   {
     "number": 49,
@@ -367,38 +370,38 @@ export const key = [
       "C",
       "D"
     ],
-    "why": "On the image of B, A loses at most one dimension. Losing one means its whole kernel lies in that image. Losing none means AB kills only the kernel of B. For unequal ranks take A projecting onto the first two axes and B mapping the first two basis vectors to the second and third and the third to zero. Then AB has rank 1 and BA rank 2."
+    "why": "The product in either order is diag(0,2,0). The third coordinate vector belongs to the kernel of A and is scaled by two under B. The sum diag(1,3,2) has no zero diagonal entry."
   },
   {
     "number": 50,
     "answer": [
-      "C"
+      "D"
     ],
-    "why": "In the first two cases obtain ABC directly or by joining on A, then attach D through BC. In the last case A determines B, so ACD and AB suffice. For AB, AD, BC use (1,0,2,3) and (2,0,4,5). Both dependencies hold but (1,0,4,3) is generated."
+    "why": "For AB with ACD and for ABC with AD, A determines one side of the join. For ABD with BC, B determines BC. For AC with BCD, take (0,0,0,0) and (1,1,0,1). They satisfy both dependencies, yet the shared C value permits the spurious tuple (0,1,0,1)."
   },
   {
     "number": 51,
     "answer": [
-      "B"
+      "A"
     ],
-    "why": "The positive hull lies on x + y = 4. From the negative endpoint (t,0), the perpendicular foot ((4+t)/2,(4−t)/2) is on that hull. Every other negative hull point has greater distance. Bisect the two parallel supporting lines x + y = t and x + y = 4. Rotating the normal toward a single positive vertex loses margin."
+    "why": "The normal vector has length 5. Divide the level difference of 2 by this length to get 2/5."
   },
   {
     "number": 52,
     "answer": [
-      50,
-      50
+      56,
+      56
     ],
-    "why": "Conditioning gives a two-by-two table proportional to the four likelihoods since the priors are uniform. Independence is equivalent to zero determinant, so 0.1p = 0.3 × 0.2. The last cell has weight 0.6 out of 1.2, giving 50."
+    "why": "After observing X = 1 the posterior weights for H = 0,1 are 0.2 and 0.8. The weighted probability is 0.2 × 0.4 + 0.8 × 0.6 = 0.56."
   },
   {
     "number": 53,
     "answer": [
       "A",
       "B",
-      "C"
+      "D"
     ],
-    "why": "Equal marginals force the two diagonal cells to have equal probability t and each other cell to have probability 0.5 − t. Agreement is 2t, also the conditional probability. The sum has zero mean and square 4 on agreement only. E[XY] = 4t − 1 vanishes exactly at the independent table. Taking Y = X refutes D."
+    "why": "Two values have square one. The first and third moments of X vanish by symmetry, giving zero covariance. Observing X ≠ 0 determines Y, so independence fails."
   },
   {
     "number": 54,
@@ -410,18 +413,18 @@ export const key = [
   {
     "number": 55,
     "answer": [
-      2.5,
-      2.5
+      102,
+      102
     ],
-    "why": "Omitting 3 or 4 gives a certain error in each case. Omitting 1 or 6 gives thresholds 2.5 or 4.5, both correct. Omitting 2 yields thresholds 2 and 4.5, both correct. For omission 5 the minima at 2.5 and 5 classify the held-out 5 differently. The total is 1 + 1 + 1/2 = 2.5."
+    "why": "At score p the smaller cost is min(2(1 − p), 3p). The groups contribute 30, 60 and 12. At 0.4 either decision costs the same."
   },
   {
     "number": 56,
     "answer": [
       "B",
-      "D"
+      "C"
     ],
-    "why": "AB determines C and hence D. AD is also a minimal key via D → B. Thus every attribute is prime. D alone cannot produce A, and D → B violates BCNF."
+    "why": "A determines B and C. Neither A nor D can be derived from other attributes. Both must be present in every key, and AD determines the full schema."
   },
   {
     "number": 57,
@@ -434,24 +437,24 @@ export const key = [
   {
     "number": 58,
     "answer": [
-      4,
-      4
+      13,
+      13
     ],
-    "why": "On the orthonormal basis u/2, v/2 the nonzero part of AAᵀ is [[8,4],[4,8]], with eigenvalues 12 and 4. Capturing the leading direction leaves squared error 4. Equivalently maximize the sum of squared projections onto a unit direction."
+    "why": "Keep the largest singular component. The sum of the discarded squared singular values is 9 + 4 = 13."
   },
   {
     "number": 59,
     "answer": [
       "C"
     ],
-    "why": "Use sums of squares before dividing by seven. The x scatter becomes 18 + t² − 7(t/7)² while the y scatter stays 30. The cross term is still zero. Equating the diagonal entries gives 6t²/7 = 12."
+    "why": "The largest two eigenvalues sum to 8 and the trace is 10. The retained fraction is 8/10."
   },
   {
     "number": 60,
     "answer": [
-      "C"
+      "D"
     ],
-    "why": "A false implication is precisely the end of a cyclic run of true values. Among the 20 assignments with three true positions, six have a single consecutive run and two alternate completely, giving three runs. All 12 others have two runs."
+    "why": "Each implication excludes one of four assignments to its own pair. The variable sets are disjoint, giving 3 × 3 = 9."
   },
   {
     "number": 61,
@@ -464,31 +467,31 @@ export const key = [
   {
     "number": 62,
     "answer": [
-      8,
-      8
+      "D"
     ],
-    "why": "View the three missing tuples as corners of a cube. A pair of missing neighbours would erase a projected pair, and that is the only possible obstruction. Once a missing corner is fixed, its opposite cannot be missing because then no third corner avoids both neighbourhoods. The other two must be at distance two, giving 8 × 3 choices with one distinguished corner. Divide by three to obtain 8."
+    "why": "B → C makes the AB and BC join lossless, and the third projection preserves that result. The tuples (0,0,1), (0,1,0), (1,0,0) satisfy all three pair-to-third dependencies yet the projections also assemble (0,0,0)."
   },
   {
     "number": 63,
     "answer": [
-      "A"
+      "B"
     ],
-    "why": "For x > 0 maximize x(1−x) − 9/(125x). Its derivative 1 − 2x + 9/(125x²) strictly decreases and vanishes at 3/5, so m₀ = 3/25. The gap is (x−3/5)²(x+1/5). Its derivative 3x² − 2x + 3/25 changes from positive to negative at 1/15 and reverses at 3/5."
+    "why": "At zero equality holds. For x > 0, m must be at least x(1 − x) = 1/4 − (x − 1/2)². The upper bound 1/4 is attained at x = 1/2."
   },
   {
     "number": 64,
     "answer": [
       "A",
-      "C"
+      "B",
+      "D"
     ],
-    "why": "A preserves distances and C multiplies them all by 3. With query at the origin, differently labelled (1,0) and (0,1.2) reverse order under D. For B use (0,1) and (1.2,0), since √2 exceeds 1.2."
+    "why": "The squared distances are 1,4,18. Stretching the first axis gives 9,4,90. Doubling both coordinates multiplies every squared distance by four, preserving order."
   },
   {
     "number": 65,
     "answer": [
       "B"
     ],
-    "why": "Among 28² ordered interval pairs, disjoint intervals require four distinct endpoints. Each four-set gives two orders of disjoint intervals and two orders of strict nesting. Thus 140 of 784 pairs are disjoint and 140 are strictly nested. Conditioning gives 140/(784−140) = 5/23."
+    "why": "For M = m there are m − 1 choices of the smaller label. Summing m(m − 1) for m = 2 through N and dividing by N(N − 1)/2 gives 2(N + 1)/3. Invert this affine expression. For a shortcut, at N = 3 the maxima 2, 3, 3 give mean 8/3. Only B has expectation 3 there."
   }
 ];
