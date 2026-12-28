@@ -95,7 +95,7 @@ export const mockSixKey = [
     "MCQ",
     1,
     [
-      "B"
+      "C"
     ]
   ],
   [
@@ -148,8 +148,8 @@ export const mockSixKey = [
     "NAT",
     1,
     [
-      22,
-      22
+      14,
+      14
     ]
   ],
   [
@@ -170,7 +170,7 @@ export const mockSixKey = [
     "MCQ",
     1,
     [
-      "C"
+      "A"
     ]
   ],
   [
@@ -202,8 +202,8 @@ export const mockSixKey = [
     "NAT",
     1,
     [
-      3,
-      3
+      16,
+      16
     ]
   ],
   [
@@ -233,8 +233,8 @@ export const mockSixKey = [
     "NAT",
     1,
     [
-      5,
-      5
+      6,
+      6
     ]
   ],
   [
@@ -262,15 +262,15 @@ export const mockSixKey = [
     "MSQ",
     2,
     [
-      "B",
-      "C"
+      "A",
+      "D"
     ]
   ],
   [
     "MCQ",
     2,
     [
-      "D"
+      "B"
     ]
   ],
   [
@@ -286,15 +286,15 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      7.5,
-      7.5
+      6,
+      6
     ]
   ],
   [
     "MCQ",
     2,
     [
-      "A"
+      "B"
     ]
   ],
   [
@@ -317,15 +317,14 @@ export const mockSixKey = [
     "MCQ",
     2,
     [
-      "B"
+      "D"
     ]
   ],
   [
-    "NAT",
+    "MCQ",
     2,
     [
-      8,
-      8
+      "C"
     ]
   ],
   [
@@ -357,8 +356,8 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      27,
-      27
+      32,
+      32
     ]
   ],
   [
@@ -374,22 +373,22 @@ export const mockSixKey = [
     "MCQ",
     2,
     [
-      "D"
+      "C"
     ]
   ],
   [
     "MCQ",
     2,
     [
-      "A"
+      "B"
     ]
   ],
   [
     "NAT",
     2,
     [
-      56,
-      56
+      50,
+      50
     ]
   ],
   [
@@ -412,8 +411,8 @@ export const mockSixKey = [
     "NAT",
     2,
     [
-      102,
-      102
+      2.5,
+      2.5
     ]
   ],
   [
@@ -451,7 +450,7 @@ export const mockSixKey = [
     "MCQ",
     2,
     [
-      "D"
+      "C"
     ]
   ],
   [
@@ -463,17 +462,18 @@ export const mockSixKey = [
     ]
   ],
   [
-    "MCQ",
+    "NAT",
     2,
     [
-      "D"
+      8,
+      8
     ]
   ],
   [
     "MCQ",
     2,
     [
-      "B"
+      "A"
     ]
   ],
   [

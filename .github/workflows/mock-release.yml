@@ -23,6 +23,8 @@ jobs:
       - run: node scripts/verify-mock-review.mjs
       - run: node scripts/verify-mock-reviewer-page.mjs
       - run: node scripts/verify-mock-05.mjs
+      - run: node scripts/verify-mock-06.mjs
+      - run: node scripts/verify-mock-calibration.mjs
       - run: node scripts/verify-mock-tests.mjs
       - run: node scripts/verify-mock-pipeline.mjs --candidate
       - name: Compare deployed paper, forecast and receipt key

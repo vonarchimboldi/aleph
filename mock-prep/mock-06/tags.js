@@ -9,7 +9,7 @@ export const tags = [
   {
     "number": 2,
     "subject": "General Aptitude",
-    "level": "D1",
+    "level": "D2",
     "archetype": "application",
     "skill": "Proportional reasoning"
   },
@@ -23,15 +23,15 @@ export const tags = [
   {
     "number": 4,
     "subject": "General Aptitude",
-    "level": "D1",
-    "archetype": "representation",
+    "level": "D2",
+    "archetype": "application",
     "skill": "Reading a scale"
   },
   {
     "number": 5,
     "subject": "General Aptitude",
     "level": "D1",
-    "archetype": "structure",
+    "archetype": "discrimination",
     "skill": "Necessary conditions"
   },
   {
@@ -51,7 +51,7 @@ export const tags = [
   {
     "number": 8,
     "subject": "General Aptitude",
-    "level": "D1",
+    "level": "D2",
     "archetype": "representation",
     "skill": "Spatial folding"
   },
@@ -66,55 +66,55 @@ export const tags = [
     "number": 10,
     "subject": "General Aptitude",
     "level": "D2",
-    "archetype": "discrimination",
+    "archetype": "structure",
     "skill": "Interpreting aggregate evidence"
   },
   {
     "number": 11,
     "subject": "Probability and Statistics",
-    "level": "D1",
-    "archetype": "representation",
+    "level": "D2",
+    "archetype": "application",
     "skill": "Conditioning on a jump"
   },
   {
     "number": 12,
     "subject": "Programming and DSA",
-    "level": "D1",
+    "level": "D2",
     "archetype": "tracing",
     "skill": "Slice assignment and identity"
   },
   {
     "number": 13,
     "subject": "DBMS",
-    "level": "D1",
+    "level": "D2",
     "archetype": "tracing",
     "skill": "SQL aggregates after a filter"
   },
   {
     "number": 14,
     "subject": "Machine Learning",
-    "level": "D1",
-    "archetype": "modelling",
-    "skill": "Recovering a confusion matrix"
+    "level": "D2",
+    "archetype": "application",
+    "skill": "Confusion matrix after a label correction"
   },
   {
     "number": 15,
     "subject": "Linear Algebra",
-    "level": "D1",
-    "archetype": "structure",
+    "level": "D2",
+    "archetype": "application",
     "skill": "Nullity of stacked constraints"
   },
   {
     "number": 16,
     "subject": "AI",
-    "level": "D1",
-    "archetype": "representation",
-    "skill": "Negation of quantifiers"
+    "level": "D2",
+    "archetype": "structure",
+    "skill": "Finite predicate models"
   },
   {
     "number": 17,
     "subject": "Calculus and Optimization",
-    "level": "D1",
+    "level": "D2",
     "archetype": "application",
     "skill": "Limit by cancellation"
   },
@@ -122,14 +122,14 @@ export const tags = [
     "number": 18,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "structure",
+    "archetype": "application",
     "skill": "Reconstructing a second moment"
   },
   {
     "number": 19,
     "subject": "Programming and DSA",
-    "level": "D1",
-    "archetype": "discrimination",
+    "level": "D2",
+    "archetype": "structure",
     "skill": "Min-heap order"
   },
   {
@@ -143,34 +143,34 @@ export const tags = [
     "number": 21,
     "subject": "DBMS",
     "level": "D2",
-    "archetype": "modelling",
-    "skill": "Packing two record sizes"
+    "archetype": "structure",
+    "skill": "Block placement under two growth scenarios"
   },
   {
     "number": 22,
     "subject": "Probability and Statistics",
-    "level": "D1",
-    "archetype": "modelling",
+    "level": "D2",
+    "archetype": "application",
     "skill": "Composite hypothesis tests"
   },
   {
     "number": 23,
     "subject": "Programming and DSA",
-    "level": "D1",
+    "level": "D2",
     "archetype": "tracing",
     "skill": "Tracing a circular queue"
   },
   {
     "number": 24,
     "subject": "DBMS",
-    "level": "D1",
-    "archetype": "counterexample",
-    "skill": "Projection before a join"
+    "level": "D2",
+    "archetype": "tracing",
+    "skill": "Relational division with an extra witness"
   },
   {
     "number": 25,
     "subject": "Linear Algebra",
-    "level": "D1",
+    "level": "D2",
     "archetype": "application",
     "skill": "Distance to a subspace"
   },
@@ -178,28 +178,28 @@ export const tags = [
     "number": 26,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "counterexample",
+    "archetype": "structure",
     "skill": "Effect of changing a sample extreme"
   },
   {
     "number": 27,
     "subject": "DBMS",
-    "level": "D1",
+    "level": "D2",
     "archetype": "structure",
     "skill": "Candidate keys"
   },
   {
     "number": 28,
     "subject": "Programming and DSA",
-    "level": "D1",
-    "archetype": "tracing",
-    "skill": "Binary search comparisons"
+    "level": "D2",
+    "archetype": "structure",
+    "skill": "Inverting a binary search trace"
   },
   {
     "number": 29,
     "subject": "Linear Algebra",
-    "level": "D1",
-    "archetype": "structure",
+    "level": "D2",
+    "archetype": "application",
     "skill": "Inverting a shift"
   },
   {
@@ -213,50 +213,50 @@ export const tags = [
     "number": 31,
     "subject": "Linear Algebra",
     "level": "D1",
-    "archetype": "counterexample",
+    "archetype": "discrimination",
     "skill": "Symmetric matrix guarantees"
   },
   {
     "number": 32,
     "subject": "Programming and DSA",
-    "level": "D1",
-    "archetype": "application",
-    "skill": "Minimum tree height"
+    "level": "D2",
+    "archetype": "structure",
+    "skill": "Tree height with a prescribed leaf"
   },
   {
     "number": 33,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "modelling",
+    "archetype": "application",
     "skill": "Minimum of residual lifetimes"
   },
   {
     "number": 34,
     "subject": "Programming and DSA",
-    "level": "D1",
+    "level": "D2",
     "archetype": "tracing",
     "skill": "Recovering sort precedence"
   },
   {
     "number": 35,
     "subject": "Probability and Statistics",
-    "level": "D1",
-    "archetype": "modelling",
-    "skill": "Sampling with replacement"
+    "level": "D2",
+    "archetype": "application",
+    "skill": "Recovering an event probability from overlapping pairs"
   },
   {
     "number": 36,
     "subject": "DBMS",
     "level": "D2",
     "archetype": "tracing",
-    "skill": "Aggregate after a left join"
+    "skill": "What survives SQL aggregation"
   },
   {
     "number": 37,
     "subject": "Probability and Statistics",
     "level": "D2",
     "archetype": "modelling",
-    "skill": "Conditional sampling with a biased report"
+    "skill": "Reconstructing a biased report"
   },
   {
     "number": 38,
@@ -269,15 +269,15 @@ export const tags = [
     "number": 39,
     "subject": "Machine Learning",
     "level": "D2",
-    "archetype": "tracing",
-    "skill": "Two passes of Lloyd updates"
+    "archetype": "structure",
+    "skill": "K-means assignment boundary"
   },
   {
     "number": 40,
     "subject": "Linear Algebra",
-    "level": "D2",
+    "level": "D3",
     "archetype": "structure",
-    "skill": "Polynomial of a linear map"
+    "skill": "Dimension through a perturbed projection"
   },
   {
     "number": 41,
@@ -296,44 +296,44 @@ export const tags = [
   {
     "number": 43,
     "subject": "Programming and DSA",
-    "level": "D2",
-    "archetype": "structure",
-    "skill": "Shortest paths under deletion"
+    "level": "D3",
+    "archetype": "modelling",
+    "skill": "Inferring distance layers from two traversals"
   },
   {
     "number": 44,
     "subject": "DBMS",
-    "level": "D2",
+    "level": "D3",
     "archetype": "tracing",
-    "skill": "Duplicate-sensitive joins"
+    "skill": "Negated coverage and SQL duplicates"
   },
   {
     "number": 45,
     "subject": "Machine Learning",
-    "level": "D3",
-    "archetype": "counterexample",
+    "level": "D2",
+    "archetype": "structure",
     "skill": "Ridge penalty and rescaling"
   },
   {
     "number": 46,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "representation",
-    "skill": "Joint support and conditional means"
+    "archetype": "structure",
+    "skill": "Recognizing the common event across two branches"
   },
   {
     "number": 47,
     "subject": "Calculus and Optimization",
-    "level": "D2",
+    "level": "D3",
     "archetype": "structure",
-    "skill": "Comparing endpoint and interior minima"
+    "skill": "Optimization with a moving feasible endpoint"
   },
   {
     "number": 48,
     "subject": "Programming and DSA",
-    "level": "D2",
-    "archetype": "tracing",
-    "skill": "Insertion sort on a rotated list"
+    "level": "D3",
+    "archetype": "structure",
+    "skill": "Counting permutations by insertion costs"
   },
   {
     "number": 49,
@@ -345,113 +345,113 @@ export const tags = [
   {
     "number": 50,
     "subject": "DBMS",
-    "level": "D2",
+    "level": "D3",
     "archetype": "counterexample",
-    "skill": "Losslessness through the common determinant"
+    "skill": "Lossless joins with an omitted bridge"
   },
   {
     "number": 51,
     "subject": "Machine Learning",
     "level": "D2",
-    "archetype": "representation",
-    "skill": "Reconstructing a separating hyperplane"
+    "archetype": "structure",
+    "skill": "Support vectors and the geometry of the margin"
   },
   {
     "number": 52,
     "subject": "AI",
     "level": "D2",
-    "archetype": "modelling",
-    "skill": "Posterior prediction"
+    "archetype": "application",
+    "skill": "Explaining away in a diagnostic network"
   },
   {
     "number": 53,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "counterexample",
+    "archetype": "representation",
     "skill": "Dependence across observations"
   },
   {
     "number": 54,
     "subject": "Programming and DSA",
-    "level": "D2",
-    "archetype": "structure",
+    "level": "D3",
+    "archetype": "counterexample",
     "skill": "Heap deletion constraints"
   },
   {
     "number": 55,
     "subject": "Machine Learning",
-    "level": "D2",
-    "archetype": "modelling",
-    "skill": "Decision threshold with unequal losses"
+    "level": "D3",
+    "archetype": "tracing",
+    "skill": "Cross-validation across tied thresholds"
   },
   {
     "number": 56,
     "subject": "DBMS",
     "level": "D2",
-    "archetype": "counterexample",
+    "archetype": "application",
     "skill": "Dependencies after projection"
   },
   {
     "number": 57,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "structure",
+    "archetype": "application",
     "skill": "Variance of a fixed-size sample"
   },
   {
     "number": 58,
     "subject": "Linear Algebra",
     "level": "D2",
-    "archetype": "representation",
+    "archetype": "application",
     "skill": "Frobenius error after approximation"
   },
   {
     "number": 59,
     "subject": "Machine Learning",
     "level": "D2",
-    "archetype": "structure",
-    "skill": "PCA after duplicating a variable"
+    "archetype": "application",
+    "skill": "PCA after adding a sample"
   },
   {
     "number": 60,
     "subject": "AI",
-    "level": "D1",
-    "archetype": "modelling",
-    "skill": "Finite models with exclusive predicates"
+    "level": "D2",
+    "archetype": "structure",
+    "skill": "Counting models under cyclic implications"
   },
   {
     "number": 61,
     "subject": "Programming and DSA",
     "level": "D3",
-    "archetype": "modelling",
+    "archetype": "structure",
     "skill": "Recovering a merge tree from comparisons"
   },
   {
     "number": 62,
     "subject": "DBMS",
-    "level": "D1",
-    "archetype": "structure",
-    "skill": "Losslessness with a cyclic schema"
+    "level": "D3",
+    "archetype": "representation",
+    "skill": "Reconstructing a table from binary projections"
   },
   {
     "number": 63,
     "subject": "Calculus and Optimization",
-    "level": "D2",
-    "archetype": "representation",
-    "skill": "A supporting line through an offset point"
+    "level": "D3",
+    "archetype": "structure",
+    "skill": "Optimal linear upper bound"
   },
   {
     "number": 64,
     "subject": "Machine Learning",
     "level": "D2",
-    "archetype": "structure",
+    "archetype": "counterexample",
     "skill": "Nearest-neighbour decision invariance"
   },
   {
     "number": 65,
     "subject": "Probability and Statistics",
-    "level": "D1",
+    "level": "D2",
     "archetype": "modelling",
-    "skill": "Estimating an unknown population size"
+    "skill": "Dependence under a randomly selected interval"
   }
 ];

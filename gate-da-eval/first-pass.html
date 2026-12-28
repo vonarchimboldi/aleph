@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock __NN__ · First pass</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;font:16px/1.55 system-ui,sans-serif;color:#172d3a}
+main,header{max-width:1050px;margin:auto;padding:1.3rem 1rem}
+header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}
+header{border-bottom:1px solid #bfcbcc}
+strong{font-variant-numeric:tabular-nums}h1,h2,h3,p{margin:.5rem 0 .9rem}
+h1{font:600 clamp(1.65rem,4vw,2.25rem) Georgia}h2{font-size:1.36rem}
+section,aside,details{background:white;padding:clamp(1rem,3vw,2rem);border:1px solid #d2dddd;border-radius:10px;min-width:0}
+.welcome{max-width:715px;margin:4vh auto}
+button,label,input{font:inherit;color:inherit}
+button,label{border:1px solid #bacbce;border-radius:6px;background:#fff;padding:.57rem .87rem;cursor:pointer}
+button:enabled:hover,label:has(:checked){background:#e4f2ee;border-color:#086253;color:#075549}
+input{accent-color:#096052}
+button:disabled{opacity:.38}
+.primary,.primary:enabled:hover{background:#075d50;color:white}
+#sitting{display:grid;grid-template-columns:minmax(0,1fr) 273px;align-items:start;gap:1.25rem}
+[hidden]{display:none!important}
+#jump{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#jump button{padding:5px 0;position:relative;font-size:.9rem}
+#jump .saved{background:#d1ede4;border-color:#80b4ac}
+#jump button[aria-current]{outline:2px solid #183e59;outline-offset:1px}
+#jump .flagged:after{content:"";position:absolute;right:1px;top:1px;width:7px;height:7px;border-radius:50%;background:#ae461b}
+aside{padding:1rem}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+label{display:flex;align-items:baseline;gap:.75rem;margin:.6rem 0;white-space:pre-wrap;overflow-wrap:anywhere}
+input[type=text]{width:12rem;padding:.6rem}
+small,.muted,summary{color:#3b566a;font-size:.91rem}
+nav{margin-top:1.8rem}nav+nav{margin-top:12px}
+#question{font:1.18rem/1.55 Georgia,serif}
+pre{font: .93rem/1.6 monospace;background:#f0f5f5;padding:.76rem;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin:.65rem auto}summary{cursor:pointer}details summary{font-weight:650}
+#time{font:600 1.3rem monospace;color:#085f51}
+#submitbox{background:#fff7ea;padding:1rem;margin-top:1rem}
+@media(max-width:735px){#sitting{grid-template-columns:1fr}#jump{grid-template-columns:repeat(7,1fr)}main{padding:.7rem}label{font-size:.95rem}#question{font-size:1.08rem}}
+</style></head>
+
+<body>
+<header><b>GATE DA &nbsp; / &nbsp; Mock __NN__ &nbsp; · &nbsp; Reviewer</b><strong id="time">03:00:00</strong></header>
+<main>
+<section class="welcome" id="welcome">
+<h1>Timed first pass</h1>
+<p>65 questions · 100 marks · 180 minutes</p>
+<p>For a prepared reviewer seeing this form for the first time. Work under exam conditions at your usual pace. Finish the first pass as soon as you reach the last question. Download your record before checking answers.</p>
+<p>Choose one option for MCQ, all correct options for MSQ, and an exact number for NAT. You can skip any question. Each response locks when you move on.</p>
+<p>The clock runs through interruptions. Use one tab. Timing stays in this browser. Download the record when you finish.</p>
+<form id="setup">
+<p>Reviewer initials or alias<br><input required type="text" maxlength="60" id="alias"></p>
+<p>Briefly describe your GATE DA preparation<br><textarea id="prep" rows="2" required maxlength="500" style="font:inherit;width:100%"></textarea></p>
+<label><input type="checkbox" required id="fresh">This is my first look at these questions and I have not seen the key.</label>
+<button id="start" class="primary">Start first pass</button></form></section>
+<section id="sitting" hidden><section>
+<div class="line"><b id="section"></b><span id="label"></span></div>
+<h2 id="num" tabindex="-1"></h2><div id="question"></div><div id="options"></div>
+<nav><button id="skip">Skip</button><button class="primary" id="next">Save and continue</button></nav>
+</section>
+<aside><b id="progress"></b><p>Each question appears once. Use Skip when you would move on in the exam.</p>
+<button id="pause">Record an interruption</button>
+<p class="muted">Log any break while the clock continues.</p></aside></section>
+<section hidden id="paused"><h2>Interruption in progress</h2><button id="resume">Continue first pass</button></section>
+<section id="result" hidden>
+<h1>First pass recorded</h1><p id="summary"></p>
+<p>Note any hints, earlier exposure, calculator use or interruptions.<br><textarea id="notes" rows="3" maxlength="1200" style="width:100%;font:inherit"></textarea></p>
+<button class="primary" id="download">Download timing record</button></section>
+<p role="status" id="status"></p>
+</main>
+<script>
+const paper=__VISIBLE_QUESTIONS__
+const revisionId="__REVISION__"
+const $=id=>document.getElementById(id)
+const storage='first-pass-__NN__-'+revisionId
+const duration=180*60000
+let state
+try {state=JSON.parse(localStorage.getItem(storage))}catch{}
+function save(){
+  try{localStorage.setItem(storage,JSON.stringify(state))}
+  catch{$('status').textContent='Storage unavailable. Keep this tab open until download.'}
+}
+function clock(ms){
+  const t=Math.ceil(ms/1000)
+  return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(n=>String(n).padStart(2,'0')).join(':')
+}
+function render(){
+  $('welcome').hidden=true
+  if(state.ended){showResult();return}
+  if(!tick())return
+  const i=state.items.length
+  const q=paper[i]
+  $('paused').hidden=!state.pauseStart
+  $('sitting').hidden=Boolean(state.pauseStart)
+  $('section').textContent=i<10?'General Aptitude':'Data Science and AI'
+  $('label').textContent=q.format+' · '+q.marks+(q.marks===1?' mark':' marks')
+  $('num').textContent='Question '+q.number
+  $('progress').textContent=i+' of 65 reviewed'
+  $('question').replaceChildren(...q.prompt.split('\n\n').map(s=>{
+    const el=document.createElement(s.includes('\n')?'pre':'p')
+    el.textContent=s
+    return el
+  }))
+  $('options').replaceChildren()
+  if(q.format==='NAT'){
+    const field=document.createElement('input')
+    field.type='text'
+    field.inputMode='decimal'
+    field.setAttribute('aria-label','Enter your answer')
+    field.value=state.answer||''
+    field.oninput=()=>{if(tick()){state.answer=field.value.trim();save()}}
+    $('options').append(field)
+  }else{
+    q.options.forEach((text,j)=>{
+      const row=document.createElement('label')
+      const field=document.createElement('input')
+      field.type=q.format==='MSQ'?'checkbox':'radio'
+      field.name='choice'
+      field.value='ABCD'[j]
+      field.checked=(state.answer||[]).includes(field.value)
+      field.onchange=()=>{
+        if(!tick())return
+        state.answer=Array.from(document.querySelectorAll('#options input:checked'),e=>e.value)
+        save()
+      }
+      row.append(field,field.value+'. '+text)
+      $('options').append(row)
+    })
+  }
+  $('next').textContent=i===64?'Save and finish':'Save and continue'
+  $('num').focus()
+  window.scrollTo(0,0)
+}
+function tick(){
+  if(!state||state.ended)return false
+  const remaining=state.started+duration-Date.now()
+  if(remaining<=0){
+    finish(state.started+duration)
+    return false
+  }
+  $('time').textContent=clock(remaining)
+  return true
+}
+function resume(now){
+  if(state.pauseStart){
+    state.pauses.push({start:state.pauseStart,stop:now})
+    state.interrupted+=now-state.pauseStart
+    state.pauseStart=null
+  }
+}
+function record(now,response){
+  state.items.push({number:state.items.length+1,seconds:(now-state.entered-state.interrupted)/1000,response})
+  state.interrupted=0
+  state.entered=now
+  state.answer=null
+}
+function advance(skip){
+  if(!tick()||state.pauseStart)return
+  const now=Date.now()
+  if(!skip){
+    if(!state.answer?.length){$('status').textContent='Choose an answer or select Skip.';return}
+    if(typeof state.answer==='string'&&(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(state.answer)||!Number.isFinite(Number(state.answer)))){
+      $('status').textContent='Enter an integer or decimal.';return
+    }
+  }
+  $('status').textContent=''
+  record(now,skip?null:state.answer)
+  if(state.items.length===65)finish(now)
+  else {save();render()}
+}
+function finish(now){
+  if(state.ended)return
+  resume(now)
+  if(state.items.length<65)record(now,state.answer?.length?state.answer:null)
+  state.ended=now
+  state.firstPassMinutes=(now-state.started)/60000
+  state.blanks=state.items.filter(item=>item.response===null).map(item=>item.number)
+  state.unseen=paper.slice(state.items.length).map(q=>q.number)
+  state.slowest=state.items.slice().sort((a,b)=>b.seconds-a.seconds).slice(0,5)
+  save()
+  showResult()
+}
+function showResult(){
+  $('sitting').hidden=true
+  $('paused').hidden=true
+  $('result').hidden=false
+  $('time').textContent='Complete'
+  $('summary').textContent='Elapsed '+clock(state.ended-state.started)+' · '+state.blanks.length+' skipped · '+state.unseen.length+' unseen · '+state.pauses.length+' interruptions\nSlowest questions: '+state.slowest.map(t=>'Q'+t.number+' ('+Math.round(t.seconds)+' s)').join(', ')
+  $('notes').value=state.notes||''
+}
+$('setup').onsubmit=e=>{
+  e.preventDefault()
+  if(state||!$('fresh').checked||!$('alias').value.trim()||!$('prep').value.trim())return
+  const now=Date.now()
+  state={paper:'gate-da-mock-__NN__',revisionId,reviewer:$('alias').value.trim(),preparation:$('prep').value.trim(),firstExposure:$('fresh').checked,started:now,entered:now,items:[],answer:null,pauses:[],interrupted:0}
+  save()
+  render()
+}
+$('pause').onclick=()=>{if(tick()){state.pauseStart=Date.now();save();render()}}
+$('resume').onclick=()=>{if(tick()){resume(Date.now());save();render()}}
+$('skip').onclick=()=>advance(true)
+$('next').onclick=()=>advance(false)
+$('notes').oninput=()=>{state.notes=$('notes').value;save()}
+$('download').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+  link.download='mock-__NN__-first-pass.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+}
+if(state)render()
+// Reload and background suspension must not stop the exam clock.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()})
+setInterval(tick,500)
+</script></body></html>
