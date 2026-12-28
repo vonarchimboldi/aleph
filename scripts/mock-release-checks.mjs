@@ -26,9 +26,9 @@ export async function auditRelease(id,revisionId,reviewPath) {
     return;
   }
   if(!reviewPath)throw Error('The rubric is incomplete. Set ALEPH_MOCK_REVIEW to the signed-off review file before registering a release.');
-  requireApproval(c,evidence,result);
-  return {protocol:'blind-v1',revisionId,verdict:result.verdict,verified:result.correctness.verified,
-    evidenceHash:digest(evidence),firstPassMinutes:result.timing.trial.firstPassMinutes};
+  const release=requireApproval(c,evidence,result);
+  return {...release,protocol:'blind-v1',revisionId,verdict:result.verdict,verified:result.correctness.verified,
+    evidenceHash:digest(evidence),firstPassMinutes:result.timing.trial?.firstPassMinutes??null};
 }
 
 export async function verifyCatalog(entry) {

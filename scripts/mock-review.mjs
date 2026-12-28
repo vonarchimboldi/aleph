@@ -1,4 +1,4 @@
-import {needsReview} from '../mock-prep/forecast-release.js';
+import {approvedMock6Practice,needsReview} from '../mock-prep/forecast-release.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -126,7 +126,14 @@ export async function assess(c,review={}) {
 export function requireApproval(c,review,result){
   assert.equal(review.revisionId,c.revisionId,'Bind the review to the current form');
   assert.equal(review.protocol,'blind-v1','The full blind review protocol is required');
-  assert.equal(result.verdict,'accept','Rubric verdict '+result.verdict+'. Resolve the findings before release.');
+  const practice=approvedMock6Practice(c.id,c.revisionId,digest(review));
+  if(practice) {
+    assert.equal(result.verdict,'revise');
+    assert.equal(result.findings.length,1,'Only first-pass timing can be pending');
+    assert.equal(result.findings[0].code,'missing-first-pass');
+    assert.equal(result.timing.trial,null);
+    assert.equal(review.timedTrial,undefined);
+  } else assert.equal(result.verdict,'accept','Rubric verdict '+result.verdict+'. Resolve the findings before release.');
   assert.equal(result.correctness.verified,65,'Unverified answer key');
   assert.equal(result.syllabus.assessed,65,'Incomplete syllabus coverage');
   assert.equal(result.questions.length,65);
@@ -148,7 +155,7 @@ export function requireApproval(c,review,result){
     assert.equal(review.comparison?.revisionId,c.revisionId,'Use comparison ratings from this exact form');
     assert.equal(result.profiles.comparison?.length,2,'Attach the two historical comparisons');
   }
-  assert(review.timedTrial?.participants>0 && review.timedTrial.firstPassMinutes>0 &&
+  if(!practice) assert(review.timedTrial?.participants>0 && review.timedTrial.firstPassMinutes>0 &&
     review.timedTrial.firstPassMinutes<=160 && review.timedTrial.evidence?.trim(),'Attach a prepared first pass within the timing budget');
   assert.deepEqual(result.formatCounts,{MCQ:35,MSQ:15,NAT:15});
   for(const row of result.questions){
@@ -164,6 +171,7 @@ export function requireApproval(c,review,result){
       .map(r=>r.solver.trim().toLowerCase().replace(/\\s+/g," "));
     assert(names.length===new Set(names).size && !names.includes(review.adjudicator.trim().toLowerCase()) && new Set(names).size>=3,'Require three distinct blind solvers on Q'+row.number);
   }
+  return practice?{mode:'timed-practice',timingStatus:'pending'}:{};
 }
 
 export async function inspect(id,{file,packetOnly=false,assessOnly=false}={}){

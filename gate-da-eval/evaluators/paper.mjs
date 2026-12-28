@@ -164,7 +164,7 @@ export function evaluate(candidate, review, references, {earlier=[]}={}) {
     estimatedMinutes:judged.every(row=>row.seconds)?sum(judged.map(row=>row.seconds))/60:null,
     trial:timed?trial:null
   };
-  if(!timed) findings.push({severity:"revise",axis:"difficulty fidelity",detail:"No documented prepared-learner timing trial."});
+  if(!timed) findings.push({code:"missing-first-pass",severity:"revise",axis:"difficulty fidelity",detail:"No documented prepared-learner timing trial."});
   else if(trial.firstPassMinutes>160) findings.push({severity:"revise",axis:"exam realism",
     detail:"Observed first pass exceeded the design target. Check which items consumed the time."});
   if(judged.some(row=>!row.reviewedForDefects)) findings.push({severity:"revise",axis:"question quality",

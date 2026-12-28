@@ -70,6 +70,17 @@ assert.deepEqual(marksBySubject,{'General Aptitude':15,'Probability and Statisti
 const release=JSON.parse(await readFile(new URL('../mock-prep/catalog.json',import.meta.url),'utf8'))
   .find(entry=>entry.id==='gate-da-mock-06');
 assert.equal(release.paper.href,'/mock-prep/mock-06/index.html');
+if (release.paper.review?.mode==='timed-practice') {
+  const {paper}=release;
+  assert(forecastPrepared(release));
+  for(const change of [{verdict:'accept'},{mode:undefined},{timingStatus:'complete'},{verified:64},
+    {firstPassMinutes:150},{evidenceHash:'0'.repeat(64)},{protocol:'partial'}]){
+    assert(!forecastPrepared({...release,paper:{...paper,review:{...paper.review,...change}}}));
+  }
+  const revisionId='1'.repeat(64);
+  assert(!forecastPrepared({...release,id:'gate-da-mock-07'}));
+  assert(!forecastPrepared({...release,paper:{...paper,forecastRevision:revisionId,review:{...paper.review,revisionId}}}));
+}
 if (release.paper.publishedAt) assert(forecastPrepared(release));
 else assert(!forecastPrepared(release));
 

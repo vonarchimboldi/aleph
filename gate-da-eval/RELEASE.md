@@ -25,6 +25,10 @@ An item needs its number, topic, estimatedSeconds, computationalBurden, syllabus
 - For [each defect](evaluators/defects.mjs), record a Boolean decision and its justification. The [item rubric](evaluators/item.mjs) requires supported ratings, explanations of wrong choices or numerical traps, and comparisons with cited official and earlier items. Use the reviewed shortest route for difficulty. Record a solution signature so repeated strategies can be detected.
 - The [whole-paper evaluator](evaluators/paper.mjs) checks format, subject spread, difficulty, route repetition, syllabus and time. Release requires acceptance, 65 independent key checks, complete adjudication and coverage, explicit ratings, and the prepared first-pass evidence. A measurement faster than the 150–160 minute target deserves investigation. A pass above 160 minutes blocks release.
 
+## Mock 6 timed practice
+
+The publisher approved timed practice for the reviewed Mock 6 form while its human first pass is pending. The catalog retains the rubric verdict of `revise`, records `mode: timed-practice` and `timingStatus: pending`, and leaves the measured minutes null. Approval is bound to the exact paper revision and private review digest. All other findings must be clear. A different revision or evidence digest requires standard acceptance and a prepared first pass.
+
 ## Production checks
 
 The preparation command receives the evidence file through `ALEPH_MOCK_REVIEW`. The catalog stores only the result, timing, form revision and a digest of the evidence. The full forecast, learner evidence and per-question probabilities remain in the private ledger. A new sitting uses the form revision in its receipt. If scoring, worked solutions or skills change, repeat the audit and the forecast before deployment. The live check compares the catalog and actual files with the candidate and checks the grading-service digest. It does not submit a test attempt.
