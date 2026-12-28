@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trace the program · GATE DA</title>
+  <link rel="stylesheet" href="./trace.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="/">Aleph</a> <span class="kicker">GATE DA / Programming and DSA</span>
+      <h1>Trace the program</h1>
+      <p>Which line runs next, and what changes? Make a prediction from the current state. Then watch the program execute that line.</p>
+      <nav aria-label="Sessions" id="days"></nav>
+    </header>
+    <details>
+      <summary>How to use the stepper</summary>
+      <p>Start with your original working. Write the first rule you used before checking an answer. The highlighted line is the one that just ran. At every pause, predict the next line, its effect and your reason. The program always executes the correct transition after your attempt.</p>
+      <p>Calls and their returns appear as separate actions. The loop display shows only relevant changes. Each merge in the final tree is one operation. Use the single-merge trace to see inside that operation.</p>
+      <p>Use Back and Replay to revisit an earlier state. Your first predictions stay locked. Finish with the timed check without hints and compare the result with your original reasoning.</p>
+    </details>
+    <div id="schedule"></div>
+    <nav aria-label="Trace selector" id="tabs"></nav>
+    <div id="view"></div>
+    <footer>
+      <details>
+        <summary>Compare the skills with past GATE DA papers</summary>
+        <p>After the independent check, use the <a href="https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=24">2026 DA paper, Q39</a> to check activation counting. For operation counts, try <a href="https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=32">Q49</a> and <a href="https://gate2026.iitg.ac.in/doc/download/2026/QPs/DA.pdf#page=37">Q58</a>. Mark any familiar question as previously seen.</p>
+      </details>
+      <p id="store">First attempts, explanations and notes stay in this browser. Download the trace report to share your work with your mentor. It includes your written notes for both days.</p>
+      <button class="subtle" id="save">Download trace report</button>
+      <details>
+        <summary>What goes into the report?</summary>
+        <p>The report keeps each first prediction, the trace immediately before it, the expected action, time spent on the decision, confidence, self-review and the separate timed check. A wrong prediction is a place to investigate. Its cause stays open until you explain or test it.</p>
+        <p>Changing devices or browsers starts a separate record. A private window may lose the record when closed.</p>
+      </details>
+    </footer>
+    <noscript>Enable JavaScript to trace the programs.</noscript>
+  </main>
+  <script type="module" src="./lesson.mjs"></script>
+</body>
+</html>
