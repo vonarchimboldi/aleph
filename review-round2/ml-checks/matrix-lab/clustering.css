@@ -1,0 +1,46 @@
+main {max-width: 1000px;}
+h1 {max-width: none;}
+h3 {margin:1.3rem 0 .3rem;}
+.lab > p, .lab > div[id$="-a"] > p, li, details {max-width: 76ch;}
+.experiment, .grid-two {
+  display:grid;
+  grid-template-columns: 1fr 1fr;
+  align-items:center;
+  gap:clamp(1rem,4vw,2.6rem);
+  margin:1rem 0;
+}
+.experiment > * {min-width:0;}
+.experiment figure {margin:0;}
+.experiment svg {
+  display:block;
+  width:100%;
+  max-width:27rem;
+  margin-inline:auto;
+  background:#fcfdf8;
+  border:1px solid var(--line);
+  border-radius:10px;
+  font:14px system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+.star {font-size:24px;stroke:white;stroke-width:2px;paint-order:stroke;}
+.experiment label, .step-name, output {font-weight:650;}
+input[type=range] {width:100%;margin:.5rem 0;}
+select {display:block;max-width:100%;margin:.3rem 0;padding:.38rem;}
+.controls {display:flex;gap:.4rem;flex-wrap:wrap;}
+.coordinates,.formula,table {font-variant-numeric:tabular-nums;}
+.coordinates {font-weight:600;letter-spacing:.02em;}
+#axis-readout {min-height:4.4em;}
+#fit-note {min-height:4.7em;}
+caption {text-align:left;color:var(--muted);margin-bottom:.35rem;}
+.table-wrap {overflow:auto;}
+table {min-width:20rem;}
+.switch {background:#ffecd5;}
+#profiles {gap:1rem;align-items:stretch;}
+#profiles > div {border-left:4px solid #17685c;}
+#profiles > div + div {border-color:#a0441e;}
+@media (max-width:740px) {
+  .experiment,.grid-two {grid-template-columns:minmax(0,1fr);}
+  .experiment figure {max-width:25rem;margin:auto;}
+  th,td {padding:.36rem .25rem;}
+  .controls button {min-height:44px;}
+}

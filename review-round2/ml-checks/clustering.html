@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>From PCA to k-means · Aleph</title>
+  <link rel="stylesheet" href="logistic-lab/lab.css">
+  <link rel="stylesheet" href="matrix-lab/lesson.css">
+  <link rel="stylesheet" href="matrix-lab/clustering.css">
+</head>
+<body>
+<main>
+  <header class="page-header">
+    <a href="/">Aleph</a> · <a href="./">ML lessons</a> · <a href="matrix-pca.html">PCA refresher</a>
+    <p class="muted">Monday, December 28 · Machine learning · 65 minutes</p>
+    <h1>From PCA to k-means</h1>
+    <p class="intro">A bike shop can prepare two staffing plans. You have morning and evening rental counts for six days. Which days could share a plan, and how much would you miss by treating them alike?</p>
+  </header>
+  <noscript>Enable JavaScript to work through the plots and questions.</noscript>
+  <section class="lab">
+    <h2>Start with PCA</h2>
+    <div class="experiment">
+      <figure>
+        <svg id="axis-plot" viewBox="0 0 360 360" role="img" aria-label="Six days with perpendicular projections onto a line through the mean"></svg>
+        <figcaption>Each dot is one day. A dashed segment shows what the line loses. The hollow square marks the reconstruction.</figcaption>
+      </figure>
+      <div>
+        <p>Begin with the <a href="matrix-low-rank.html">rank-one approximation</a> you used last week. Store the mean and one common direction. Each day gets one number, its signed distance along that direction from the mean.</p>
+        <p class="coordinates">A (1, 3) · B (3, 3) · C (5, 3)<br>D (9, 7) · E (9, 9) · F (9, 11)</p>
+        <p>The first coordinate counts morning rentals and the second counts evening rentals. Both use the same units and get equal weight here.</p>
+        <label for="angle">Line angle <output id="degrees" for="angle"></output></label>
+        <input type="range" id="angle" min="-45" max="135" value="25" step="1">
+        <p class="formula" id="axis-readout" role="status"></p>
+        <p>Rotate the line through the mean. Find the smallest total squared error you can, then try a perpendicular line. Write down what happens to day C.</p>
+        <button type="button" class="secondary" id="best-line">Set the best PCA line</button>
+      </div>
+    </div>
+    <h3>Recall the three PCA steps</h3>
+    <p>Work from the six rows. Check your centering, direction and projection before continuing.</p>
+    <div id="diagnostic"></div>
+  </section>
+  <div id="teaching" hidden>
+    <section class="lab">
+      <h2>1. Reconstruct one day from its score</h2>
+      <p>The morning and evening totals are both 36. Subtract the mean μ = (6, 6) from each row. Day C becomes (−1, −3). For the centered matrix X, the two column sums of squares are 62 and 62 and their cross-product is 54.</p>
+      <p class="formula">S = XᵀX/6 = ⅙ [[62, 54], [54, 62]]<br>u = (1, 1)/√2 &nbsp; · &nbsp; v = (1, −1)/√2</p>
+      <p>Multiplying by S gives eigenvalues 116/6 along u and 8/6 along v. The best axis is u. Write C’s score as t = uᵀ(C − μ) = −4/√2. Convert the score back to a pair using μ + tu.</p>
+      <div id="score-q"></div>
+      <div id="score-a" hidden>
+        <p>Every projected day lies on the diagonal. Its two coordinates equal the average of its original counts. If you store the common coordinate, A through F give 2, 3, 4, 8, 9, 10. The corresponding centered PCA scores are √2 times each coordinate’s deviation from 6.</p>
+        <p>The six squared errors are 2, 0, 2, 2, 0, 2. Together they give 8, which is also six times the discarded eigenvalue. This line retains 116/124 ≈ 93.5% of the variation. You still have six different positions along it.</p>
+      </div>
+    </section>
+
+    <section class="lab">
+      <h2>2. Give the decoder just two choices</h2>
+      <p>Keep the squared-error rule. Change what the shop can store for each day. Instead of a freely chosen score, give it a ticket marked 1 or 2. A ticket calls up one shared pair of rental counts. Try the two plans (3, 3) and (9, 9).</p>
+      <div id="ticket-q"></div>
+      <div id="ticket-a" hidden>
+        <div class="experiment">
+          <figure>
+            <svg id="code-plot" viewBox="0 0 360 360" role="img" aria-label="Compare continuous projections, two representatives, and one overall mean"></svg>
+            <figcaption>Dots are observed days. Each segment ends at the value you would use to represent that day.</figcaption>
+          </figure>
+          <div>
+            <label for="codes">Allowed reconstructions</label>
+            <select id="codes">
+              <option value="line">Any point on the PCA line</option>
+              <option value="two" selected>Two fixed plans</option>
+              <option value="mean">One shared mean</option>
+            </select>
+            <div id="code-readout" role="status"></div>
+            <p>Switch back to the line. C can use (4, 4) there. With two plans it has to share a prediction with other days. All days that choose the same plan form a <strong>cluster</strong>.</p>
+          </div>
+        </div>
+        <p>Here’s the change in symbols. On a line through μ with direction u, PCA lets every tᵢ be real. Restrict tᵢ to two learned values a and b. Now each reconstruction is either μ + au or μ + bu.</p>
+        <p>Release the line as well. Any two distinct centres define their own line. Choosing two arbitrary centres in the plane and sending each row to its nearest one gives <strong>two-means</strong>. The diagonal happened to work well here. You can fit the centres directly to the original rows.</p>
+        <p class="formula">One PCA axis &nbsp; x̂ᵢ = μ + tᵢu, with tᵢ ∈ ℝ<br>Two representatives &nbsp; x̂ᵢ ∈ {c₁, c₂}</p>
+        <p>A cut on the first score is a possible starting partition. In the next exercise, both centres can move freely. Running PCA first is optional.</p>
+        <details>
+          <summary>Where did the extra eight units of error come from?</summary>
+          <p>Draw C → (4, 4) → (3, 3). The first segment is perpendicular to the PCA line. The second runs along it. Pythagoras gives a cost of 2 + 2 = 4 for C.</p>
+          <p>Along the diagonal, the projected coordinates 2, 3, 4 use 3 and 8, 9, 10 use 9. Four points move one unit in each coordinate, adding 4 × (1² + 1²) = 8. The total becomes 8 lost in projection plus 8 lost by sharing two positions. This calculation uses the two plans on this particular PCA line.</p>
+        </details>
+        <details>
+          <summary>Why can a fitted two-centre line go through the mean?</summary>
+          <p>At a fit with nonempty groups, each centre is a group mean. Weight those means by the group sizes and you get μ. Hence μ lies on the segment between them. That segment may point away from PC1. For larger k the centres can span several directions.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="lab">
+      <h2>3. Fit the centres from the data</h2>
+      <p>Suppose nobody gives you the two plans. Choose k, the number of centres. For each day xᵢ, write zᵢ for the index of its assigned centre c. The k-means objective adds up the squared distances to those centres.</p>
+      <p class="formula">J = Σᵢ ‖xᵢ − c<sub>zᵢ</sub>‖² &nbsp; · &nbsp; Within-cluster sum of squares (WCSS)</p>
+      <p><strong>Assign.</strong> Hold the centres fixed. Each row contributes its own cost, so pick the nearest centre for each row. Squaring preserves the order of nonnegative distances. Break exact ties in favour of centre 1 in this lesson.</p>
+      <p><strong>Update.</strong> Hold those assignments fixed. Which pair of numbers minimizes a group’s contribution? Try the morning coordinate alone for days A, B and C.</p>
+      <div id="mean-q"></div>
+      <div id="mean-a" hidden>
+        <p>For a nonempty group G with mean m, write x − c = (x − m) + (m − c). The cross terms vanish because Σ(x − m) = 0 over G.</p>
+        <p class="formula">Σ<sub>x∈G</sub> ‖x − c‖² = Σ<sub>x∈G</sub> ‖x − m‖² + |G| ‖m − c‖²</p>
+        <p>Only the last term varies with c. It reaches zero at m. This gives the “means” in <strong>k-means</strong>. The centre can fall between observed days.</p>
+        <ol>
+          <li>Choose k starting centres.</li>
+          <li>Assign every point using the same set of centres.</li>
+          <li>Replace each centre by its group’s coordinate-wise mean.</li>
+          <li>Repeat until an assignment pass changes no labels.</li>
+        </ol>
+        <p>This alternating procedure is Lloyd’s algorithm. Each step minimizes J over one set of choices with the other held fixed. If a centre receives no points, its mean is undefined. A common fix is to reseed it at a poorly represented point.</p>
+      </div>
+    </section>
+
+    <section class="lab">
+      <h2>4. Fit all six days by hand</h2>
+      <p>Set k = 2 and start both centres on quiet days, B = (3, 3) and C = (5, 3). This deliberately awkward start lets you watch a point change groups.</p>
+      <p>Day D = (9, 7) costs 6² + 4² = 52 at the first centre and 4² + 4² = 32 at the second. Send D to group 2. The other assignments give group 1 = {A, B} and group 2 = {C, D, E, F}.</p>
+      <p>The first update puts c₁ at ((1+3)/2, (3+3)/2) = (2, 3). For the other group, c₂ = ((5+9+9+9)/4, (3+7+9+11)/4) = (8, 7.5).</p>
+      <p>Keep day C’s coordinates (5, 3) in view. A seed is just a starting position. Try subtracting both updated centres from C and squaring each difference.</p>
+      <div id="flip-q"></div>
+      <div id="flip-a" hidden>
+        <p>Use <strong>Next</strong> to follow each assignment and update separately. Watch C’s row and the cost J. After the first run, start with A and F and compare how quickly the memberships settle.</p>
+        <div class="experiment">
+          <figure>
+            <svg id="fit-plot" viewBox="0 0 360 360" role="img" aria-label="Assignments, centres and equal-distance boundary at this step"></svg>
+            <figcaption>Squares mark centres. Segments connect days to their current centres. The dashed line marks equal distances.</figcaption>
+          </figure>
+          <div>
+            <label for="seeds">Starting days</label>
+            <select id="seeds">
+              <option value="1,2">B and C</option>
+              <option value="0,5">A and F</option>
+              <option value="3,4">D and E</option>
+            </select>
+            <p id="step-name" class="step-name"></p>
+            <p id="centres"></p>
+            <div class="controls">
+              <button type="button" id="back" class="secondary">Back</button>
+              <button type="button" id="forward">Next</button>
+              <button type="button" class="secondary" id="restart">Reset</button>
+            </div>
+            <p id="fit-readout" class="formula" role="status"></p>
+            <p id="fit-note"></p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <caption>Squared distances with the current centres</caption>
+            <thead><tr><th>Day</th><th>To c₁</th><th>To c₂</th><th>Group</th><th>Cost</th></tr></thead>
+            <tbody id="cost-rows"></tbody>
+          </table>
+        </div>
+        <details>
+          <summary>Check the group averages when C moves</summary>
+          <p>For A, B, C, the mean is ((1 + 3 + 5)/3, (3 + 3 + 3)/3) = (3, 3). For D, E, F, the mean is ((9 + 9 + 9)/3, (7 + 9 + 11)/3) = (9, 9).</p>
+          <p>With one point switching, you can also subtract C from the old second group’s sum. The remaining total is 4(8, 7.5) − (5, 3) = (27, 27). Divide by the new size 3.</p>
+        </details>
+        <p>On the B and C run, moving the first two centres reduces J from 168 to 49. C then switches groups, saving 29.25 − 9 = 20.25. Moving the centres again takes J from 28.75 to 16. The next assignment leaves all labels unchanged.</p>
+      </div>
+    </section>
+
+    <section class="lab">
+      <h2>5. What do the groups tell the shop?</h2>
+      <p>The fitted centres are (3, 3) and (9, 9). Before naming the groups, compare their sizes, typical rental counts and spread. Does one cluster fit its days better?</p>
+      <div id="profile-q"></div>
+      <div id="profile-a" hidden>
+        <div id="profiles" class="grid-two"></div>
+        <p>Plan 1 describes lower demand in both windows. Plan 2 describes higher demand in both. The low group varies in morning rentals and the high group varies in evening rentals. The shop could use these counts to plan staffing. Use the observed ranges to budget for variation within each shift.</p>
+        <p>Each group contributes 4 + 0 + 4 = 8 to J. The root mean squared distance to its centre is √(8/3) ≈ 1.63 rentals. Six observations give weak evidence about future weeks. To call a cluster “weekend demand”, check actual dates and see whether the pattern holds up on new days.</p>
+        <h3>Classify a new day with the fitted centres</h3>
+        <p>For a new pair (x, y), expand the difference of the two squared distances. The x² and y² terms cancel. The difference is 12(x + y − 12). The perpendicular bisector x + y = 12 is the decision boundary for this fit.</p>
+        <div class="experiment">
+          <figure>
+            <svg id="probe-plot" viewBox="0 0 360 360" role="img" aria-label="A new day and its nearest plan on either side of the diagonal decision boundary"></svg>
+            <figcaption>The star is a new observation. The fitted centres stay fixed as you change its counts.</figcaption>
+          </figure>
+          <div>
+            <p>Set morning rentals to 7. Predict the evening count where the two plans tie. Then try one more rental.</p>
+            <label for="am">Morning rentals <output id="am-value" for="am"></output></label>
+            <input id="am" type="range" min="1" max="11" value="7">
+            <label for="pm">Evening rentals <output id="pm-value" for="pm"></output></label>
+            <input id="pm" type="range" min="1" max="11" value="4">
+            <p id="probe-readout" class="formula" role="status"></p>
+            <p>Reversing the names of the two groups leaves the fit and its cost unchanged. A label of 2 has no inherent rank or meaning.</p>
+          </div>
+        </div>
+        <details>
+          <summary>Connect the cost to PCA’s variance calculation</summary>
+          <p>With a single mean, total squared error is 124. For the fitted groups, add and subtract the group mean in each residual. The cross terms vanish within each group. The error splits into 16 within groups and 3 × 18 + 3 × 18 = 108 between groups.</p>
+          <p>For fixed data, minimizing within-group variation maximizes between-group variation. PCA maximizes the variation captured by a continuous score. Here PCA’s line saves 116 units and two centres save 108.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="lab">
+      <h2>6. Can a good principal component hide a group?</h2>
+      <p>Return to the same shop. Suppose staffing depends on whether the rush comes in the morning or the evening. Two new days have counts (9, 3) and (3, 9). Use the PCA line fitted to the original six days.</p>
+      <div id="limit-q"></div>
+      <div id="limit-a" hidden>
+        <p>Both points project to (6, 6). A rule that sees only their first scores must give the same answer to both. The difference direction (1, −1)/√2 retains the timing of the rush. Before reducing dimensions, ask which distinctions the decision needs.</p>
+        <h3>Three things to check before trusting a fit</h3>
+        <p><strong>Choice of k.</strong> The shop gave us a limit of two plans. With k = 1 the best error is 124. With k = 6 it is zero, since every day can have its own centre. The minimum possible J can only decrease or stay equal as you allow more centres. A useful choice also needs to justify the extra plans.</p>
+        <p><strong>Units.</strong> Multiplying the morning column by ten multiplies its contribution to squared distance by 100. If the unit is arbitrary, compare fits after scaling. If a morning error really costs more, explain the weight you choose.</p>
+        <p><strong>Starting centres.</strong> On a number line, try k = 2 on 0, 2, 5, 7, 12. Which start gives the lower cost after convergence?</p>
+        <label for="restart-pair">Initial centres</label>
+        <select id="restart-pair"><option value="5,12">5 and 12</option><option value="0,7">0 and 7</option></select>
+        <p class="formula" id="restart-result" role="status"></p>
+        <p>Each run stops with stable assignments. One costs 29 and the other 28. Lloyd’s steps can settle at different fits. In practice, try several starts and compare the final costs at the same k and scale. An outlier can pull a mean far from the other members.</p>
+      </div>
+    </section>
+
+    <section class="lab">
+      <h2>Independent check</h2>
+      <p>Allow 12 minutes. Use fresh working for each question. Check the first decision you made if a result surprises you.</p>
+      <div id="assessment"></div>
+      <label for="reflection">Write a two-sentence recommendation to the bike shop. Include one number from the fit and one fact you would need before calling the groups weekday and weekend.</label>
+      <textarea id="reflection" rows="4"></textarea>
+      <p class="muted">Your attempts and notes stay in this browser.</p>
+      <button id="save-summary" class="secondary" type="button">Download my notes</button>
+    </section>
+  </div>
+</main>
+<script type="module" src="matrix-lab/clustering.mjs"></script>
+</body>
+</html>
