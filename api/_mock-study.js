@@ -37,7 +37,7 @@ async function studyAttempt(receipt,keyFor,projection) {
   });
   const omitted=omittedQuestions(receipt.paperId,receipt.forecastRevision);
   const eligible=rows.filter(row=>!omitted.includes(row.number));
-  const priorities=receipt.paperId==='gate-da-mock-05'
+  const priorities=['gate-da-mock-05','gate-da-mock-06'].includes(receipt.paperId)
     ?curatedRepairSetsFor(receipt.paperId).filter(set=>set.day<4).flatMap(set=>set.anchors)
     :[];
   const plan=buildRepairPlan(eligible,report,projection,priorities);

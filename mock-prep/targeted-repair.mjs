@@ -143,7 +143,7 @@ function setCard(set) {
     return card;
   }
 
-  if(paperId==="gate-da-mock-05") {
+  if(set.steps || paperId==="gate-da-mock-05") {
     card.append(walkthrough(set));
   } else {
     const original=node("section");
@@ -170,6 +170,10 @@ function setCard(set) {
     questions.querySelectorAll("article")[2].before(node("h4","Extra practice"));
   }
   card.append(questions);
+  if(paperId==="gate-da-mock-06") {
+    const trace={38:"alias",48:"insert",61:"tree"}[set.anchors[0].number];
+    if(trace) card.append(link("Check your hand trace in the sorting lab","/review-round2/sorting-lab/index.html#"+trace));
+  }
   if(set.references.length) {
     const trail=node("div","",{class:"tools"});
     for(const {year,number,label,page,check} of set.references) {
@@ -213,7 +217,10 @@ async function main() {
     const numbers=priorities.filter(set=>set.day===day).map(set=>"Q"+set.anchors[0].number);
     return numbers.length?"Day "+day+" · Allow 30–35 minutes per original and its practice set ("+numbers.join(", ")+"). ":"";
   }).join("");
-  $("target-plan").textContent=paperId==="gate-da-mock-05"
+  const hasMixedRetest=["gate-da-mock-05","gate-da-mock-06"].includes(paperId);
+  $("target-plan").textContent=paperId==="gate-da-mock-06"
+    ?"Day 1 · Reconstruct each original before checking it. Write down where you first became unsure. "+schedule+"If you already traced the original in the sorting lab, go straight to the first two variations. Otherwise use the lab to check your hand trace. On Day 3, redo the priority originals without notes, then take the mixed retest after a break. Use the follow-ups for questions that still need work."
+    :paperId==="gate-da-mock-05"
     ?"Day 1 · Work through the diagnostic questions in order, one group at a time. Reconstruct what you tried before reading a solution. On a multiple-select item, classify each option as supported, ruled out or still open and give your evidence. "+schedule+"Day 3 · Redo the missed originals without notes. For each priority allow 10 minutes for the original, 5 for your own rule, 10 for the first two variations and 5–10 for the past paper. Use the other sets when a redo still needs work."
     :paperId==="gate-da-mock-04"
     ?"On Repair Day 2, spend about 30–40 minutes each on weighted splits and pooled AUC. On Day 3, spend 25–35 minutes on PCA, then redo the missed originals without notes. The four follow-up sets cover the other misses. Open only the sets you can finish and check."
@@ -227,11 +234,11 @@ async function main() {
     block.append(node("h3",day===4?"Follow-up repairs for the other misses":"Repair Day "+day),...group.map(setCard));
     root.append(block);
   }
-  if(paperId==="gate-da-mock-05"&&sets.length) {
+  if(hasMixedRetest&&sets.length) {
     const finish=node("section");
     finish.append(node("h3","Day 3 · Independent check"),
-      node("p","Allow 5–8 minutes per missed original, including checking. Record any help. After a break, use a clean sheet for the new timed questions. Keep this score separate from your original redos."),
-      link("Start the mixed retest · 20 minutes","./mock-05/mixed-retest.html"));
+      node("p","Allow 5–8 minutes per "+(paperId==="gate-da-mock-06"?"priority":"missed")+" original, including checking. Record any help. After a break, use a clean sheet for the new timed questions. Keep this score separate from your original redos."),
+      link("Start the mixed retest · 20 minutes",new URL("mixed-retest.html",new URL(timedMocks[paperId].url,location.href)).href));
     root.append(finish);
   }
   $("target-status").textContent="";

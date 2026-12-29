@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixed retest · GATE DA Mock 6</title>
+<style>
+body{margin:0 auto;max-width:44rem;padding:1.5rem;font:17px/1.6 system-ui;color:#1d3036;background:#fcfbf6}
+h1,h2{font-family:Georgia,serif;line-height:1.18} h1{font-size:2.3rem}
+a,summary{color:#006354;cursor:pointer}button{cursor:pointer;border:0;border-radius:5px;font:inherit;background:#075e51;color:white;padding:.6rem 1rem}
+header{position:sticky;top:0;background:#fcfbf6;border-bottom:2px solid #216960;padding:.7rem 0;font-variant-numeric:tabular-nums}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+article{border-bottom:1px solid #c5cfc8;padding:1.2rem 0}label{display:block;margin:.6rem 0}
+input{font:inherit;max-width:90%}input[type=radio],input[type=checkbox]{margin-right:.6rem}
+#score{font-size:1.25rem;font-weight:bold}details{margin-top:.8rem}button:disabled{opacity:.55}
+</style>
+<main>
+<h1>Mock 6 · Mixed retest</h1>
+<p>Allow 20 minutes for eight new questions worth two marks each. Use a clean sheet. Write down your first decision for each problem. Choose one answer for MCQ, every valid option for MSQ and a number for NAT. A wrong MCQ costs ⅔ mark. Other errors and blanks score zero.</p>
+<p>At time, the page grades your current entries. Reloading erases this local attempt. Copy the score, time and any use of help into your notes.</p>
+<button id="start">Start 20 minutes</button>
+<header hidden id="clock" aria-label="Time remaining"></header>
+<p id="score" role="status"></p>
+<form id="quiz" hidden><section id="items"></section><button>Finish and check</button></form>
+<p><a id="return" href="../targeted-repair.html?paper=gate-da-mock-06">Return to Mock 6 repairs</a></p>
+</main>
+<script>
+const problems=[
+  ["NAT", "A max-heap in level order is [99,81,86,63,40,70,65,20,38,22,17,48,58]. Delete the root, move the last key into its place and swap down with the larger child until the heap property holds. Enter the sum of the one-based indices visited by the moving key, including its start at the root.", 10, "58 first meets 86 at 3, then 70 at 6. The surviving child at 12 is 48. The visited indices sum to 1+3+6=10."],
+  ["MSQ", "Python 3 runs the following code. Which statements hold?\n\ndef visit(x,n,out):\n    if n == 0:\n        out.append(x[:])\n        return\n    out.append(x)\n    x.append(n)\n    visit(x,n-1,out)\n    x.pop()\n    out.append(x[:])\n\na=[6]\nb=[]\nvisit(a,2,b)\na[0]=0", "ACD", "The two first entries point to a. The next three are snapshots [6,2,1], [6,2] and [6]. Replacing a[0] affects both live entries.", ["b[0] is b[1]", "b[2] == [0,2,1]", "b[3] == [6,2]", "b[4] != a"]],
+  ["MCQ", "A relation on (K,L,M) has a lossless decomposition into KL and LM under the sole dependency L → K. Someone adds the projection KM to the natural join of those projections. Under set semantics, which outcome is guaranteed?", "B", "A joined KL and LM pair is witnessed by the LM row since L fixes K. Every original tuple also has a KM witness. Adding KM therefore preserves exactly the original relation.", ["Some original tuples may disappear", "The result equals the original for every legal instance", "An extra tuple appears whenever two rows share L", "The result must have one row per L"]],
+  ["NAT", "For 14 distinct keys, an ordinary left-to-right insertion sort makes 34 comparisons of a predecessor against the saved key. Five passes stop by reaching the left boundary. Each other pass ends on a failed key comparison. How many inversions did the input have?", 26, "Of 13 passes, eight include a failed key test. Each of the other 26 comparisons shifts one larger predecessor and removes one inversion."],
+  ["NAT", "Choose a uniform pair of different numbers from {0,2,4,6,8,10}. Let D be the larger number minus the smaller. Find the expected value of D².", 28, "There are 15 pairs. For gaps 2,4,6,8,10 the counts are 5,4,3,2,1. The squared gaps contribute 20+64+108+128+100=420. Divide by 15."],
+  ["MCQ", "An equal-halves merge sort on eight distinct keys compares the two heads until a run empties. Among permutations minimizing total key comparisons, one is drawn uniformly. What is the probability that the two largest keys occupy positions 3 and 4 in either order?", "D", "The upper half must go left, then its upper pair must go right. Each of the two required choices has probability one half. All lower decisions are free.", ["1/28", "1/8", "1/2", "1/4"]],
+  ["NAT", "On {0,2,5,7,8,22} start centres at 0 and 8. In each round assign to the nearer centre, ties to the smaller, then update both means. What is the difference between the two centres after two complete rounds?", 10, "The first means are 1 and 10.5. The next boundary is 5.75 so 5 moves left. The new means are 7/3 and 37/3. Their difference is 10."],
+  ["MSQ", "Three groups of 20 cases each have calibrated positive probabilities 0.2, 0.5 and 0.8. Predict using the group alone. Correct decisions are free. A false positive costs 3 and a false negative costs 2. Which statements hold?", "BD", "The two losses are 3(1−p) and 2p, equal at 0.6. The minima are 0.4, 1 and 0.6, giving 40. At p=0.5 the positive decision costs 1.5. Doubling both costs preserves all preferences.", ["The optimal probability threshold is 0.5", "The minimum expected cost is 40", "Predicting positive in the middle group is optimal", "Doubling both costs leaves the optimal labels unchanged"]]
+];
+const byId=id=>document.getElementById(id);
+const quiz=byId("quiz"), clock=byId("clock");
+let startTime,timer,finished=false;
+function show(parent,tag,content){
+  const el=document.createElement(tag);
+  el.textContent=content;
+  parent.append(el);
+  return el;
+}
+function finish(){
+  if(finished) return;
+  finished=true;
+  clearInterval(timer);
+  let thirds=0,correct=0;
+  const data=new FormData(quiz);
+  problems.forEach(([type,prompt,answer,why],i)=>{
+    const card=byId("item"+i);
+    const response=data.getAll("q"+i).join("").trim();
+    const ok=type==="NAT"?response!==""&&Number(response)===answer:response===answer;
+    if(ok){thirds+=6;correct++}
+    else if(type==="MCQ"&&response) thirds-=2;
+    const explanation=show(card,"details","");
+    show(explanation,"summary",(ok?"Correct":response?"Review":"Blank")+" · Answer "+answer);
+    show(explanation,"p",why);
+  });
+  for(const field of quiz.elements) field.disabled=true;
+  byId("score").textContent=Number((thirds/3).toFixed(2))+" / 16 · "+correct+" correct · "+Math.min(1200,Math.ceil((Date.now()-startTime)/1000))+" seconds used";
+  byId("score").scrollIntoView({block:"center"});
+  clock.hidden=true;
+}
+function tick(){
+  const left=Math.ceil(1200-(Date.now()-startTime)/1000);
+  if(left<=0) return finish();
+  clock.textContent="Time left · "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+}
+byId("start").onclick=()=>{
+  byId("start").hidden=true;
+  problems.forEach(([type,prompt,,,options],i)=>{
+    const card=show(byId("items"),"article","");
+    card.id="item"+i;
+    show(card,"strong","Q"+(i+1)+" · "+type);
+    show(card,"p",prompt);
+    (options||["Answer"]).forEach((option,j)=>{
+      const label=show(card,"label","");
+      const input=show(label,"input","");
+      input.name="q"+i;
+      input.type=type==="NAT"?"text":type==="MSQ"?"checkbox":"radio";
+      if(options) input.value="ABCD"[j];
+      else input.inputMode="decimal";
+      label.append(options?input.value+". "+option:" Your answer");
+    });
+  });
+  quiz.hidden=clock.hidden=false;
+  startTime=Date.now();
+  timer=setInterval(tick,500);
+  tick();
+};
+quiz.onsubmit=e=>{e.preventDefault();finish()};
+</script>
+</html>
