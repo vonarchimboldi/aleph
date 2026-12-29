@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sorting debugger · Aleph</title>
+  <link rel="stylesheet" href="./trace.css">
+  <link rel="stylesheet" href="./debugger.css">
+</head>
+<body>
+<main>
+  <header>
+    <a href="./index.html?day=2">← Day 2 · Merge and merge sort</a>
+    <span class="kicker">GATE DA / Programming and DSA</span>
+    <h1>Sorting debugger</h1>
+    <p>Choose the algorithm in the question. Predict a row on paper, then check the array, counters and the rule that should hold there.</p>
+  </header>
+  <details class="guide" open>
+    <summary>December 30 · Predict the first two merges in five minutes</summary>
+    <p>Choose Merge · bottom-up and Equal keys. Select checkpoints. Before stepping, predict the first two completed merges and write down how many key tests each costs. Enter both arrays in the hand-trace checker. Then change to top-down merge and find where the two traces first differ.</p>
+    <details><summary>Check the two rows</summary>
+      <p>Start with 5 2 4 2 1. The first row is 2 5 4 2 1 with one key test. The second is 2 5 2 4 1 with two cumulative tests. The final singleton waits. Top-down merge next visits the right subtree and first merges indices 3 and 4, giving 2 5 4 1 2 on the second row.</p>
+    </details>
+  </details>
+  <form id="setup">
+    <label>Algorithm<select id="algorithm"></select></label>
+    <label>Input keys<input id="keys" value="5 2 4 2 1" autocomplete="off" spellcheck="false"></label>
+    <button>Load trace</button>
+    <label>Pause after<select id="mode">
+      <option value="all">Each operation</option>
+      <option value="passes">Each checkpoint</option>
+      <option value="writes">Main writes and checkpoints</option>
+    </select></label>
+  </form>
+  <p id="invalid" role="alert"></p>
+  <div class="tools" id="examples">
+    <span>Try</span>
+    <button class="subtle" data-keys="5 2 4 2 1">Equal keys</button>
+    <button class="subtle" data-keys="1 2 3 4 5">Already sorted</button>
+    <button class="subtle" data-keys="4 10 3 5 1">Heap repair</button>
+    <button class="subtle" data-keys="6 7 8 9 1 2 3 4 5">Insertion count</button>
+    <button class="subtle" data-keys="31 12 22 4 0 13">Digit passes</button>
+  </div>
+  <div id="run">
+    <section class="brief">
+      <h2 id="heading"></h2>
+      <p id="rule"></p>
+      <p id="trap"></p>
+      <details><summary>What counts as an operation?</summary>
+        <p>Positions start at zero. [lo, hi) excludes hi. Letters a, b, c… identify records in input order. A displayed 2b and 2d compare as equal. A stable sort preserves their order.</p>
+        <p>One step shows one named action, including calls, key tests, moves and boundary checks. A swap is atomic. Loop guards and simple cursor arithmetic can share an action with the operation they control.</p>
+        <p>Key tests count executed key-to-key comparisons, including failed tests. Index tests and the setup scan to find the range for distribution sorts are excluded. Each swap call counts once. A swap of distinct indices writes two array slots. A self-swap writes zero. Assigning the same key back still counts as one write.</p>
+        <p>Auxiliary writes count record placements in buffers, output arrays and buckets. Frequency counters, clearing storage, temporary keys and loop variables are excluded. The main array can temporarily repeat a record while a key is held or a buffer is copied back.</p>
+      </details>
+    </section>
+    <section class="desk">
+      <div class="tools" id="nav">
+        <button class="subtle" id="start">Reset</button>
+        <button class="subtle" id="prev">Back</button>
+        <button id="next">Step</button>
+        <button class="subtle" id="pass">Next checkpoint</button>
+        <button class="subtle" id="finish">Finish</button>
+      </div>
+      <div class="slider"><label for="position" id="position-label"></label><input type="range" min="0" id="position"></div>
+      <div id="current" aria-live="polite" aria-atomic="true">
+        <div id="array"></div>
+        <p id="why"></p>
+        <p id="vars"></p>
+        <p id="aux"></p>
+        <div id="metrics"></div>
+        <p id="proof"></p>
+      </div>
+      <p class="quiet">Amber outlines show the active cells. Green cells have their final keys. The step number follows the selected pause setting.</p>
+      <div class="columns">
+        <div>
+          <h3>Algorithm</h3>
+          <ol id="code"></ol>
+          <p class="quiet">The highlighted instruction just ran. Follow the loop bounds and tie rule used in your question.</p>
+        </div>
+        <form id="audit">
+          <h3>Check my hand trace</h3>
+          <label>First step to check <input id="from" type="number" min="1" value="1" required></label>
+          <label for="work">One array per step, starting after the input</label>
+          <textarea id="work" rows="4" placeholder="Your prediction for step 1&#10;Your prediction for step 2"></textarea>
+          <p class="quiet">Use the numbers in the main array. Include record letters to test equal-key order. An unchanged array still gets a row when a comparison runs. Blank lines are skipped.</p>
+          <details><summary>Add counts and variables</summary>
+            <p>Separate fields with a vertical bar. After the array you may enter key tests, swaps, main writes, auxiliary writes, then variables. Leave any optional field empty to skip it.</p>
+            <p><code>2 5 4 2 1 | 1 | 1 | 2 | 0 | j=0 end=4</code></p>
+            <p>This is the first bubble swap on the equal-keys example. Use cumulative counts. The Variables line shows which names apply here.</p>
+            <p>For a merge, add the buffer after one more bar. With the equal-keys example, the first append in bottom-up merge gives <code>5 2 4 2 1 | 1 | | | 1 | i=0 j=2 | 2b</code>. Use [] for an empty buffer.</p>
+          </details>
+          <label for="reason">Which rule justifies your next move?</label>
+          <textarea id="reason" rows="2" placeholder="Write your reasoning before checking."></textarea>
+          <div class="tools"><button id="check">Check rows</button><button id="skip" type="button" class="subtle">Start at next step</button></div>
+          <div id="feedback" role="status"></div>
+        </form>
+      </div>
+    </section>
+    <section class="logbook">
+      <h2>Trace ledger</h2>
+      <p>Check the variables first, then the changed cells and the cost. At each checkpoint, prove the highlighted property using the current rows.</p>
+      <div class="table-box">
+        <table><thead><tr><th>Step</th><th>Operation</th><th>Array</th><th>Tests</th><th>Swaps</th><th>Writes</th><th>Aux.</th><th>Check</th></tr></thead><tbody id="ledger"></tbody></table>
+      </div>
+      <p id="record" class="quiet"></p>
+      <div class="tools"><button class="subtle" id="download">Download trace and attempts</button><button class="subtle" id="sheet">Blank worksheet</button></div>
+    </section>
+  </div>
+  <details class="guide">
+    <summary>Invariant refresher for all ten sorts</summary>
+    <p>A loop invariant states a fact at a particular boundary. Test it at entry, after one iteration and at termination. Even if it holds, a row can still disagree with the program. Check the exact next operation too.</p>
+    <div id="guide"></div>
+  </details>
+  <footer><p>Your checks and reasoning stay in this browser. The download includes the current trace, supporting state and your attempts for this input. Share it with your mentor for review.</p></footer>
+</main>
+<script type="module" src="./debugger.mjs"></script>
+</body>
+</html>

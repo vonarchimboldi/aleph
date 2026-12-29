@@ -173,6 +173,8 @@ function setCard(set) {
   if(paperId==="gate-da-mock-06") {
     const trace={38:"alias",48:"insert",61:"tree"}[set.anchors[0].number];
     if(trace) card.append(link("Check your hand trace in the sorting lab","/review-round2/sorting-lab/index.html#"+trace));
+    const algorithm={54:"heap",48:"insertion",61:"merge"}[set.anchors[0].number];
+    if(algorithm) card.append(link("Check a new input in the sorting debugger","/review-round2/sorting-lab/debugger.html?sort="+algorithm));
   }
   if(set.references.length) {
     const trail=node("div","",{class:"tools"});

@@ -498,6 +498,15 @@ function render(){
   const running=days.find(d=>book['test'+d]?.start&&!book['test'+d].finish);
   if(running){day=running;current='test'+day;$('schedule').textContent='Finish the active check before returning to your traces.';}
   $('tabs').hidden=$('days').hidden=Boolean(running);
+  const links=$('practice-links');
+  links.hidden=Boolean(running);
+  const sort={insert:'insertion',tree:'bottom',merge:'bottom'}[current] || (day===2?'bottom':'insertion');
+  const debug=el('a','Sorting debugger · check your own trace');
+  debug.href='./debugger.html?sort='+sort;
+  const review=el('a','Open Mock 6 remedial practice');
+  review.href='/mock-prep/targeted-repair.html?paper=gate-da-mock-06';
+  links.replaceChildren(debug,' · ',review);
+  if(day===2) links.append(el('span',' During the five-minute review, check the first merge that differed on paper. Mark the two heads, the output so far and the cumulative key tests.','quiet'));
   onDay(day).forEach(t=>add('tabs',t.id,t.title+(memory(t).reached===t.make().rows.length-1?' ✓':''),current===t.id));
   add('tabs','test'+day,'Timed check',current==='test'+day);
   add('tabs','report'+day,'Review',current==='report'+day);
