@@ -56,7 +56,7 @@ export const paper = [
       "Every visitor is admitted.",
       "Every badge wearer is admitted.",
       "Some visitors are admitted.",
-      "Anyone without a badge is refused admission."
+      "No person without a badge is admitted."
     ]
   },
   {
@@ -518,13 +518,13 @@ export const paper = [
   {
     "number": 47,
     "marks": 2,
-    "prompt": "A and B are real 2 × 2 matrices. For linearly independent vectors u and v, Au = 2u, Av = −v, Bu = v and Bv = u. Which is the characteristic polynomial det(tI − AB)?",
+    "prompt": "In a basis (u,v) of ℝ², the matrix of a linear map T has rows (0,3) and (−2,1). Which polynomial equals det(tI − T)?",
     "type": "MCQ",
     "options": [
-      "t² + 2",
-      "t² − 2",
-      "t² − t − 2",
-      "t² + t − 2"
+      "t² − t + 6",
+      "t² + t + 6",
+      "t² − t − 6",
+      "t² + t − 6"
     ]
   },
   {
@@ -542,13 +542,13 @@ export const paper = [
   {
     "number": 49,
     "marks": 2,
-    "prompt": "X and Y are the results of independent rolls of two fair dice, each uniform on {1,…,6}. Condition on X + Y being odd. Which statements hold under this conditional distribution?",
+    "prompt": "Two fair dice are rolled independently. Let X and Y be the first and second results. Given that X + Y = 8, which statements are correct?",
     "type": "MSQ",
     "options": [
-      "X is uniform on {1,…,6}.",
-      "X and Y are independent.",
-      "P(X > Y) = 1/2.",
-      "P(X = 2 ∣ Y = 1) = 1/6."
+      "P(X = 2 ∣ X + Y = 8) = 1/5",
+      "P(X = 1 ∣ X + Y = 8) = 1/6",
+      "P(X > Y ∣ X + Y = 8) = 2/5",
+      "P(X = Y ∣ X + Y = 8) = 1/3"
     ]
   },
   {
@@ -566,13 +566,13 @@ export const paper = [
   {
     "number": 51,
     "marks": 2,
-    "prompt": "The ordinary least-squares line ŷ = a + bx is fitted with an intercept to at least three observations with at least two distinct x values. Write eᵢ = yᵢ − ŷᵢ. Which statements must hold for the training data?",
+    "prompt": "For an ordinary least-squares fit ŷ = a + bx with an intercept, the sample means are x̄ = 2 and ȳ = 5. The centred sums are Σᵢ(xᵢ − x̄)² = 6 and Σᵢ(xᵢ − x̄)(yᵢ − ȳ) = 12. Which statements hold for this fit?",
     "type": "MSQ",
     "options": [
-      "Σᵢ eᵢ = 0",
-      "Σᵢ xᵢeᵢ = 0",
-      "Σᵢ ŷᵢeᵢ = 0",
-      "Σᵢ yᵢeᵢ = 0"
+      "b = 2",
+      "a = 1",
+      "The fitted value at x = 3 is 7.",
+      "The fitted line passes through the origin."
     ]
   },
   {
@@ -590,13 +590,13 @@ export const paper = [
   {
     "number": 53,
     "marks": 2,
-    "prompt": "Over a nonempty domain, suppose both sentences hold. The symbol ≠ denotes inequality.\n\n∀x [P(x) ⇒ ∃y (Q(y) ∧ R(x,y))]\n∃x [P(x) ∧ ¬Q(x)]\n\nWhich conclusions follow in every model?",
+    "prompt": "The domain is {1,2,3}. The relation R contains exactly the pairs (1,2), (2,3) and (3,2). Which sentences are true?",
     "type": "MSQ",
     "options": [
-      "∃y Q(y)",
-      "∃x ∃y [x ≠ y ∧ R(x,y)]",
-      "∃x [P(x) ∧ Q(x)]",
-      "∀y [Q(y) ⇒ ∃x R(x,y)]"
+      "∀x ∃y R(x,y)",
+      "∃y ∀x R(x,y)",
+      "∃x ∀y ¬R(y,x)",
+      "∀x ¬R(x,x)"
     ]
   },
   {
@@ -614,13 +614,13 @@ export const paper = [
   {
     "number": 55,
     "marks": 2,
-    "prompt": "Two strictly increasing lists L and R of lengths 3 and 4 have seven distinct keys in total. Merge them by comparing their front keys, emitting the smaller, and copying the remainder when one list empties. Which events are possible?",
+    "prompt": "Merge the two increasing lists L = [1,4,5] and R = [2,3,8,9]. Compare the front keys, emit the smaller and repeat until one list is empty. Copy any remaining keys without comparisons. Which statements are correct?",
     "type": "MSQ",
     "options": [
-      "Exactly three comparisons are made.",
-      "Exactly six comparisons are made and the final emitted key is from L.",
-      "The first four emitted keys are from R and a fifth comparison is made.",
-      "Exactly five comparisons are made and the last two emitted keys are from R."
+      "The third comparison is between 4 and 3.",
+      "Exactly five key comparisons are made.",
+      "The first list to become empty is R.",
+      "Two keys are copied after comparisons stop."
     ]
   },
   {
@@ -662,19 +662,19 @@ export const paper = [
   {
     "number": 61,
     "marks": 2,
-    "prompt": "A has four columns (1,0,1)ᵀ, (0,1,1)ᵀ, (1,1,2)ᵀ and (2,−1,1)ᵀ. Let G = AᵀA. How many zero eigenvalues does G have, counted with algebraic multiplicity? Enter the exact integer.",
+    "prompt": "Let A be a real 4 × 7 matrix of rank 3. How many eigenvalues of AᵀA are zero, counted with algebraic multiplicity? Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 62,
     "marks": 2,
-    "prompt": "Three independent lifetimes each have exponential distribution of rate ln 2 per hour. Let T be the time at which the second of the three components fails. What is 64 P(T > 2 hours)? Enter the exact integer.",
+    "prompt": "Three independent components have exponential lifetimes of rate ln 2 per hour. Let N be the number still functioning after two hours. What is 64 P(N = 2)? Enter the exact integer.",
     "type": "NAT"
   },
   {
     "number": 63,
     "marks": 2,
-    "prompt": "R(A,B,C,D,E) has exactly the functional dependencies implied by A → BC, B → A, CD → E and E → D. How many candidate keys does R have? Enter the exact integer.",
+    "prompt": "In R(A,B,C,D,E,F,G), the functional dependencies are exactly those implied by A → B, BC → D, D → E and EF → G. How many attributes are in the closure of {A,C}? Enter the exact integer.",
     "type": "NAT"
   },
   {

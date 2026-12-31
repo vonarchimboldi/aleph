@@ -341,7 +341,7 @@ export const key = [
     "answer": [
       "A"
     ],
-    "why": "In the basis (u,v), AB sends u to −v and v to 2u. Thus its matrix has rows (0,2) and (−1,0). Taking the determinant of tI minus this matrix gives t² + 2."
+    "why": "In this basis, tI − T has rows (t,−3) and (2,t−1). Its determinant is t(t−1) − (−3)(2) = t² − t + 6. The trace fixes the sign of the linear term and the determinant fixes the constant."
   },
   {
     "number": 48,
@@ -357,7 +357,7 @@ export const key = [
       "A",
       "C"
     ],
-    "why": "For each X there are three allowed Y values, so X is uniform. Symmetry and absence of ties give equal chances of either order. Given Y = 1 only 2, 4, 6 remain for X. The conditional probability of 2 is 1/3, also disproving independence."
+    "why": "The five equally likely ordered pairs are (2,6), (3,5), (4,4), (5,3), (6,2). Once each, X equals 2 or ties Y. In two cases X exceeds Y. No pair starts with 1."
   },
   {
     "number": 50,
@@ -375,7 +375,7 @@ export const key = [
       "B",
       "C"
     ],
-    "why": "The two normal equations make residuals orthogonal to 1 and x, hence to their linear combination ŷ. The sum in D is Σ eᵢ². For x = (−1,0,1), y = (0,1,0), the fitted constant is 1/3 and this sum is positive."
+    "why": "The slope is 12/6 = 2. The fitted line passes through (2,5), giving a = 5 − 2 × 2 = 1. It predicts 7 at 3 and 1 at 0."
   },
   {
     "number": 52,
@@ -389,9 +389,10 @@ export const key = [
     "number": 53,
     "answer": [
       "A",
-      "B"
+      "C",
+      "D"
     ],
-    "why": "Take the supplied witness u for P and ¬Q. Its required neighbour v satisfies Q, so they differ. Let P hold only at u, Q only at v and an extra w, and R only on (u,v). This refutes both C and D."
+    "why": "Every element appears first in a pair. The second coordinates are 2, 3 and 2, so no one value works for all first coordinates. There is no incoming pair for 1. None of the pairs is a self-loop."
   },
   {
     "number": 54,
@@ -408,7 +409,7 @@ export const key = [
       "B",
       "D"
     ],
-    "why": "Write the output sources. LLLRRRR uses 3 comparisons. RLRLRRL consumes R on comparison 6. LRRLLRR consumes L on comparison 5. Four initial Rs exhaust R, so the fifth comparison in C cannot occur."
+    "why": "The compared pairs are (1,2), (4,2), (4,3), (4,8) and (5,8). The last comparison empties L, leaving 8 and 9 in R. Copying these two keys costs no comparisons."
   },
   {
     "number": 56,
@@ -454,26 +455,26 @@ export const key = [
   {
     "number": 61,
     "answer": [
-      2,
-      2
+      4,
+      4
     ],
-    "why": "Columns 3 and 4 are c₁ + c₂ and 2c₁ − c₂. The first two are independent. Since xᵀGx = ‖Ax‖², G has the same nullity as A, namely 4 − 2. Symmetry makes the multiplicities agree."
+    "why": "Since xᵀAᵀAx = ‖Ax‖², the two matrices A and AᵀA have the same kernel. The nullity is 7 − 3 = 4. Symmetry of the Gram matrix makes the algebraic and geometric multiplicities equal."
   },
   {
     "number": 62,
     "answer": [
-      10,
-      10
+      9,
+      9
     ],
-    "why": "Each component survives two hours with probability exp(−2 ln 2) = 1/4. At least two must survive. The probability is 3(1/4)²(3/4) + (1/4)³ = 10/64."
+    "why": "The survival probability for one component is exp(−2 ln 2) = 1/4. There are three choices of the failed component. Thus P(N = 2) = 3(1/4)²(3/4) = 9/64. All three surviving is excluded."
   },
   {
     "number": 63,
     "answer": [
-      4,
-      4
+      5,
+      5
     ],
-    "why": "A or B is needed to reach that pair. D or E is needed to reach the other pair. Any one of A,B gives C as well, so one from each pair suffices. The minimal keys are AD, AE, BD and BE."
+    "why": "Begin with A,C. Add B using A → B, then D using BC → D and E using D → E. No rule supplies F, so EF → G cannot fire. Count A,B,C,D,E, including the two starting attributes."
   },
   {
     "number": 64,

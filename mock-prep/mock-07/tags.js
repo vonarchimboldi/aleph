@@ -324,9 +324,9 @@ export const tags = [
   {
     "number": 47,
     "subject": "Linear Algebra",
-    "level": "D3",
-    "archetype": "structure",
-    "skill": "Eigenvectors under a product"
+    "level": "D2",
+    "archetype": "representation",
+    "skill": "Characteristic polynomial in a chosen basis"
   },
   {
     "number": 48,
@@ -339,8 +339,8 @@ export const tags = [
     "number": 49,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "structure",
-    "skill": "Support and conditioning"
+    "archetype": "application",
+    "skill": "Conditional counts in a restricted sample"
   },
   {
     "number": 50,
@@ -353,8 +353,8 @@ export const tags = [
     "number": 51,
     "subject": "Machine Learning",
     "level": "D2",
-    "archetype": "structure",
-    "skill": "Regression with an intercept"
+    "archetype": "application",
+    "skill": "Fitting a line from centred sums"
   },
   {
     "number": 52,
@@ -367,8 +367,8 @@ export const tags = [
     "number": 53,
     "subject": "AI",
     "level": "D2",
-    "archetype": "structure",
-    "skill": "Entailment and witnesses"
+    "archetype": "application",
+    "skill": "Evaluating a quantified relation"
   },
   {
     "number": 54,
@@ -381,8 +381,8 @@ export const tags = [
     "number": 55,
     "subject": "Programming and DSA",
     "level": "D2",
-    "archetype": "counterexample",
-    "skill": "Stopping conditions in merging"
+    "archetype": "tracing",
+    "skill": "Tracing a merge until one side empties"
   },
   {
     "number": 56,
@@ -424,21 +424,21 @@ export const tags = [
     "subject": "Linear Algebra",
     "level": "D2",
     "archetype": "structure",
-    "skill": "Rank of a Gram matrix"
+    "skill": "Nullity of a Gram matrix"
   },
   {
     "number": 62,
     "subject": "Probability and Statistics",
     "level": "D2",
-    "archetype": "modelling",
-    "skill": "Exponential order statistics"
+    "archetype": "application",
+    "skill": "Two survivors at a fixed time"
   },
   {
     "number": 63,
     "subject": "DBMS",
     "level": "D2",
-    "archetype": "structure",
-    "skill": "Candidate keys with alternative determinants"
+    "archetype": "application",
+    "skill": "Computing an attribute closure"
   },
   {
     "number": 64,
