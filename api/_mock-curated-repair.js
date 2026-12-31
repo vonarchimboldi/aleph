@@ -1,3 +1,4 @@
+import {mockSevenRepairSets} from './_mock07-repair-bank.js';
 import {kvCommand} from './_platinum-progress-store.js';
 import {gradePracticeResponse,mockSubmittedQuestionRows} from './_mock-receipts.js';
 import {repairPaper,repairSets} from '../mock-prep/targeted-repair-bank.js';
@@ -8,7 +9,7 @@ import {mockFourRepairSets} from './_mock04-repair-bank.js';
 const compareAndSet="local v=redis.call('GET',KEYS[1]); local rev=0; if v then rev=cjson.decode(v).revision end; if rev~=tonumber(ARGV[1]) then return 0 end; redis.call('SET',KEYS[1],ARGV[2]); return 1";
 const storeKey=root=>root+':curated-repair';
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
-const setsByPaper=new Map([[repairPaper,repairSets],['gate-da-mock-04',mockFourRepairSets],['gate-da-mock-05',mockFiveRepairSets],['gate-da-mock-06',mockSixRepairSets]]);
+const setsByPaper=new Map([[repairPaper,repairSets],['gate-da-mock-04',mockFourRepairSets],['gate-da-mock-05',mockFiveRepairSets],['gate-da-mock-06',mockSixRepairSets],['gate-da-mock-07',mockSevenRepairSets]]);
 export const curatedRepairSetsFor=paperId=>setsByPaper.get(paperId)??[];
 
 export async function readCuratedRepair(root) {

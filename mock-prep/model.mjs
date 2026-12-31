@@ -9,7 +9,7 @@ export const timedMocks = {
   "gate-da-mock-06": {title:"GATE DA Mock 6",url:"/mock-prep/mock-06/index.html",
     questionPdf:"/mock-prep/mock-06/gate-da-mock-06-questions.pdf",targetedRepair:true},
   "gate-da-mock-07": {title:"GATE DA Mock 7",url:"/mock-prep/mock-07/index.html",
-    questionPdf:"/mock-prep/mock-07/gate-da-mock-07-questions.pdf"}
+    questionPdf:"/mock-prep/mock-07/gate-da-mock-07-questions.pdf",targetedRepair:true}
 };
 
 export function tutorLink(paper,mock,question) {

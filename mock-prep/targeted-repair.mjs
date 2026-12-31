@@ -219,8 +219,10 @@ async function main() {
     const numbers=priorities.filter(set=>set.day===day).map(set=>"Q"+set.anchors[0].number);
     return numbers.length?"Day "+day+" · Allow 30–35 minutes per original and its practice set ("+numbers.join(", ")+"). ":"";
   }).join("");
-  const hasMixedRetest=["gate-da-mock-05","gate-da-mock-06"].includes(paperId);
-  $("target-plan").textContent=paperId==="gate-da-mock-06"
+  const hasMixedRetest=["gate-da-mock-05","gate-da-mock-06","gate-da-mock-07"].includes(paperId);
+  $("target-plan").textContent=paperId==="gate-da-mock-07"
+    ?"Day 1 · Reconstruct each miss in the tutor before checking the solution. Record the first uncertain step. For each MSQ, give evidence for every option. "+schedule+"Try the first two variations independently. Use the extra three when you needed help. On Day 3, redo the priority originals from memory. Take a break before the timed mixed retest. Use the follow-up sets for any remaining misses."
+    :paperId==="gate-da-mock-06"
     ?"Day 1 · Reconstruct each original before checking it. Write down where you first became unsure. "+schedule+"If you already traced the original in the sorting lab, go straight to the first two variations. Otherwise use the lab to check your hand trace. On Day 3, redo the priority originals without notes, then take the mixed retest after a break. Use the follow-ups for questions that still need work."
     :paperId==="gate-da-mock-05"
     ?"Day 1 · Work through the diagnostic questions in order, one group at a time. Reconstruct what you tried before reading a solution. On a multiple-select item, classify each option as supported, ruled out or still open and give your evidence. "+schedule+"Day 3 · Redo the missed originals without notes. For each priority allow 10 minutes for the original, 5 for your own rule, 10 for the first two variations and 5–10 for the past paper. Use the other sets when a redo still needs work."
@@ -239,7 +241,7 @@ async function main() {
   if(hasMixedRetest&&sets.length) {
     const finish=node("section");
     finish.append(node("h3","Day 3 · Independent check"),
-      node("p","Allow 5–8 minutes per "+(paperId==="gate-da-mock-06"?"priority":"missed")+" original, including checking. Record any help. After a break, use a clean sheet for the new timed questions. Keep this score separate from your original redos."),
+      node("p","Allow 5–8 minutes per "+(paperId==="gate-da-mock-05"?"missed":"priority")+" original, including checking. Record any help. After a break, use a clean sheet for the new timed questions. Keep this score separate from your original redos."),
       link("Start the mixed retest · 20 minutes",new URL("mixed-retest.html",new URL(timedMocks[paperId].url,location.href)).href));
     root.append(finish);
   }

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mixed retest · GATE DA Mock 7</title>
+<style>
+body{margin:0 auto;max-width:44rem;padding:1.5rem;font:17px/1.6 system-ui;color:#1d3036;background:#fcfbf6}
+h1,h2{font-family:Georgia,serif;line-height:1.18} h1{font-size:2.3rem}
+a,summary{color:#006354;cursor:pointer}button{cursor:pointer;border:0;border-radius:5px;font:inherit;background:#075e51;color:white;padding:.6rem 1rem}
+header{position:sticky;top:0;background:#fcfbf6;border-bottom:2px solid #216960;padding:.7rem 0;font-variant-numeric:tabular-nums}
+article p{white-space:pre-wrap;overflow-wrap:anywhere}
+article{border-bottom:1px solid #c5cfc8;padding:1.2rem 0}label{display:block;margin:.6rem 0}
+input{font:inherit;max-width:90%}input[type=radio],input[type=checkbox]{margin-right:.6rem}
+#score{font-size:1.25rem;font-weight:bold}details{margin-top:.8rem}button:disabled{opacity:.55}
+</style>
+<main>
+<h1>Mock 7 · Mixed retest</h1>
+<p>Allow 20 minutes for eight new questions worth two marks each. Use a clean sheet. Write down your first decision for each problem. Choose one answer for MCQ, every valid option for MSQ and a number for NAT. A wrong MCQ costs ⅔ mark. Other errors and blanks score zero.</p>
+<p>At time, the page grades your current entries. Reloading erases this local attempt. Copy the score, time and any use of help into your notes.</p>
+<button id="start">Start 20 minutes</button>
+<header hidden id="clock" aria-label="Time remaining"></header>
+<p id="score" role="status"></p>
+<form id="quiz" hidden><section id="items"></section><button>Finish and check</button></form>
+<p><a id="return" href="../targeted-repair.html?paper=gate-da-mock-07">Return to Mock 7 repairs</a></p>
+</main>
+<script>
+const problems=[
+  [
+    "NAT",
+    "An initially empty table with slots 0 to 12 uses (k + i²) mod 13, starting at i = 0 for each insertion. Insert 11, 24, 12, 37 and 3 in order. Count all slot inspections including successes.",
+    9,
+    "The probe lists are [11], [11,12], [12,0], [11,12,2], [3]. Their lengths add to 9."
+  ],
+  [
+    "MSQ",
+    "A relation with atomic values has schema R(L,M,N,P). Its FD basis is LM → N, N → M and L → P. Which statements hold?",
+    "ACD",
+    "L is required, and either M or N completes a key. P is non-prime. L alone cannot determine the whole relation. The overlap L determines LP.",
+    [
+      "LN is a candidate key",
+      "P is prime",
+      "L → P violates 3NF",
+      "The split LP and LMN is lossless"
+    ]
+  ],
+  [
+    "MCQ",
+    "A point is drawn uniformly on 0 ≤ y ≤ x ≤ 3. Find the probability that 2x + y ≤ 6.",
+    "B",
+    "The boundary meets the diagonal at (2,2) and the base at (3,0). Area 3 divided by 9/2 gives 2/3.",
+    [
+      "1/3",
+      "2/3",
+      "3/4",
+      "5/9"
+    ]
+  ],
+  [
+    "NAT",
+    "Let R(t) = max(0,t), f = 2R(4 − w) + R(3w − 1) and L = (f − 4)²/2. At w = 2 find dL/dw.",
+    5,
+    "Both gates are on. The score is 4 + 5 = 9. The signed slopes are −2 and 3. The loss gradient is (9 − 4)(−2 + 3) = 5."
+  ],
+  [
+    "MSQ",
+    "A real 4 × 4 matrix P satisfies P² = P and tr(P) = 1. Which statements always hold?",
+    "ABD",
+    "P and I − P have complementary images and ranks 1 and 3. P(I − P) = 0. A block with rows (1,1) and (0,0) padded with zeros gives a nonsymmetric example whose image and kernel are oblique.",
+    [
+      "The nullity of P is 3",
+      "P(I − P) = 0",
+      "The two subspaces range(P) and ker(P) are perpendicular",
+      "rank(I − P) = 3"
+    ]
+  ],
+  [
+    "MCQ",
+    "R(A,B,C,D) has FD basis A → B, B → C, C → D. Split into AB and BCD. What does this guarantee?",
+    "A",
+    "The common B determines BCD. Each original rule is local to one relation, so both properties hold.",
+    [
+      "Lossless and dependency preserving",
+      "Lossless only",
+      "Dependency preserving only",
+      "Neither"
+    ]
+  ],
+  [
+    "NAT",
+    "X is uniform on {−2,0,2}. Given X, Y is a binary variable with success probabilities 1/2, 1/4 and 1/2 respectively. Find 5P(X = 0 | Y = 1).",
+    1,
+    "The success masses are proportional to 2,1,2. The middle row has probability 1/5 after conditioning. Multiply by 5."
+  ],
+  [
+    "MSQ",
+    "R(A,B,C,D) has FD basis A → B, B → A, BC → D. Consider the split AB and ACD. Which claims hold?",
+    "ACD",
+    "A and B determine each other. Replacing B by A in BC → D gives AC → D locally, so the original follows from the projections. C is mandatory, and AC and BC are the only minimal keys. A determines AB.",
+    [
+      "AC is a minimal key",
+      "A is a superkey of R",
+      "The split is lossless",
+      "The projected dependencies together imply BC → D"
+    ]
+  ]
+];
+const byId=id=>document.getElementById(id);
+const quiz=byId("quiz"), clock=byId("clock");
+let startTime,timer,finished=false;
+function show(parent,tag,content){
+  const el=document.createElement(tag);
+  el.textContent=content;
+  parent.append(el);
+  return el;
+}
+function finish(){
+  if(finished) return;
+  finished=true;
+  clearInterval(timer);
+  let thirds=0,correct=0;
+  const data=new FormData(quiz);
+  problems.forEach(([type,prompt,answer,why],i)=>{
+    const card=byId("item"+i);
+    const response=data.getAll("q"+i).join("").trim();
+    const ok=type==="NAT"?/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(response)&&Number(response)===answer:response===answer;
+    if(ok){thirds+=6;correct++}
+    else if(type==="MCQ"&&response) thirds-=2;
+    const explanation=show(card,"details","");
+    show(explanation,"summary",(ok?"Correct":response?"Review":"Blank")+" · Answer "+answer);
+    show(explanation,"p",why);
+  });
+  for(const field of quiz.elements) field.disabled=true;
+  byId("score").textContent=Number((thirds/3).toFixed(2))+" / 16 · "+correct+" correct · "+Math.min(1200,Math.ceil((Date.now()-startTime)/1000))+" seconds used";
+  byId("score").scrollIntoView({block:"center"});
+  clock.hidden=true;
+}
+function tick(){
+  const left=Math.ceil(1200-(Date.now()-startTime)/1000);
+  if(left<=0) return finish();
+  clock.textContent="Time left · "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+}
+byId("start").onclick=()=>{
+  byId("start").hidden=true;
+  problems.forEach(([type,prompt,,,options],i)=>{
+    const card=show(byId("items"),"article","");
+    card.id="item"+i;
+    show(card,"strong","Q"+(i+1)+" · "+type);
+    show(card,"p",prompt);
+    (options||["Answer"]).forEach((option,j)=>{
+      const label=show(card,"label","");
+      const input=show(label,"input","");
+      input.name="q"+i;
+      input.type=type==="NAT"?"text":type==="MSQ"?"checkbox":"radio";
+      if(options) input.value="ABCD"[j];
+      else input.inputMode="decimal";
+      label.append(options?input.value+". "+option:" Your answer");
+    });
+  });
+  quiz.hidden=clock.hidden=false;
+  startTime=Date.now();
+  timer=setInterval(tick,500);
+  tick();
+};
+quiz.onsubmit=e=>{e.preventDefault();finish()};
+</script>
+</html>
