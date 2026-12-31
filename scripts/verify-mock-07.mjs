@@ -69,11 +69,20 @@ assert.deepEqual(marksBySubject,{'General Aptitude':15,'Probability and Statisti
 
 const release=JSON.parse(await readFile(new URL('../mock-prep/catalog.json',import.meta.url),'utf8'))
   .find(entry=>entry.id==='gate-da-mock-07');
-// The candidate stays outside the public catalog until review and forecast are complete.
-if (release) {
-  assert.equal(release.paper.href,'/mock-prep/mock-07/index.html');
-  assert.equal(forecastPrepared(release),Boolean(release.paper.publishedAt));
-}
+assert.equal(release.paper.href,'/mock-prep/mock-07/index.html');
+if (release.paper.publishedAt) {
+  assert(forecastPrepared(release));
+  const {paper}=release;
+  if (paper.review.mode==='timed-practice') {
+    const revisionId='0'.repeat(64);
+    const prepared=change=>forecastPrepared({...release,paper:{...paper,review:{...paper.review,...change}}});
+    for (const change of [{verdict:'accept'},{mode:undefined},{timingStatus:'complete'},{firstPassMinutes:155},
+      {protocol:'partial'},{verified:64},{evidenceHash:'0'.repeat(64)}]) assert(!prepared(change));
+    assert(!forecastPrepared({...release,id:'gate-da-mock-06'}));
+    assert(!forecastPrepared({...release,id:'gate-da-mock-08'}));
+    assert(!forecastPrepared({...release,paper:{...paper,forecastRevision:revisionId,review:{...paper.review,revisionId}}}));
+  }
+} else assert(!forecastPrepared(release));
 assert.deepEqual(paper.filter(q=>q.number>=11 && q.number<=35).reduce((m,q)=>{m[q.type]++;return m},{MCQ:0,MSQ:0,NAT:0}),{MCQ:13,MSQ:6,NAT:6});
 const prompts = new Set();
 for (const n of ['01','02','03','04','05','06','07']) {

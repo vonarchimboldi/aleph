@@ -29,6 +29,10 @@ An item needs its number, topic, estimatedSeconds, computationalBurden, syllabus
 
 The publisher approved timed practice for the reviewed Mock 6 form while its human first pass is pending. The catalog retains the rubric verdict of `revise`, records `mode: timed-practice` and `timingStatus: pending`, and leaves the measured minutes null. Approval is bound to the exact paper revision and private review digest. All other findings must be clear. A different revision or evidence digest requires standard acceptance and a prepared first pass.
 
+## Mock 7 timed practice
+
+On December 30, 2026 the publisher approved the reviewed Mock 7 revision for timed practice. Both AI reviewers found fewer quick two-mark questions on the mock than in the historical sample. The human first pass is pending. Keep the actual rubric verdict, timing status and null duration in the catalog. The approval is specific to this form and evidence digest.
+
 ## Production checks
 
 The preparation command receives the evidence file through `ALEPH_MOCK_REVIEW`. The catalog stores only the result, timing, form revision and a digest of the evidence. The full forecast, learner evidence and per-question probabilities remain in the private ledger. A new sitting uses the form revision in its receipt. If scoring, worked solutions or skills change, repeat the audit and the forecast before deployment. The live check compares the catalog and actual files with the candidate and checks the grading-service digest. It does not submit a test attempt.

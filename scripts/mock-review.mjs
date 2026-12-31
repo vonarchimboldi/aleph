@@ -1,4 +1,4 @@
-import {approvedMock6Practice,needsReview} from '../mock-prep/forecast-release.js';
+import {approvedTimedPractice,needsReview} from '../mock-prep/forecast-release.js';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
@@ -126,7 +126,7 @@ export async function assess(c,review={}) {
 export function requireApproval(c,review,result){
   assert.equal(review.revisionId,c.revisionId,'Bind the review to the current form');
   assert.equal(review.protocol,'blind-v1','The full blind review protocol is required');
-  const practice=approvedMock6Practice(c.id,c.revisionId,digest(review));
+  const practice=approvedTimedPractice(c.id,c.revisionId,digest(review));
   if(practice) {
     assert.equal(result.verdict,'revise');
     assert.equal(result.findings.length,1,'Only first-pass timing can be pending');

@@ -98,5 +98,28 @@
         "publishedAt": "2026-12-29T14:05:00.000Z"
       }
     }
+  },
+  {
+    "id": "gate-da-mock-07",
+    "title": "GATE DA Mock 7",
+    "kind": "Full GATE DA mock",
+    "details": "65 questions · 100 marks · 180 minutes",
+    "paper": {
+      "href": "/mock-prep/mock-07/index.html",
+      "review": {
+        "mode": "timed-practice",
+        "timingStatus": "pending",
+        "protocol": "blind-v1",
+        "revisionId": "a43f6a023a5c32ffbd01052afbe093f17e6c8c258cfe878f0360e913acd3fb4b",
+        "verdict": "revise",
+        "verified": 65,
+        "evidenceHash": "40c3e846308218d6037412e6a28591f08e549746bcf3077815ce6cb640936efe",
+        "firstPassMinutes": null
+      },
+      "forecastRevision": "a43f6a023a5c32ffbd01052afbe093f17e6c8c258cfe878f0360e913acd3fb4b",
+      "forecastPreparedAt": "2026-12-31T04:47:45.263Z",
+      "publishedAt": "2026-12-31T04:47:45.263Z"
+    },
+    "flow": "gate-log"
   }
 ]
