@@ -9,6 +9,7 @@ import {mockThreeKey} from './_mock-three-key.js';
 import {mockFourKey} from './_mock-four-key.js';
 import {mockFiveKey} from './_mock-five-key.js';
 import {mockSixKey} from './_mock-six-key.js';
+import {mockSevenKey} from './_mock-seven-key.js';
 import {validForecastRevision} from '../mock-prep/forecast-release.js';
 import {browserConnected,connectBrowser,createBrowserInvite,disconnectBrowser} from './_mock-browser.js';
 
@@ -25,7 +26,9 @@ const papers = {
   'gate-da-mock-05':{url:'/mock-prep/mock-05/index.html',
     key:mockFiveKey},
   'gate-da-mock-06':{url:'/mock-prep/mock-06/index.html',
-    key:mockSixKey}
+    key:mockSixKey},
+  'gate-da-mock-07':{url:'/mock-prep/mock-07/index.html',
+    key:mockSevenKey}
 };
 const duration = 180 * 60 * 1000;
 const syncLifetime = 30 * 86400000;

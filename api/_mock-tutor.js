@@ -10,6 +10,7 @@ import {tags as thirdTags} from '../mock-prep/mock-03/tags.js';
 import {tags as fourthTags} from '../mock-prep/mock-04/tags.js';
 import {tags as fifthTags} from '../mock-prep/mock-05/tags.js';
 import {tags as sixthTags} from '../mock-prep/mock-06/tags.js';
+import {tags as seventhTags} from '../mock-prep/mock-07/tags.js';
 
 const materials={
   'gate-da-mock-01':{tags:firstTags,paper:()=>import('../mock-prep/mock-01/paper.mjs'),key:()=>import('../mock-prep/mock-01/key.mjs')},
@@ -17,7 +18,8 @@ const materials={
   'gate-da-mock-03':{tags:thirdTags,paper:()=>import('../mock-prep/mock-03/paper.mjs'),key:()=>import('../mock-prep/mock-03/key.mjs')},
   'gate-da-mock-04':{tags:fourthTags,paper:()=>import('../mock-prep/mock-04/paper.mjs'),key:()=>import('../mock-prep/mock-04/key.mjs')},
   'gate-da-mock-05':{tags:fifthTags,paper:()=>import('../mock-prep/mock-05/paper.mjs'),key:()=>import('../mock-prep/mock-05/key.mjs')},
-  'gate-da-mock-06':{tags:sixthTags,paper:()=>import('../mock-prep/mock-06/paper.mjs'),key:()=>import('../mock-prep/mock-06/key.mjs')}
+  'gate-da-mock-06':{tags:sixthTags,paper:()=>import('../mock-prep/mock-06/paper.mjs'),key:()=>import('../mock-prep/mock-06/key.mjs')},
+  'gate-da-mock-07':{tags:seventhTags,paper:()=>import('../mock-prep/mock-07/paper.mjs'),key:()=>import('../mock-prep/mock-07/key.mjs')}
 };
 const fail=(message,status=400)=>Object.assign(new Error(message),{status});
 const string={type:'string'};
